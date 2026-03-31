@@ -1,0 +1,44 @@
+<h4 mat-dialog-title class="text-center text-dark fw-bold text-uppercase">
+  Ajouter un Type de Sanction
+</h4>
+<hr />
+
+<mat-dialog-content class="p-4">
+  <form [formGroup]="form">
+    <!-- Libelle -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <mat-label>Libellé</mat-label>
+      <input matInput formControlName="libelle" placeholder="Ex: Retard, Avertissement" />
+      <mat-error *ngIf="form.get('libelle')?.hasError('required')">
+        Le libellé est obligatoire
+      </mat-error>
+    </mat-form-field>
+
+    <!-- Nature -->
+    <div class="mb-3">
+      <label class="fw-bold mb-2 d-block">Nature</label>
+      <mat-radio-group formControlName="nature" class="d-flex flex-column gap-2">
+        <mat-radio-button [value]="1">
+          Avec période (nécessite date début & fin)
+        </mat-radio-button>
+        <mat-radio-button [value]="0">
+          Sans période (valide immédiatement)
+        </mat-radio-button>
+      </mat-radio-group>
+      <mat-error *ngIf="form.get('nature')?.hasError('required')">
+        La nature est obligatoire
+      </mat-error>
+    </div>
+
+    <!-- Description -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" placeholder="Description de la sanction" rows="3"></textarea>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()">Enregistrer</button>
+</mat-dialog-actions>

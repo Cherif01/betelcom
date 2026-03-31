@@ -1,0 +1,113 @@
+<div class="payment-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>payments</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2>Paiement de salaire</h2>
+        <p>{{ data.employe || (data.prenom + ' ' + data.nom) }}</p>
+      </div>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Body -->
+  <div class="dialog-body">
+    <!-- Récapitulatif -->
+    <div class="recap-section">
+      <div class="recap-item">
+        <span class="label">Salaire Net</span>
+        <span class="value">{{ montantNet | number:'1.0-0' }} GNF</span>
+      </div>
+      <div class="recap-item paid">
+        <span class="label">Déjà payé</span>
+        <span class="value">{{ montantPaye | number:'1.0-0' }} GNF</span>
+      </div>
+      <div class="recap-item reste" [class.fully-paid]="montantReste <= 0">
+        <span class="label">Reste à payer</span>
+        <span class="value">{{ montantReste | number:'1.0-0' }} GNF</span>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <form [formGroup]="paiementForm" class="payment-form" *ngIf="montantReste > 0">
+      <!-- Montant -->
+      <div class="form-group">
+        <label>Montant à payer</label>
+        <div class="input-row">
+          <div class="input-with-suffix">
+            <input type="text"
+                   formControlName="montant"
+                   appFormatNumber="currency"
+                   suffix=""
+                   placeholder="0">
+            <span class="suffix">GNF</span>
+          </div>
+          <button type="button" class="btn-solder" (click)="fillReste()">
+            <mat-icon>flash_on</mat-icon>
+            Solder
+          </button>
+        </div>
+      </div>
+
+      <!-- Méthode -->
+      <div class="form-group">
+        <label>Méthode de paiement</label>
+        <div class="method-options">
+          <label class="method-option" [class.selected]="paiementForm.get('method')?.value === 'Espèces'">
+            <input type="radio" formControlName="method" value="Espèces">
+            <mat-icon>payments</mat-icon>
+            <span>Espèces</span>
+          </label>
+          <label class="method-option" [class.selected]="paiementForm.get('method')?.value === 'Virement'">
+            <input type="radio" formControlName="method" value="Virement">
+            <mat-icon>account_balance</mat-icon>
+            <span>Virement</span>
+          </label>
+          <label class="method-option" [class.selected]="paiementForm.get('method')?.value === 'Chèque'">
+            <input type="radio" formControlName="method" value="Chèque">
+            <mat-icon>receipt</mat-icon>
+            <span>Chèque</span>
+          </label>
+          <label class="method-option" [class.selected]="paiementForm.get('method')?.value === 'Mobile Money'">
+            <input type="radio" formControlName="method" value="Mobile Money">
+            <mat-icon>phone_android</mat-icon>
+            <span>Mobile</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Commentaire -->
+      <div class="form-group">
+        <label>Commentaire (optionnel)</label>
+        <textarea formControlName="commentaire"
+                  placeholder="Ajouter un commentaire..."
+                  rows="2"></textarea>
+      </div>
+    </form>
+
+    <!-- Message si soldé -->
+    <div class="fully-paid-message" *ngIf="montantReste <= 0">
+      <mat-icon>check_circle</mat-icon>
+      <p>Ce bulletin est entièrement soldé</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="dialog-footer">
+    <button mat-stroked-button class="btn-cancel" (click)="close()">
+      Annuler
+    </button>
+    <button mat-flat-button color="primary" class="btn-validate"
+            (click)="submitPaiement()"
+            [disabled]="paiementForm.invalid || loading || montantReste <= 0">
+      <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+      <mat-icon *ngIf="!loading">check_circle</mat-icon>
+      <span>{{ loading ? 'Traitement...' : 'Valider le paiement' }}</span>
+    </button>
+  </footer>
+</div>

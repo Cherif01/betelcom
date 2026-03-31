@@ -1,0 +1,42 @@
+<!-- Full Screen Mode for Filiales Page -->
+<div class="fullscreen-wrapper" *ngIf="isFilialePage">
+  <router-outlet></router-outlet>
+</div>
+
+<!-- Normal Layout with Sidebar -->
+<div class="projet-wrapper" [class.sidebar-open]="sidebarOpen" *ngIf="!isFilialePage">
+  <!-- Navbar -->
+  <app-projet-navbar
+    [isSidebarOpen]="sidebarOpen"
+    [selectedFiliale]="selectedFiliale"
+    (toggleSidebar)="toggleSidebar()">
+  </app-projet-navbar>
+
+  <div class="projet-container">
+    <!-- Sidebar -->
+    <app-projet-sidebar
+      [isOpen]="sidebarOpen"
+      [selectedFiliale]="selectedFiliale"
+      (closeSidebarEvent)="closeSidebar()">
+    </app-projet-sidebar>
+
+    <!-- Main Content -->
+    <main class="projet-main" [class.sidebar-collapsed]="!sidebarOpen">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- Footer -->
+      <footer class="projet-footer">
+        <p>&copy; 2024 Gestion de Projet - Groupe Betelcom - Tous droits réservés</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Mobile Overlay -->
+  <div
+    class="mobile-overlay"
+    [class.visible]="sidebarOpen && isMobile"
+    (click)="closeSidebar()">
+  </div>
+</div>

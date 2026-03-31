@@ -1,0 +1,137 @@
+// Variables
+$sidebar-width: 280px;
+$navbar-height: 70px;
+$mobile-nav-height: 64px;
+$primary: #ff6b35;
+
+.portail-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  position: relative;
+
+  // Add padding for mobile bottom nav
+  &.is-mobile {
+    padding-bottom: calc($mobile-nav-height + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.portail-container {
+  display: flex;
+  flex: 1;
+  position: relative;
+  padding-top: $navbar-height;
+}
+
+.portail-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: $sidebar-width;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: calc(100vh - $navbar-height);
+  overflow-x: hidden;
+  width: calc(100% - $sidebar-width);
+  max-width: calc(100vw - $sidebar-width);
+
+  &.sidebar-collapsed {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100vw;
+  }
+
+  @media (max-width: 1024px) {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+}
+
+.content-wrapper {
+  flex: 1;
+  padding: 24px;
+  animation: fadeIn 0.3s ease-in-out;
+  overflow-x: auto;
+  overflow-y: visible;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+
+  // Empêcher les enfants de déborder
+  > * {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 768px) {
+    padding: 12px;
+    padding-bottom: 24px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 8px;
+    padding-bottom: 20px;
+  }
+}
+
+// Hide footer on mobile (we have bottom nav)
+.desktop-footer {
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+// Mobile Overlay
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1050;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
+  top: $navbar-height;
+
+  @media (max-width: 1024px) {
+    display: block;
+
+    &.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Scrollbar styles
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+
+  &:hover {
+    background: #94a3b8;
+  }
+}

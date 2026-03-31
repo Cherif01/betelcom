@@ -1,0 +1,73 @@
+<div class="categories-page">
+  <!-- Background decoration -->
+  <div class="bg-decoration">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+    <div class="circle circle-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Retour
+    </button>
+    <div class="logo">
+      <img src="assets/images/logo-betelcom.png" alt="Betelcom" onerror="this.style.display='none'">
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="title-section">
+      <div class="title-icon">
+        <mat-icon>inventory</mat-icon>
+      </div>
+      <h1>GESTION DE STOCK</h1>
+      <h2>GROUPE BETELCOM</h2>
+      <p class="subtitle">Sélectionnez une catégorie de stock pour commencer</p>
+    </div>
+
+    <div class="section-label">
+      <mat-icon>category</mat-icon>
+      <span>CATÉGORIES DE STOCK</span>
+    </div>
+
+    <!-- Categories Grid -->
+    <div class="categories-grid">
+      <div
+        class="category-card"
+        *ngFor="let category of categories"
+        (click)="selectCategory(category)"
+        [style.--accent-color]="category.color">
+
+        <div class="card-icon">
+          <mat-icon>{{ category.icon }}</mat-icon>
+        </div>
+
+        <div class="card-content">
+          <span class="card-code">{{ category.code }}</span>
+          <h3>{{ category.name }}</h3>
+          <p>{{ category.description }}</p>
+        </div>
+
+        <div class="card-arrow">
+          <mat-icon>arrow_forward</mat-icon>
+        </div>
+
+        <div class="card-hover-bg"></div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="info-section">
+      <mat-icon>info</mat-icon>
+      <p>Chaque catégorie dispose de sa propre gestion d'inventaire et de mouvements de stock.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    <p>&copy; {{ currentYear }} Groupe Betelcom - Tous droits réservés</p>
+  </footer>
+</div>

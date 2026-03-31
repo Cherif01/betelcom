@@ -1,0 +1,113 @@
+<div class="init-bulletin-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-bg"></div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <div class="header-titles">
+        <h2>Nouveau Bulletin de Paie</h2>
+        <p>Initialisez un bulletin pour démarrer les paiements</p>
+      </div>
+    </div>
+
+    <!-- Month Badge -->
+    <div class="month-badge" @fadeIn>
+      <mat-icon>calendar_month</mat-icon>
+      <span>{{ getMonthLabel() }}</span>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="dialog-body">
+    <form [formGroup]="bulletinForm" class="bulletin-form">
+      <!-- Période -->
+      <div class="form-section">
+        <h4 class="section-title">
+          <mat-icon>date_range</mat-icon>
+          Période de paie
+        </h4>
+
+        <div class="form-row">
+          <!-- Mois -->
+          <div class="form-field half">
+            <label>Mois <span class="required">*</span></label>
+            <mat-form-field appearance="outline">
+              <mat-select formControlName="mois">
+                <mat-option *ngFor="let m of mois" [value]="m.value">
+                  {{ m.value }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>event</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <!-- Année -->
+          <div class="form-field half">
+            <label>Année <span class="required">*</span></label>
+            <mat-form-field appearance="outline">
+              <mat-select formControlName="annee">
+                <mat-option *ngFor="let a of annees" [value]="a">
+                  {{ a }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matPrefix>calendar_today</mat-icon>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations -->
+      <div class="form-section">
+        <h4 class="section-title">
+          <mat-icon>info</mat-icon>
+          Informations du bulletin
+        </h4>
+
+        <!-- Libellé -->
+        <div class="form-field full">
+          <label>Libellé <span class="required">*</span></label>
+          <mat-form-field appearance="outline">
+            <input matInput formControlName="libelle" placeholder="Ex: Bulletin de paie - Janvier 2024">
+            <mat-icon matPrefix>label</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <!-- Description -->
+        <div class="form-field full">
+          <label>Description <span class="optional">(optionnel)</span></label>
+          <mat-form-field appearance="outline">
+            <textarea matInput formControlName="description" rows="3"
+                      placeholder="Notes ou observations..."></textarea>
+            <mat-icon matPrefix>notes</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Info box -->
+      <div class="info-box">
+        <mat-icon>lightbulb</mat-icon>
+        <p>Ce bulletin regroupera tous les paiements des employés pour la période sélectionnée. Une fois initialisé, vous pourrez effectuer les paiements individuellement.</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <footer class="dialog-footer">
+    <button mat-stroked-button class="btn-cancel" (click)="close()" [disabled]="loading">
+      <mat-icon>close</mat-icon>
+      Annuler
+    </button>
+    <button mat-flat-button class="btn-submit" (click)="onSubmit()"
+            [disabled]="bulletinForm.invalid || loading">
+      <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+      <mat-icon *ngIf="!loading">check_circle</mat-icon>
+      <span>{{ loading ? 'Initialisation...' : 'Initialiser le bulletin' }}</span>
+    </button>
+  </footer>
+</div>

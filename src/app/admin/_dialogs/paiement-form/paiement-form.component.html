@@ -1,0 +1,519 @@
+<div class="paiement-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-left">
+      <div class="header-icon">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2>Bulletin de Paie</h2>
+        <p>{{ data.prenom }} {{ data.nom }} <span class="separator">|</span> {{ data.matricule || data.code_employee }}</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="tab-switcher">
+        <button class="tab-btn" [class.active]="activeTab === 'edit'"
+                [class.disabled]="readOnly"
+                [disabled]="readOnly"
+                (click)="!readOnly && (activeTab = 'edit')">
+          <mat-icon>{{ readOnly ? 'lock' : 'edit' }}</mat-icon>
+          <span>Édition</span>
+        </button>
+        <button class="tab-btn" [class.active]="activeTab === 'preview'" (click)="activeTab = 'preview'">
+          <mat-icon>visibility</mat-icon>
+          <span>Aperçu</span>
+        </button>
+      </div>
+      <button mat-icon-button class="close-btn" (click)="close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="dialog-content">
+    <!-- ======================== MODE ÉDITION ======================== -->
+    <div class="edit-mode" *ngIf="activeTab === 'edit'" @fadeSlide>
+      <!-- Sidebar gauche: Profil + Rubriques -->
+      <aside class="sidebar">
+        <!-- Employee Profile + Salaire de base -->
+        <div class="profile-card">
+          <div class="profile-avatar">
+            <img *ngIf="data.photo" [src]="data.photo" [alt]="data.prenom">
+            <span *ngIf="!data.photo">{{ getInitials() }}</span>
+          </div>
+          <div class="profile-details">
+            <h3>{{ data.prenom }} {{ data.nom }}</h3>
+            <p class="profile-meta">
+              <span class="badge-matricule">{{ data.matricule || data.code_employee }}</span>
+              <span class="separator">|</span>
+              <span class="profile-dept">{{ data.departement }}</span>
+            </p>
+            <!-- Salaire de base -->
+            <div class="salaire-base-info">
+              <span class="salaire-label">Salaire de base</span>
+              <span class="salaire-value">{{ salaireBase.montant | number:'1.0-0' }} GNF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rubriques de paie -->
+        <div class="rubriques-panel">
+          <div class="panel-header">
+            <mat-icon>playlist_add_check</mat-icon>
+            <span>Rubriques de paie</span>
+          </div>
+
+          <!-- Loading -->
+          <div class="loading-state" *ngIf="loadingPrimes || loadingBulletin">
+            <mat-spinner diameter="24"></mat-spinner>
+            <span>Chargement...</span>
+          </div>
+
+          <div class="rubriques-content" *ngIf="!loadingPrimes && !loadingBulletin">
+            <!-- Encaissements -->
+            <div class="rubrique-group">
+              <div class="group-header gains">
+                <mat-icon>trending_up</mat-icon>
+                <span>Gains</span>
+              </div>
+              <div class="group-items">
+                <ng-container *ngFor="let prime of primesOptions">
+                  <div class="rubrique-item" [class.custom-item]="isCustomPrime(prime)" *ngIf="prime.type === 'encaissement'">
+                    <div class="rubrique-checkbox">
+                      <mat-checkbox [checked]="prime.checked"
+                                    (change)="togglePrime(prime)"
+                                    [disabled]="prime.saving"
+                                    color="primary">
+                        {{ prime.libelle }}
+                        <mat-spinner *ngIf="prime.saving" diameter="14" class="inline-spinner"></mat-spinner>
+                      </mat-checkbox>
+                      <button mat-icon-button class="btn-delete-custom"
+                              *ngIf="isCustomPrime(prime)"
+                              (click)="removeCustomPrime(prime)"
+                              matTooltip="Supprimer">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                    <div class="rubrique-amount">
+                      <input type="text"
+                             appFormatNumber="currency"
+                             suffix=""
+                             [ngModel]="prime.montant"
+                             (blur)="updatePrimeMontant(prime, $event)"
+                             class="amount-input">
+                      <span class="currency">GNF</span>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+
+            <!-- Décaissements -->
+            <div class="rubrique-group">
+              <div class="group-header deductions">
+                <mat-icon>trending_down</mat-icon>
+                <span>Retenues</span>
+              </div>
+              <div class="group-items">
+                <ng-container *ngFor="let prime of primesOptions">
+                  <div class="rubrique-item" [class.custom-item]="isCustomPrime(prime)" *ngIf="prime.type === 'decaissement'">
+                    <div class="rubrique-checkbox">
+                      <mat-checkbox [checked]="prime.checked"
+                                    (change)="togglePrime(prime)"
+                                    [disabled]="prime.saving"
+                                    color="warn">
+                        {{ prime.libelle }}
+                        <mat-spinner *ngIf="prime.saving" diameter="14" class="inline-spinner"></mat-spinner>
+                      </mat-checkbox>
+                      <button mat-icon-button class="btn-delete-custom"
+                              *ngIf="isCustomPrime(prime)"
+                              (click)="removeCustomPrime(prime)"
+                              matTooltip="Supprimer">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                    <div class="rubrique-amount">
+                      <input type="text"
+                             appFormatNumber="currency"
+                             suffix=""
+                             [ngModel]="prime.montant"
+                             (blur)="updatePrimeMontant(prime, $event)"
+                             class="amount-input">
+                      <span class="currency">GNF</span>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ajouter élément -->
+          <div class="add-item-panel">
+            <div class="panel-header">
+              <mat-icon>add_box</mat-icon>
+              <span>Ajouter un élément</span>
+            </div>
+            <form [formGroup]="itemForm" class="add-form">
+              <div class="type-toggle">
+                <label [class.active]="itemForm.get('type')?.value === 'encaissement'">
+                  <input type="radio" formControlName="type" value="encaissement">
+                  <mat-icon>add</mat-icon>
+                  Gain
+                </label>
+                <label [class.active]="itemForm.get('type')?.value === 'decaissement'">
+                  <input type="radio" formControlName="type" value="decaissement">
+                  <mat-icon>remove</mat-icon>
+                  Retenue
+                </label>
+              </div>
+              <mat-form-field appearance="outline" class="field-full">
+                <mat-label>Libellé</mat-label>
+                <input matInput formControlName="libelle" placeholder="Ex: Prime exceptionnelle">
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="field-full">
+                <mat-label>Montant</mat-label>
+                <input matInput
+                       type="text"
+                       formControlName="montant"
+                       appFormatNumber="currency"
+                       suffix=""
+                       placeholder="0">
+                <span matSuffix>GNF</span>
+              </mat-form-field>
+              <button mat-stroked-button color="primary" type="button" (click)="addCustomItem()" class="btn-add-item">
+                <mat-icon>add</mat-icon>
+                Ajouter
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main content: Tableau + Paiement -->
+      <main class="main-panel">
+        <!-- Tableau récapitulatif style Excel -->
+        <div class="bulletin-table-card">
+          <!-- SECTION GAINS -->
+          <div class="excel-section gains-section">
+            <div class="section-header gains-header">
+              <div class="header-left">
+                <mat-icon>arrow_upward</mat-icon>
+                <span>GAINS / ENCAISSEMENTS</span>
+              </div>
+              <div class="header-total">
+                <mat-icon>trending_up</mat-icon>
+                <span>{{ getTotalEncaissements() | number:'1.0-0' }} GNF</span>
+              </div>
+            </div>
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th class="col-label">Désignation</th>
+                  <th class="col-amount">Montant (GNF)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="salaireBase.checked" class="data-row gain-row">
+                  <td class="col-label">
+                    <mat-icon class="row-indicator up">expand_less</mat-icon>
+                    Salaire de base
+                  </td>
+                  <td class="col-amount gain-amount">+ {{ salaireBase.montant | number:'1.0-0' }}</td>
+                </tr>
+                <ng-container *ngFor="let prime of primesOptions">
+                  <tr *ngIf="prime.checked && prime.type === 'encaissement'" class="data-row gain-row">
+                    <td class="col-label">
+                      <mat-icon class="row-indicator up">expand_less</mat-icon>
+                      {{ prime.libelle }}
+                    </td>
+                    <td class="col-amount gain-amount">+ {{ prime.montant | number:'1.0-0' }}</td>
+                  </tr>
+                </ng-container>
+                <tr *ngFor="let item of customEncaissements" class="data-row gain-row custom-row">
+                  <td class="col-label">
+                    <mat-icon class="row-indicator up">expand_less</mat-icon>
+                    {{ item.libelle }}
+                    <button mat-icon-button class="btn-remove" (click)="removeCustomItem(item, 'encaissement')">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </td>
+                  <td class="col-amount gain-amount">+ {{ item.montant | number:'1.0-0' }}</td>
+                </tr>
+                <tr *ngIf="getTotalEncaissements() === 0" class="empty-row">
+                  <td colspan="2">Aucun gain sélectionné</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- SECTION RETENUES -->
+          <div class="excel-section deductions-section">
+            <div class="section-header deductions-header">
+              <div class="header-left">
+                <mat-icon>arrow_downward</mat-icon>
+                <span>RETENUES / DÉDUCTIONS</span>
+              </div>
+              <div class="header-total">
+                <mat-icon>trending_down</mat-icon>
+                <span>- {{ getTotalDecaissements() | number:'1.0-0' }} GNF</span>
+              </div>
+            </div>
+            <table class="excel-table">
+              <thead>
+                <tr>
+                  <th class="col-label">Désignation</th>
+                  <th class="col-amount">Montant (GNF)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let prime of primesOptions">
+                  <tr *ngIf="prime.checked && prime.type === 'decaissement'" class="data-row deduction-row">
+                    <td class="col-label">
+                      <mat-icon class="row-indicator down">expand_more</mat-icon>
+                      {{ prime.libelle }}
+                    </td>
+                    <td class="col-amount deduction-amount">- {{ prime.montant | number:'1.0-0' }}</td>
+                  </tr>
+                </ng-container>
+                <tr *ngFor="let item of customDecaissements" class="data-row deduction-row custom-row">
+                  <td class="col-label">
+                    <mat-icon class="row-indicator down">expand_more</mat-icon>
+                    {{ item.libelle }}
+                    <button mat-icon-button class="btn-remove" (click)="removeCustomItem(item, 'decaissement')">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </td>
+                  <td class="col-amount deduction-amount">- {{ item.montant | number:'1.0-0' }}</td>
+                </tr>
+                <tr *ngIf="getTotalDecaissements() === 0" class="empty-row">
+                  <td colspan="2">Aucune retenue sélectionnée</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- RÉCAPITULATIF FINAL -->
+          <div class="excel-summary">
+            <div class="summary-row total-gains">
+              <span class="summary-label">
+                <mat-icon>add_circle</mat-icon>
+                Total Gains
+              </span>
+              <span class="summary-value positive">{{ getTotalEncaissements() | number:'1.0-0' }} GNF</span>
+            </div>
+            <div class="summary-row total-deductions">
+              <span class="summary-label">
+                <mat-icon>remove_circle</mat-icon>
+                Total Retenues
+              </span>
+              <span class="summary-value negative">- {{ getTotalDecaissements() | number:'1.0-0' }} GNF</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row net-salary">
+              <span class="summary-label">
+                <mat-icon>account_balance_wallet</mat-icon>
+                NET À PAYER
+              </span>
+              <span class="summary-value net">{{ getMontantNet() | number:'1.0-0' }} GNF</span>
+            </div>
+            <div class="summary-row already-paid">
+              <span class="summary-label">
+                <mat-icon>check_circle</mat-icon>
+                Déjà payé
+              </span>
+              <span class="summary-value paid">{{ (data.montantPaye || data.paye || data.salaire_payer || 0) | number:'1.0-0' }} GNF</span>
+            </div>
+            <div class="summary-row remaining" [class.has-remaining]="getReste() > 0" [class.fully-paid]="getReste() <= 0">
+              <span class="summary-label">
+                <mat-icon>{{ getReste() > 0 ? 'pending' : 'verified' }}</mat-icon>
+                RESTE À PERCEVOIR
+              </span>
+              <span class="summary-value">{{ getReste() | number:'1.0-0' }} GNF</span>
+            </div>
+          </div>
+        </div>
+
+              </main>
+    </div>
+
+    <!-- ======================== MODE APERÇU ======================== -->
+    <div class="preview-mode" *ngIf="activeTab === 'preview'" @fadeSlide>
+      <div class="preview-container">
+        <div class="bulletin-preview">
+          <!-- En-tête entreprise -->
+          <header class="preview-header">
+            <div class="company-info">
+              <h1>{{ entreprise.nom }}</h1>
+              <p>{{ entreprise.adresse }}</p>
+              <p>Tél: {{ entreprise.telephone }}</p>
+              <p>{{ entreprise.nif }}</p>
+            </div>
+            <div class="bulletin-title">
+              <h2>BULLETIN DE PAIE</h2>
+              <p class="periode">Période: {{ getPeriode() }}</p>
+              <p class="date">Édité le: {{ getCurrentDate() }}</p>
+            </div>
+          </header>
+
+          <!-- Informations employé -->
+          <section class="preview-employee">
+            <h3>Informations de l'employé</h3>
+            <div class="employee-grid">
+              <div class="info-item">
+                <span class="label">Nom complet</span>
+                <span class="value">{{ data.prenom }} {{ data.nom }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Matricule</span>
+                <span class="value">{{ data.matricule || data.code_employee }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Département</span>
+                <span class="value">{{ data.departementLibelle || data.departement || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Fonction</span>
+                <span class="value">{{ data.fonction || 'N/A' }}</span>
+              </div>
+              <div class="info-item" *ngIf="data.email">
+                <span class="label">Email</span>
+                <span class="value">{{ data.email }}</span>
+              </div>
+              <div class="info-item" *ngIf="data.telephone">
+                <span class="label">Téléphone</span>
+                <span class="value">{{ data.telephone }}</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tableau des gains -->
+          <section class="preview-gains">
+            <h3>Gains et Indemnités</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Désignation</th>
+                  <th class="amount-col">Montant (GNF)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="salaireBase.checked">
+                  <td>Salaire de base</td>
+                  <td class="amount-col">{{ salaireBase.montant | number:'1.0-0' }}</td>
+                </tr>
+                <ng-container *ngFor="let prime of primesOptions">
+                  <tr *ngIf="prime.checked && prime.type === 'encaissement'">
+                    <td>{{ prime.libelle }}</td>
+                    <td class="amount-col">{{ prime.montant | number:'1.0-0' }}</td>
+                  </tr>
+                </ng-container>
+                <tr *ngFor="let item of customEncaissements">
+                  <td>{{ item.libelle }}</td>
+                  <td class="amount-col">{{ item.montant | number:'1.0-0' }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td><strong>Total Gains</strong></td>
+                  <td class="amount-col"><strong>{{ getTotalEncaissements() | number:'1.0-0' }}</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </section>
+
+          <!-- Tableau des retenues -->
+          <section class="preview-deductions">
+            <h3>Retenues et Cotisations</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Désignation</th>
+                  <th class="amount-col">Montant (GNF)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container *ngFor="let prime of primesOptions">
+                  <tr *ngIf="prime.checked && prime.type === 'decaissement'">
+                    <td>{{ prime.libelle }}</td>
+                    <td class="amount-col deduction">- {{ prime.montant | number:'1.0-0' }}</td>
+                  </tr>
+                </ng-container>
+                <tr *ngFor="let item of customDecaissements">
+                  <td>{{ item.libelle }}</td>
+                  <td class="amount-col deduction">- {{ item.montant | number:'1.0-0' }}</td>
+                </tr>
+                <tr *ngIf="getTotalDecaissements() === 0">
+                  <td colspan="2" class="empty-cell">Aucune retenue</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td><strong>Total Retenues</strong></td>
+                  <td class="amount-col deduction"><strong>- {{ getTotalDecaissements() | number:'1.0-0' }}</strong></td>
+                </tr>
+              </tfoot>
+            </table>
+          </section>
+
+          <!-- Récapitulatif -->
+          <section class="preview-summary">
+            <div class="net-box">
+              <span>NET À PAYER</span>
+              <strong>{{ getMontantNet() | number:'1.0-0' }} GNF</strong>
+            </div>
+            <div class="payment-status">
+              <div class="status-item">
+                <span>Déjà payé</span>
+                <strong>{{ (data.montantPaye || data.paye || data.salaire_payer || 0) | number:'1.0-0' }} GNF</strong>
+              </div>
+              <div class="status-item remaining">
+                <span>Reste à payer</span>
+                <strong>{{ getReste() | number:'1.0-0' }} GNF</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- Signatures -->
+          <section class="preview-signatures">
+            <div class="signature-box">
+              <p class="sig-title">L'Employeur</p>
+              <div class="sig-line"></div>
+              <span class="sig-note">Signature et cachet</span>
+            </div>
+            <div class="signature-box">
+              <p class="sig-title">L'Employé</p>
+              <div class="sig-line"></div>
+              <span class="sig-note">Lu et approuvé</span>
+            </div>
+          </section>
+
+          <!-- Footer -->
+          <footer class="preview-footer">
+            <p>Ce document est un bulletin de paie officiel - {{ entreprise.nom }}</p>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Actions -->
+  <footer class="dialog-footer">
+    <button mat-stroked-button class="btn-cancel" (click)="close()">
+      Fermer
+    </button>
+    <div class="action-buttons">
+      <button mat-stroked-button class="btn-print" (click)="printBulletin()">
+        <mat-icon>print</mat-icon>
+        Imprimer
+      </button>
+      <button mat-flat-button color="primary" class="btn-save" (click)="saveBulletin()"
+              [disabled]="savingBulletin"
+              *ngIf="!readOnly">
+        <mat-spinner *ngIf="savingBulletin" diameter="18"></mat-spinner>
+        <mat-icon *ngIf="!savingBulletin">save</mat-icon>
+        {{ savingBulletin ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </footer>
+</div>

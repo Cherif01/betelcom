@@ -1,0 +1,1304 @@
+// detail-evolution-process.component.scss
+
+// Variables
+$primary: #667eea;
+$primary-dark: #5a67d8;
+$success: #4caf50;
+$success-light: #66bb6a;
+$warning: #ff9800;
+$warning-light: #ffa726;
+$error: #f44336;
+$error-light: #ef5350;
+$gray-100: #f7fafc;
+$gray-200: #edf2f7;
+$gray-300: #e2e8f0;
+$gray-400: #cbd5e0;
+$gray-500: #a0aec0;
+$gray-600: #718096;
+$gray-700: #4a5568;
+$gray-800: #2d3748;
+$gray-900: #1a202c;
+$white: #ffffff;
+
+.evolution-dialog {
+  width: 100%;
+  min-width: 100%;
+  max-height: 90vh;
+  background: $white;
+  border-radius: 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  // État complété
+  &.completed {
+    .progress-bar .progress-fill {
+      background: linear-gradient(90deg, $success 0%, $success-light 100%);
+    }
+    .track-progress {
+      background: linear-gradient(90deg, $success 0%, $success-light 100%) !important;
+    }
+  }
+
+  // État rejeté
+  &.rejected {
+    .progress-bar .progress-fill {
+      background: linear-gradient(90deg, $error 0%, $error-light 100%);
+    }
+    .track-progress {
+      background: linear-gradient(90deg, $error 0%, $error-light 100%) !important;
+    }
+  }
+
+  // ============================================
+  // HEADER
+  // ============================================
+  .dialog-header {
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba($white, 0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 1;
+
+      .workflow-badge {
+        width: 52px;
+        height: 52px;
+        background: rgba($white, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
+          color: $white;
+        }
+      }
+
+      .header-text {
+        h2 {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 700;
+          color: $white;
+        }
+
+        .ref-number {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 4px;
+          font-size: 13px;
+          color: rgba($white, 0.9);
+
+          .ref-label {
+            font-weight: 600;
+            background: rgba($white, 0.2);
+            padding: 2px 10px;
+            border-radius: 20px;
+          }
+
+          .ref-divider {
+            opacity: 0.5;
+          }
+
+          .ref-value {
+            font-weight: 700;
+            font-family: monospace;
+          }
+        }
+      }
+    }
+
+    .close-btn {
+      background: rgba($white, 0.2);
+      color: $white;
+      transition: all 0.3s ease;
+      z-index: 1;
+
+      &:hover {
+        background: rgba($white, 0.3);
+        transform: rotate(90deg);
+      }
+    }
+  }
+
+  // ============================================
+  // DOCUMENT SUMMARY
+  // ============================================
+  .document-summary {
+    padding: 20px 28px;
+    background: $gray-100;
+    border-bottom: 1px solid $gray-200;
+
+    .summary-card {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+
+      .summary-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        min-width: 150px;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          color: $primary;
+          margin-top: 2px;
+        }
+
+        > div {
+          .label {
+            display: block;
+            font-size: 11px;
+            color: $gray-500;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+          }
+
+          .value {
+            display: block;
+            font-size: 14px;
+            color: $gray-800;
+            font-weight: 600;
+            margin-top: 2px;
+
+            &.truncate {
+              max-width: 200px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
+            &.amount {
+              color: $success;
+              font-weight: 700;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // STATUS BANNERS
+  // ============================================
+  .status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    margin: 0;
+
+    .banner-content {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      .banner-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
+          color: $white;
+        }
+
+        &.success {
+          background: linear-gradient(135deg, $success 0%, $success-light 100%);
+        }
+
+        &.warning {
+          background: linear-gradient(135deg, $warning 0%, $warning-light 100%);
+          animation: iconPulse 2s ease-in-out infinite;
+        }
+
+        &.error {
+          background: linear-gradient(135deg, $error 0%, $error-light 100%);
+        }
+      }
+
+      .banner-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        .banner-title {
+          font-size: 16px;
+          font-weight: 700;
+        }
+
+        .banner-sub {
+          font-size: 12px;
+          color: $gray-600;
+        }
+      }
+    }
+
+    .banner-celebration,
+    .banner-icon-right {
+      mat-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        opacity: 0.3;
+      }
+    }
+
+    &.banner-completed {
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+      border-left: 4px solid $success;
+
+      .banner-title { color: #2e7d32; }
+      .banner-celebration mat-icon {
+        color: $success;
+        animation: celebrationBounce 1s ease-in-out infinite;
+      }
+    }
+
+    &.banner-waiting {
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border-left: 4px solid $warning;
+
+      .banner-title { color: #e65100; }
+      .banner-icon-right mat-icon { color: $warning; }
+    }
+
+    &.banner-rejected {
+      background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+      border-left: 4px solid $error;
+
+      .banner-title { color: #c62828; }
+    }
+  }
+
+  @keyframes iconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes celebrationBounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-5px) rotate(-5deg); }
+    75% { transform: translateY(-5px) rotate(5deg); }
+  }
+
+  // ============================================
+  // PROGRESS SECTION
+  // ============================================
+  .progress-section {
+    padding: 20px 28px;
+    background: $white;
+    border-bottom: 1px solid $gray-200;
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+
+      .progress-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: $gray-700;
+      }
+
+      .progress-percentage {
+        font-size: 18px;
+        font-weight: 700;
+        color: $primary;
+      }
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: $gray-200;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, $primary 0%, $primary-dark 100%);
+        border-radius: 10px;
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(90deg, transparent, rgba($white, 0.3), transparent);
+          animation: shimmer 2s infinite;
+        }
+      }
+
+      &.progress-completed .progress-fill {
+        background: linear-gradient(90deg, $success 0%, $success-light 100%);
+      }
+
+      &.progress-rejected .progress-fill {
+        background: linear-gradient(90deg, $error 0%, $error-light 100%);
+      }
+    }
+
+    .progress-steps-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 12px;
+      color: $gray-500;
+
+      .current-step-name {
+        font-weight: 600;
+        color: $primary;
+      }
+    }
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  // ============================================
+  // WORKFLOW VISUAL
+  // ============================================
+  .workflow-visual {
+    padding: 24px 28px;
+    background: linear-gradient(180deg, $gray-100 0%, $white 100%);
+
+    .workflow-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 15px;
+      font-weight: 700;
+      color: $gray-700;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: $primary;
+      }
+    }
+
+    .timeline-horizontal {
+      position: relative;
+      padding: 50px 0 20px;
+
+      .timeline-track {
+        position: absolute;
+        top: 75px;
+        left: 40px;
+        right: 40px;
+        height: 4px;
+        z-index: 1;
+
+        .track-line {
+          position: absolute;
+          inset: 0;
+          background: $gray-300;
+          border-radius: 4px;
+        }
+
+        .track-progress {
+          position: absolute;
+          top: 0;
+          left: 0;
+          height: 100%;
+          background: linear-gradient(90deg, $primary 0%, $primary-dark 100%);
+          border-radius: 4px;
+          transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+          box-shadow: 0 0 12px rgba($primary, 0.4);
+        }
+      }
+
+      .document-animation {
+        position: absolute;
+        top: 25px;
+        left: 40px;
+        z-index: 10;
+        transition: left 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: translateX(-50%);
+
+        .document-folder {
+          width: 44px;
+          height: 44px;
+          background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+          border-radius: 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 16px rgba($primary, 0.4);
+          animation: documentFloat 3s ease-in-out infinite;
+          position: relative;
+
+          &.rejected {
+            background: linear-gradient(135deg, $error 0%, $error-light 100%);
+            box-shadow: 0 4px 16px rgba($error, 0.4);
+          }
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+            color: $white;
+          }
+
+          .document-pulse {
+            position: absolute;
+            inset: -4px;
+            border-radius: 14px;
+            background: rgba($primary, 0.3);
+            animation: pulseRing 2s ease-out infinite;
+          }
+        }
+      }
+
+      .steps-row {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        z-index: 2;
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        max-width: 120px;
+        cursor: pointer;
+        position: relative;
+
+        .step-connector {
+          position: absolute;
+          top: 30px;
+          left: 50%;
+          width: 100%;
+          display: flex;
+          align-items: center;
+          z-index: 0;
+
+          .connector-line {
+            flex: 1;
+            height: 2px;
+            background: $gray-300;
+            margin-left: 35px;
+
+            &.filled {
+              background: $success;
+            }
+          }
+
+          .connector-arrow {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            color: $gray-400;
+            margin-left: -4px;
+          }
+        }
+
+        .step-icon {
+          width: 60px;
+          height: 60px;
+          border-radius: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+          mat-icon {
+            font-size: 28px;
+            width: 28px;
+            height: 28px;
+            color: $white;
+          }
+
+          &:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+          }
+
+          .status-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: $white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            border: 2px solid $white;
+
+            mat-icon {
+              font-size: 14px;
+              width: 14px;
+              height: 14px;
+              color: $success;
+            }
+
+            &.rejected mat-icon {
+              color: $error;
+            }
+
+            &.current {
+              background: $warning;
+              .pulse-dot {
+                width: 8px;
+                height: 8px;
+                background: $white;
+                border-radius: 50%;
+                animation: pulseDot 1.5s ease-in-out infinite;
+              }
+            }
+          }
+        }
+
+        .step-info {
+          text-align: center;
+
+          .step-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: $gray-800;
+            line-height: 1.2;
+          }
+
+          .step-status {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 3px;
+            padding: 2px 8px;
+            border-radius: 10px;
+
+            &.completed {
+              background: rgba($success, 0.1);
+              color: $success;
+            }
+            &.current {
+              background: rgba($warning, 0.1);
+              color: $warning;
+            }
+            &.rejected {
+              background: rgba($error, 0.1);
+              color: $error;
+            }
+            &.pending {
+              background: $gray-200;
+              color: $gray-500;
+            }
+          }
+
+          .step-date {
+            display: block;
+            font-size: 10px;
+            color: $gray-500;
+            margin-top: 4px;
+          }
+        }
+
+        &.current .step-icon {
+          animation: currentStepPulse 2s ease-in-out infinite;
+        }
+      }
+    }
+  }
+
+  @keyframes documentFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+  }
+
+  @keyframes currentStepPulse {
+    0%, 100% { box-shadow: 0 4px 12px rgba($warning, 0.3); }
+    50% { box-shadow: 0 8px 24px rgba($warning, 0.5); }
+  }
+
+  // ============================================
+  // STEPS DETAIL LIST
+  // ============================================
+  .steps-detail-list {
+    padding: 24px 28px;
+
+    .list-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: $gray-700;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: $primary;
+      }
+    }
+
+    .steps-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      background: $white;
+      border: 2px solid $gray-200;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+
+      &:hover {
+        border-color: $primary;
+        box-shadow: 0 4px 16px rgba($primary, 0.1);
+        transform: translateX(4px);
+      }
+
+      &.selected {
+        border-color: $primary;
+        background: linear-gradient(135deg, rgba($primary, 0.05) 0%, $white 100%);
+      }
+
+      .card-number {
+        position: absolute;
+        top: -10px;
+        left: -10px;
+        width: 24px;
+        height: 24px;
+        background: $primary;
+        color: $white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba($primary, 0.3);
+      }
+
+      .card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        mat-icon {
+          font-size: 22px;
+          width: 22px;
+          height: 22px;
+          color: $white;
+        }
+      }
+
+      .card-content {
+        flex: 1;
+        min-width: 0;
+
+        .card-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          gap: 10px;
+
+          h4 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: $gray-800;
+          }
+
+          .card-status {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            flex-shrink: 0;
+
+            mat-icon {
+              font-size: 14px;
+              width: 14px;
+              height: 14px;
+            }
+
+            &.completed {
+              background: rgba($success, 0.1);
+              color: $success;
+            }
+            &.current {
+              background: rgba($warning, 0.1);
+              color: $warning;
+            }
+            &.rejected {
+              background: rgba($error, 0.1);
+              color: $error;
+            }
+            &.pending {
+              background: $gray-200;
+              color: $gray-500;
+            }
+          }
+        }
+
+        .card-service {
+          margin: 4px 0 0;
+          font-size: 12px;
+          color: $gray-500;
+        }
+
+        .card-meta {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 8px;
+
+          .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: $gray-600;
+
+            mat-icon {
+              font-size: 14px;
+              width: 14px;
+              height: 14px;
+            }
+          }
+        }
+
+        .card-comment {
+          display: flex;
+          gap: 8px;
+          margin-top: 10px;
+          padding: 10px;
+          background: $gray-100;
+          border-radius: 8px;
+
+          mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            color: $gray-500;
+            flex-shrink: 0;
+          }
+
+          p {
+            margin: 0;
+            font-size: 12px;
+            color: $gray-600;
+            line-height: 1.4;
+          }
+        }
+      }
+
+      .card-expand {
+        color: $gray-400;
+        transition: transform 0.3s ease;
+      }
+
+      &.completed .card-number { background: $success; }
+      &.current .card-number { background: $warning; }
+      &.rejected .card-number { background: $error; }
+    }
+  }
+
+  // ============================================
+  // STEP DETAILS PANEL
+  // ============================================
+  .step-details-panel {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    width: 340px;
+    max-height: 70vh;
+    background: $white;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    overflow: hidden;
+
+    .panel-header {
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: $white;
+
+        mat-icon {
+          font-size: 22px;
+          width: 22px;
+          height: 22px;
+        }
+
+        h3 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 700;
+        }
+      }
+
+      button {
+        background: rgba($white, 0.2);
+        color: $white;
+
+        &:hover {
+          background: rgba($white, 0.3);
+        }
+      }
+    }
+
+    .panel-body {
+      padding: 18px;
+      max-height: calc(70vh - 70px);
+      overflow-y: auto;
+
+      .detail-grid {
+        display: grid;
+        gap: 14px;
+
+        .detail-item {
+          display: flex;
+          gap: 12px;
+          padding: 12px;
+          background: $gray-100;
+          border-radius: 10px;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            color: $primary;
+            flex-shrink: 0;
+            margin-top: 2px;
+          }
+
+          > div {
+            flex: 1;
+
+            label {
+              display: block;
+              font-size: 10px;
+              color: $gray-500;
+              text-transform: uppercase;
+              font-weight: 600;
+              letter-spacing: 0.5px;
+              margin-bottom: 2px;
+            }
+
+            p {
+              margin: 0;
+              font-size: 13px;
+              color: $gray-800;
+              font-weight: 600;
+
+              &.comment-text {
+                font-weight: 500;
+                line-height: 1.5;
+                color: $gray-600;
+              }
+            }
+          }
+
+          &.full-width {
+            flex-direction: column;
+            gap: 8px;
+
+            mat-icon {
+              margin-top: 0;
+            }
+          }
+        }
+      }
+
+      .status-chip {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        &.completed {
+          background: rgba($success, 0.1);
+          color: $success;
+          border: 2px solid $success;
+        }
+        &.current {
+          background: rgba($warning, 0.1);
+          color: $warning;
+          border: 2px solid $warning;
+        }
+        &.rejected {
+          background: rgba($error, 0.1);
+          color: $error;
+          border: 2px solid $error;
+        }
+        &.pending {
+          background: $gray-200;
+          color: $gray-500;
+          border: 2px solid $gray-400;
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // PAYMENT LEGEND
+  // ============================================
+  .payment-legend {
+    padding: 20px 28px;
+    background: $gray-100;
+    border-top: 1px solid $gray-200;
+
+    .legend-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: $gray-600;
+      margin-bottom: 12px;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .legend-content {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 2px solid;
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+
+      .legend-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+
+        .legend-status {
+          font-size: 15px;
+          font-weight: 700;
+        }
+
+        .legend-hint {
+          font-size: 12px;
+          color: $gray-600;
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // DIALOG ACTIONS
+  // ============================================
+  mat-dialog-actions {
+    padding: 16px 28px;
+    border-top: 1px solid $gray-200;
+    background: $white;
+    display: flex;
+    gap: 10px;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+
+      &[mat-button] {
+        color: $gray-600;
+
+        &:hover {
+          background: $gray-200;
+        }
+      }
+
+      &[mat-raised-button] {
+        box-shadow: 0 4px 12px rgba($primary, 0.3);
+
+        &:hover {
+          box-shadow: 0 6px 16px rgba($primary, 0.4);
+          transform: translateY(-2px);
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // RESPONSIVE
+  // ============================================
+  @media (max-width: 768px) {
+    max-height: 100vh;
+    border-radius: 0;
+
+    .dialog-header {
+      padding: 20px;
+
+      .header-content {
+        .workflow-badge {
+          width: 44px;
+          height: 44px;
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+          }
+        }
+
+        .header-text h2 {
+          font-size: 18px;
+        }
+      }
+    }
+
+    .document-summary {
+      padding: 16px 20px;
+
+      .summary-card {
+        gap: 16px;
+
+        .summary-item {
+          min-width: 120px;
+        }
+      }
+    }
+
+    .status-banner {
+      padding: 14px 20px;
+
+      .banner-content {
+        .banner-icon {
+          width: 40px;
+          height: 40px;
+
+          mat-icon {
+            font-size: 22px;
+            width: 22px;
+            height: 22px;
+          }
+        }
+
+        .banner-text {
+          .banner-title {
+            font-size: 14px;
+          }
+        }
+      }
+
+      .banner-celebration,
+      .banner-icon-right {
+        display: none;
+      }
+    }
+
+    .progress-section {
+      padding: 16px 20px;
+    }
+
+    .workflow-visual {
+      padding: 20px;
+
+      .timeline-horizontal {
+        .timeline-track,
+        .document-animation {
+          display: none;
+        }
+
+        .steps-row {
+          flex-direction: column;
+          gap: 12px;
+
+          .step-item {
+            flex-direction: row;
+            max-width: none;
+            padding: 12px;
+            background: $white;
+            border: 2px solid $gray-200;
+            border-radius: 12px;
+
+            .step-connector {
+              display: none;
+            }
+
+            .step-icon {
+              width: 48px;
+              height: 48px;
+
+              mat-icon {
+                font-size: 24px;
+                width: 24px;
+                height: 24px;
+              }
+            }
+
+            .step-info {
+              text-align: left;
+              flex: 1;
+            }
+
+            &.completed {
+              border-color: $success;
+            }
+            &.current {
+              border-color: $warning;
+            }
+            &.rejected {
+              border-color: $error;
+            }
+          }
+        }
+      }
+    }
+
+    .steps-detail-list {
+      padding: 20px;
+
+      .step-card {
+        .card-number {
+          top: -8px;
+          left: -8px;
+          width: 20px;
+          height: 20px;
+          font-size: 10px;
+        }
+
+        .card-icon {
+          width: 38px;
+          height: 38px;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+        }
+      }
+    }
+
+    .step-details-panel {
+      position: fixed;
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      transform: none;
+      width: 100%;
+      max-height: 70vh;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .payment-legend {
+      padding: 16px 20px;
+    }
+
+    mat-dialog-actions {
+      padding: 14px 20px;
+      flex-direction: column;
+
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+}

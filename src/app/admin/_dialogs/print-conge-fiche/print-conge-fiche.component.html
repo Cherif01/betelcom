@@ -1,0 +1,203 @@
+<div class="print-dialog">
+  <!-- Header Dialog -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon>print</mat-icon>
+      <div>
+        <h2>Fiche d'Autorisation de Congé</h2>
+        <p>Aperçu avant impression</p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Contenu à imprimer -->
+  <div class="dialog-body">
+    <div id="fiche-autorisation" class="fiche-container">
+      <!-- Filigrane -->
+      <div class="watermark">AUTORISÉ</div>
+
+      <!-- En-tête Entreprise -->
+      <header class="company-header">
+        <div class="company-brand">
+          <div class="company-logo">
+            <span>B</span>
+          </div>
+          <div class="company-info">
+            <h1 class="company-name">BETELCOM</h1>
+            <p class="company-slogan">Solutions Télécom & Technologies</p>
+          </div>
+        </div>
+        <div class="company-contacts">
+          <div class="contact-item">
+            <mat-icon>location_on</mat-icon>
+            <span>Conakry, République de Guinée</span>
+          </div>
+          <div class="contact-item">
+            <mat-icon>phone</mat-icon>
+            <span>+224 622 00 00 00</span>
+          </div>
+          <div class="contact-item">
+            <mat-icon>email</mat-icon>
+            <span>contact&#64;betelcom.com</span>
+          </div>
+          <div class="contact-item">
+            <mat-icon>language</mat-icon>
+            <span>www.betelcom.com</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Titre du Document -->
+      <div class="doc-title">
+        <div class="title-badge">
+          <mat-icon>verified</mat-icon>
+          <h2>ORDRE DE MISSION - CONGÉ</h2>
+        </div>
+        <div class="doc-meta">
+          <span class="ref">Réf: OM-{{ conge.id | number:'4.0-0' }}/{{ today | date:'yyyy' }}</span>
+          <span class="separator">|</span>
+          <span class="date">Émis le {{ today | date:'dd MMMM yyyy':'':'fr' }}</span>
+        </div>
+      </div>
+
+      <!-- Profil Employé -->
+      <section class="employee-section">
+        <div class="section-header">
+          <mat-icon>person</mat-icon>
+          <h3>Bénéficiaire</h3>
+        </div>
+        <div class="employee-card">
+          <div class="employee-avatar">
+            <img *ngIf="conge.employee.photo" [src]="conge.employee.photo" alt="Photo">
+            <span *ngIf="!conge.employee.photo" class="initials">{{ getInitials() }}</span>
+          </div>
+          <div class="employee-details">
+            <h4 class="employee-name">{{ conge.employee.prenom }} {{ conge.employee.nom }}</h4>
+            <div class="employee-info-grid">
+              <div class="info-item">
+                <span class="label">Matricule</span>
+                <span class="value">{{ conge.employee.code_employee || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Fonction</span>
+                <span class="value">{{ conge.employee.fonction?.libelle || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Département</span>
+                <span class="value">{{ conge.employee.departement?.libelle || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="label">Contact</span>
+                <span class="value">{{ conge.employee.telephone || 'N/A' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Détails du Congé -->
+      <section class="conge-section">
+        <div class="section-header">
+          <mat-icon>event_available</mat-icon>
+          <h3>Nature et Durée du Congé</h3>
+        </div>
+
+        <div class="conge-type-badge">
+          <mat-icon>{{ getTypeIcon() }}</mat-icon>
+          <span>{{ conge.type_holiday }}</span>
+        </div>
+
+        <div class="periode-container">
+          <div class="periode-card">
+            <div class="date-box start">
+              <span class="date-label">Date de Départ</span>
+              <span class="date-value">{{ formatDate(conge.date_debut) }}</span>
+            </div>
+            <div class="arrow-container">
+              <div class="arrow-line"></div>
+              <div class="duree-circle">
+                <span class="duree-number">{{ conge.jours }}</span>
+                <span class="duree-text">jours</span>
+              </div>
+              <div class="arrow-line"></div>
+            </div>
+            <div class="date-box end">
+              <span class="date-label">Date de Retour</span>
+              <span class="date-value">{{ formatDate(conge.date_fin) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Motif -->
+        <div class="motif-section" *ngIf="conge.commentaire">
+          <span class="motif-label">Motif / Observations :</span>
+          <p class="motif-text">{{ conge.commentaire }}</p>
+        </div>
+      </section>
+
+      <!-- Décision -->
+      <section class="decision-section">
+        <div class="decision-badge approved">
+          <mat-icon>check_circle</mat-icon>
+          <div class="decision-text">
+            <span class="status">CONGÉ AUTORISÉ</span>
+            <span class="note">L'employé est autorisé à s'absenter pour la période mentionnée ci-dessus</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Signatures -->
+      <section class="signatures-section">
+        <div class="signature-block">
+          <p class="signature-title">Le Demandeur</p>
+          <div class="signature-space"></div>
+          <div class="signature-line"></div>
+          <p class="signature-name">{{ conge.employee.prenom }} {{ conge.employee.nom }}</p>
+          <p class="signature-role">Employé</p>
+        </div>
+
+        <div class="cachet-block">
+          <div class="cachet">
+            <div class="cachet-inner">
+              <span class="cachet-top">BETELCOM</span>
+              <span class="cachet-middle">AUTORISÉ</span>
+              <span class="cachet-bottom">Direction RH</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="signature-block">
+          <p class="signature-title">Le Directeur des Ressources Humaines</p>
+          <div class="signature-space"></div>
+          <div class="signature-line"></div>
+          <p class="signature-name">_______________________</p>
+          <p class="signature-role">DRH - BETELCOM</p>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="fiche-footer">
+        <div class="footer-line"></div>
+        <p class="footer-text">
+          Document généré le {{ today | date:'dd/MM/yyyy à HH:mm':'':'fr' }} | BETELCOM - Système de Gestion RH
+        </p>
+        <p class="confidential">Document Confidentiel - Usage Interne Uniquement</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="dialog-actions">
+    <button mat-button (click)="close()">
+      <mat-icon>close</mat-icon>
+      Fermer
+    </button>
+    <button mat-flat-button color="primary" (click)="print()">
+      <mat-icon>print</mat-icon>
+      Imprimer
+    </button>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+<h4 mat-dialog-title class="text-center text-dark fw-bold text-uppercase">
+  Ajouter un Prime
+</h4>
+<hr />
+
+<mat-dialog-content class="p-4">
+  <form [formGroup]="form">
+    <!-- Libellé -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <mat-label>Nom du Prime</mat-label>
+      <input matInput formControlName="libelle" placeholder="Prime de transport" />
+      <mat-error *ngIf="form.get('libelle')?.hasError('required')">
+        Libellé requis
+      </mat-error>
+    </mat-form-field>
+
+    <!-- Nature (radio) -->
+    <div class="mb-3 border p-3">
+      <label class="fw-bold d-block mb-2">Nature</label>
+      <mat-radio-group formControlName="nature" class="d-flex gap-2">
+        <mat-radio-button [value]="1">Augmentation (+)</mat-radio-button>
+        <mat-radio-button [value]="0"><span class="text-danger">D&#233;duction</span> </mat-radio-button>
+      </mat-radio-group>
+    </div>
+
+    <!-- Description -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="3"
+        placeholder="Ex: Gère les employés et recrutements"></textarea>
+    </mat-form-field>
+
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()" [disabled]="form.invalid">
+    Enregistrer
+  </button>
+</mat-dialog-actions>

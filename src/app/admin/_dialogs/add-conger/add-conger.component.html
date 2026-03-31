@@ -1,0 +1,305 @@
+<div class="conge-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-bg"></div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>{{ currentStep === 1 ? 'people' : 'beach_access' }}</mat-icon>
+      </div>
+      <div class="header-titles">
+        <h2>Nouveau Congé</h2>
+        <p>{{ currentStep === 1 ? 'Sélectionnez un employé' : 'Remplissez les informations du congé' }}</p>
+      </div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="stepper">
+      <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+        <div class="step-number">
+          <mat-icon *ngIf="currentStep > 1">check</mat-icon>
+          <span *ngIf="currentStep <= 1">1</span>
+        </div>
+        <span class="step-label">Employé</span>
+      </div>
+      <div class="step-line" [class.active]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep >= 2">
+        <div class="step-number">2</div>
+        <span class="step-label">Congé</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="dialog-body">
+    <!-- STEP 1: Sélection employé -->
+    <div class="step-content" *ngIf="currentStep === 1" @fadeSlide>
+      <!-- Search -->
+      <div class="search-box">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input type="text"
+               [formControl]="searchControl"
+               placeholder="Rechercher par nom, prénom, code ou email..."
+               class="search-input">
+        <button *ngIf="searchControl.value" mat-icon-button class="clear-search" (click)="searchControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Employees count -->
+      <div class="employees-count">
+        <mat-icon>people_outline</mat-icon>
+        <span>{{ filteredEmployees.length }} employé(s) disponible(s)</span>
+      </div>
+
+      <!-- Employees list -->
+      <div class="employees-list" *ngIf="!loadingEmployees">
+        <div class="employee-card"
+             *ngFor="let emp of filteredEmployees"
+             [class.selected]="isEmployeeSelected(emp)"
+             (click)="selectEmployee(emp)">
+
+          <div class="emp-avatar">
+            <img *ngIf="emp.photo" [src]="emp.photo" [alt]="emp.prenom">
+            <span *ngIf="!emp.photo">{{ getInitials(emp) }}</span>
+          </div>
+
+          <div class="emp-info">
+            <p class="emp-name">{{ emp.prenom }} {{ emp.nom }}</p>
+            <p class="emp-meta">
+              <span class="emp-code">{{ emp.code_employee }}</span>
+              <span class="emp-fonction" *ngIf="emp.fonction">{{ emp.fonction.libelle }}</span>
+            </p>
+          </div>
+
+          <div class="selected-check" *ngIf="isEmployeeSelected(emp)">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+        </div>
+
+        <div class="no-results" *ngIf="filteredEmployees.length === 0">
+          <mat-icon>search_off</mat-icon>
+          <p>Aucun employé trouvé</p>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-container" *ngIf="loadingEmployees">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Chargement des employés...</p>
+      </div>
+    </div>
+
+    <!-- STEP 2: Profil + Formulaire -->
+    <div class="step-content step-form" *ngIf="currentStep === 2" @fadeSlide>
+      <!-- Profil employé (gauche) -->
+      <aside class="employee-profile" *ngIf="selectedEmployee">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            <img *ngIf="selectedEmployee.photo" [src]="selectedEmployee.photo" [alt]="selectedEmployee.prenom">
+            <span *ngIf="!selectedEmployee.photo">{{ getInitials(selectedEmployee) }}</span>
+          </div>
+          <h3>{{ selectedEmployee.prenom }} {{ selectedEmployee.nom }}</h3>
+          <span class="profile-badge">{{ selectedEmployee.code_employee }}</span>
+        </div>
+
+        <div class="profile-details">
+          <div class="detail-item" *ngIf="selectedEmployee.fonction">
+            <mat-icon>work</mat-icon>
+            <div>
+              <span class="label">Fonction</span>
+              <span class="value">{{ selectedEmployee.fonction.libelle }}</span>
+            </div>
+          </div>
+
+          <div class="detail-item" *ngIf="selectedEmployee.departement">
+            <mat-icon>business</mat-icon>
+            <div>
+              <span class="label">Département</span>
+              <span class="value">{{ selectedEmployee.departement.libelle }}</span>
+            </div>
+          </div>
+
+          <div class="detail-item" *ngIf="selectedEmployee.email">
+            <mat-icon>email</mat-icon>
+            <div>
+              <span class="label">Email</span>
+              <span class="value">{{ selectedEmployee.email }}</span>
+            </div>
+          </div>
+
+          <div class="detail-item" *ngIf="selectedEmployee.telephone">
+            <mat-icon>phone</mat-icon>
+            <div>
+              <span class="label">Téléphone</span>
+              <span class="value">{{ selectedEmployee.telephone }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Résumé du congé -->
+        <div class="conge-summary" *ngIf="congeForm.get('date_debut')?.value && congeForm.get('date_fin')?.value">
+          <h4>
+            <mat-icon>summarize</mat-icon>
+            Résumé
+          </h4>
+          <div class="summary-item">
+            <span class="summary-label">Type</span>
+            <span class="summary-value">
+              <mat-icon [style.color]="getTypeColor(congeForm.get('type_holiday')?.value)">
+                {{ getTypeIcon(congeForm.get('type_holiday')?.value) }}
+              </mat-icon>
+              {{ congeForm.get('type_holiday')?.value }}
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Durée</span>
+            <span class="summary-value days">{{ calculateDays() }} jour(s)</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Période</span>
+            <span class="summary-value">
+              {{ congeForm.get('date_debut')?.value | date:'dd/MM/yyyy' }}
+              <mat-icon>arrow_forward</mat-icon>
+              {{ congeForm.get('date_fin')?.value | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+        </div>
+
+        <button mat-stroked-button class="change-employee-btn" (click)="previousStep()">
+          <mat-icon>swap_horiz</mat-icon>
+          Changer d'employé
+        </button>
+      </aside>
+
+      <!-- Formulaire (droite) -->
+      <div class="form-container" [formGroup]="congeForm">
+        <h4 class="form-title">
+          <mat-icon>edit_calendar</mat-icon>
+          Informations du congé
+        </h4>
+
+        <!-- Type de congé -->
+        <div class="form-section">
+          <label class="section-label">Type de congé</label>
+          <div class="type-grid">
+            <div *ngFor="let type of typesConge"
+                 class="type-card"
+                 [class.selected]="congeForm.get('type_holiday')?.value === type.value"
+                 (click)="congeForm.patchValue({type_holiday: type.value})">
+              <mat-icon [style.color]="type.color">{{ type.icon }}</mat-icon>
+              <span>{{ type.value }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="form-section">
+          <label class="section-label">Période du congé</label>
+          <div class="dates-row">
+            <mat-form-field appearance="outline" class="date-field">
+              <mat-label>Date de début</mat-label>
+              <input matInput type="date" formControlName="date_debut">
+              <mat-icon matPrefix>event</mat-icon>
+              <mat-error *ngIf="congeForm.get('date_debut')?.hasError('required')">
+                Date requise
+              </mat-error>
+            </mat-form-field>
+
+            <div class="date-arrow">
+              <mat-icon>arrow_forward</mat-icon>
+            </div>
+
+            <mat-form-field appearance="outline" class="date-field">
+              <mat-label>Date de fin</mat-label>
+              <input matInput type="date" formControlName="date_fin">
+              <mat-icon matPrefix>event</mat-icon>
+              <mat-error *ngIf="congeForm.get('date_fin')?.hasError('required')">
+                Date requise
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <mat-error *ngIf="dateRangeError" class="range-error">
+            <mat-icon>error</mat-icon>
+            La date de fin doit être postérieure à la date de début
+          </mat-error>
+
+          <!-- Indicateur de jours -->
+          <div class="days-indicator" *ngIf="calculateDays() > 0">
+            <mat-icon>schedule</mat-icon>
+            <span>Durée totale: <strong>{{ calculateDays() }} jour(s)</strong></span>
+          </div>
+        </div>
+
+        <!-- Commentaire -->
+        <div class="form-section">
+          <label class="section-label">Commentaire (optionnel)</label>
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Motif ou remarques</mat-label>
+            <textarea matInput
+                      formControlName="commentaire"
+                      rows="3"
+                      placeholder="Ajoutez des informations supplémentaires..."></textarea>
+            <mat-icon matPrefix>comment</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <!-- Statut -->
+        <div class="form-section">
+          <label class="section-label">Statut initial</label>
+          <div class="status-chips">
+            <div *ngFor="let statut of statuts"
+                 class="status-chip"
+                 [class.selected]="congeForm.get('status_holiday')?.value === statut.value"
+                 [style.--chip-color]="statut.color"
+                 (click)="congeForm.patchValue({status_holiday: statut.value})">
+              <mat-icon>{{ statut.icon }}</mat-icon>
+              <span>{{ statut.label }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="dialog-actions">
+    <button mat-button class="btn-cancel" (click)="close()" [disabled]="submitting">
+      <mat-icon>close</mat-icon>
+      Annuler
+    </button>
+
+    <button mat-stroked-button
+            class="btn-back"
+            *ngIf="currentStep === 2"
+            (click)="previousStep()"
+            [disabled]="submitting">
+      <mat-icon>arrow_back</mat-icon>
+      Retour
+    </button>
+
+    <button mat-flat-button
+            class="btn-continue"
+            *ngIf="currentStep === 1"
+            [disabled]="!selectedEmployee"
+            (click)="nextStep()">
+      <span>Continuer</span>
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+
+    <button mat-flat-button
+            class="btn-save"
+            *ngIf="currentStep === 2"
+            [disabled]="!congeForm.valid || submitting"
+            [class.submitting]="submitting"
+            (click)="onSubmit()">
+      <mat-spinner *ngIf="submitting" diameter="20"></mat-spinner>
+      <mat-icon *ngIf="!submitting">save</mat-icon>
+      <span>{{ submitting ? 'Enregistrement...' : 'Enregistrer' }}</span>
+    </button>
+  </div>
+</div>

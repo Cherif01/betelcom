@@ -1,0 +1,53 @@
+$sidebar-width: 260px;
+$sidebar-collapsed: 72px;
+$navbar-height: 64px;
+
+.page-wrapper {
+  min-height: 100vh;
+  background: #f1f5f9;
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1050;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  backdrop-filter: blur(2px);
+
+  &.active {
+    display: block;
+    opacity: 1;
+  }
+}
+
+.app-container {
+  margin-left: $sidebar-width;
+  padding: calc(#{$navbar-height} + 1.5rem) 1.5rem 1.5rem;
+  min-height: 100vh;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.sidebar-collapsed {
+    margin-left: $sidebar-collapsed;
+  }
+}
+
+.blank-layout {
+  min-height: 100vh;
+  background: #fff;
+}
+
+@media (max-width: 992px) {
+  .app-container {
+    margin-left: 0 !important;
+    padding: calc(#{$navbar-height} + 1rem) 1rem 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .app-container {
+    padding: calc(#{$navbar-height} + 0.75rem) 0.75rem 0.75rem;
+  }
+}

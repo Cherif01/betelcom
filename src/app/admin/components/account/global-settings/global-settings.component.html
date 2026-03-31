@@ -1,0 +1,141 @@
+<div class="settings-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Paramètres</h1>
+      <p>Configurez les paramètres globaux de l'application</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="fileInput.click()">
+        <mat-icon>upload</mat-icon>
+        Importer
+      </button>
+      <input type="file" #fileInput accept=".json" (change)="importSettings($event)" hidden>
+      <button mat-stroked-button (click)="exportSettings()">
+        <mat-icon>download</mat-icon>
+        Exporter
+      </button>
+      <button mat-flat-button color="primary" (click)="saveSettings()" [disabled]="saving || !hasChanges">
+        <mat-icon>{{ saving ? 'hourglass_empty' : 'save' }}</mat-icon>
+        {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Alert -->
+  <div class="unsaved-alert" *ngIf="hasChanges">
+    <mat-icon>info</mat-icon>
+    <span>Vous avez des modifications non enregistrées</span>
+    <button mat-button (click)="loadSettings()">Annuler</button>
+    <button mat-flat-button color="primary" (click)="saveSettings()">Enregistrer</button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-container" *ngIf="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Chargement des paramètres...</p>
+  </div>
+
+  <!-- Settings Content -->
+  <div class="settings-content" *ngIf="!loading">
+    <mat-tab-group
+      [(selectedIndex)]="selectedTabIndex"
+      (selectedTabChange)="onTabChange($event.index)"
+      mat-stretch-tabs="false"
+      animationDuration="200ms">
+
+      <!-- Tab Headers -->
+      <mat-tab *ngFor="let tab of tabs; let i = index">
+        <ng-template mat-tab-label>
+          <div class="tab-label">
+            <mat-icon>{{ tab.icon }}</mat-icon>
+            <span>{{ tab.label }}</span>
+          </div>
+        </ng-template>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+          <div class="settings-group">
+            <div class="group-header">
+              <div class="group-icon">
+                <mat-icon>{{ getSettingsForTab(i).icon }}</mat-icon>
+              </div>
+              <div class="group-info">
+                <h2>{{ getSettingsForTab(i).title }}</h2>
+                <p>{{ getSettingsForTab(i).description }}</p>
+              </div>
+            </div>
+
+            <div class="settings-list" [formGroup]="getFormForTab(i)">
+              <div class="setting-item" *ngFor="let setting of getSettingsForTab(i).settings">
+                <div class="setting-info">
+                  <label>{{ setting.label }}</label>
+                  <p>{{ setting.description }}</p>
+                </div>
+                <div class="setting-control">
+                  <!-- Toggle -->
+                  <mat-slide-toggle
+                    *ngIf="setting.type === 'toggle'"
+                    [formControlName]="setting.key"
+                    color="primary">
+                  </mat-slide-toggle>
+
+                  <!-- Select -->
+                  <mat-form-field appearance="outline" *ngIf="setting.type === 'select'" class="select-field">
+                    <mat-select [formControlName]="setting.key">
+                      <mat-option *ngFor="let opt of setting.options" [value]="opt.value">
+                        {{ opt.label }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+
+                  <!-- Input -->
+                  <mat-form-field appearance="outline" *ngIf="setting.type === 'input'" class="input-field">
+                    <input matInput [formControlName]="setting.key">
+                  </mat-form-field>
+
+                  <!-- Number -->
+                  <mat-form-field appearance="outline" *ngIf="setting.type === 'number'" class="number-field">
+                    <input matInput
+                      type="number"
+                      [formControlName]="setting.key"
+                      [attr.min]="setting.min"
+                      [attr.max]="setting.max">
+                  </mat-form-field>
+
+                  <!-- Color -->
+                  <div class="color-picker" *ngIf="setting.type === 'color'">
+                    <input type="color" [formControlName]="setting.key">
+                    <span class="color-value">{{ getFormForTab(i).get(setting.key)?.value }}</span>
+                  </div>
+
+                  <!-- Time -->
+                  <mat-form-field appearance="outline" *ngIf="setting.type === 'time'" class="time-field">
+                    <input matInput type="time" [formControlName]="setting.key">
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+
+    <!-- Footer Actions -->
+    <div class="settings-footer">
+      <button mat-stroked-button color="warn" (click)="resetSettings()">
+        <mat-icon>restart_alt</mat-icon>
+        Réinitialiser par défaut
+      </button>
+      <div class="footer-right">
+        <button mat-stroked-button (click)="loadSettings()" [disabled]="!hasChanges">
+          Annuler les modifications
+        </button>
+        <button mat-flat-button color="primary" (click)="saveSettings()" [disabled]="saving || !hasChanges">
+          <mat-icon>{{ saving ? 'hourglass_empty' : 'save' }}</mat-icon>
+          {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

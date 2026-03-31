@@ -1,0 +1,395 @@
+<div class="dialog-container">
+
+  <!-- HEADER -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon>receipt_long</mat-icon>
+      <h1 class="text-white">Bon d'achat</h1>
+    </div>
+    <button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <mat-dialog-content class="dialog-content">
+    <div id="proforma-section" class="bon-commande">
+
+      <!-- WATERMARK -->
+      <div class="watermark">BETELCOM</div>
+
+      <!-- EN-TÊTE AVEC LOGO ET INFO AMÉLIORÉ -->
+      <div class="header-row">
+        <div class="company-block">
+          <img src="public/logo.png" alt="BETELCOM Logo" class="logo" />
+          <div class="company-details">
+            <h2>BETELCOM SARL</h2>
+            <p class="company-tagline">Système de Gestion Intégré</p>
+            <div class="company-contacts">
+              <p><mat-icon>phone</mat-icon> +224 620 65 65 48</p>
+              <p><mat-icon>email</mat-icon> {{'contact@betelcom.com'}}</p>
+            </div>
+            <p class="rccm">RCCM/GN.TCC.2023.P2.16052</p>
+          </div>
+        </div>
+
+        <div class="order-block px-4">
+          <h1>FACTURE PROFORMA</h1>
+          <div class="order-number">{{ data.reference || 'N/A' }}</div>
+          <div class="order-meta">
+            <div class="meta-item">
+              <span class="label">Date</span>
+              <span class="value">{{ data.created_at | date: 'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="label">Statut</span>
+              <span class="badge" [ngClass]="{
+                'badge-draft': data.status === 'draft',
+                'badge-approved': data.status === 'soumis'
+              }">
+                {{ data.status === 'draft' ? 'Brouillon' : 'Approuvé' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFORMATIONS COMMANDE -->
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="card-title">
+            <mat-icon>person</mat-icon>
+            Demandeur
+          </div>
+          <div class="card-content">
+            <strong>{{ data.createdBy?.name || 'N/A' }}</strong>
+            <p *ngIf="data.createdBy?.telephone">
+              <mat-icon>phone</mat-icon> {{ data.createdBy.telephone }}
+            </p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div class="card-title">
+            <mat-icon>description</mat-icon>
+            Description
+          </div>
+          <div class="card-content">
+            <p>{{ data.description || 'N/A' }}</p>
+          </div>
+        </div>
+
+        <div class="info-card" *ngIf="data.tva">
+          <div class="card-title">
+            <mat-icon>percent</mat-icon>
+            TVA
+          </div>
+          <div class="card-content">
+            <strong>{{ data.tva }} %</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLEAU PRODUITS CORRIGÉ -->
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th class="col-designation">Désignation</th>
+            <th class="col-qty">Qté</th>
+            <th class="col-unit">Unité</th>
+            <th class="col-price">Prix U.</th>
+            <th class="col-total">Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <!-- 🔧 FIX: ng-container au lieu de tr pour éviter le doublement -->
+          <ng-container *ngFor="let item of FactureContent; let i = index">
+            <tr>
+              <td class="col-num">{{ i + 1 }}</td>
+              <td class="col-designation">{{ item.designation }}</td>
+              <td class="col-qty">{{ item.nombre }}</td>
+              <td class="col-unit">{{ item.unite }}</td>
+              <td class="col-price">
+                <input *ngIf="canEdit" type="number" [(ngModel)]="item.unit_price" (input)="updateItemPrice(item)"
+                  class="edit-price" min="0" />
+                <span *ngIf="!canEdit">{{ fmt(item.unit_price) }}</span>
+              </td>
+              <td class="col-total">{{ fmt(item.nombre * item.unit_price) }}</td>
+            </tr>
+          </ng-container>
+        </tbody>
+
+        <tfoot>
+          <tr class="row-subtotal">
+            <td colspan="5">Sous-total</td>
+            <td>{{ fmt(calculateSubtotal()) }}</td>
+          </tr>
+          <tr class="row-tva" *ngIf="data.tva > 0">
+            <td colspan="5">TVA ({{ data.tva }}%)</td>
+            <td>{{ fmt(calculateTVA()) }}</td>
+          </tr>
+          <tr class="row-total">
+            <td colspan="5">TOTAL</td>
+            <td>{{ fmt(calculateTotal()) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <!-- FICHIERS JOINTS -->
+      <div class="files-section" *ngIf="data.files?.length > 0">
+        <div class="section-title">
+          <mat-icon>attach_file</mat-icon>
+          Pièces jointes ({{ data.files.length }})
+        </div>
+
+        <div class="files-list">
+          <div class="file-item" *ngFor="let file of data.files" (click)="viewFile(file)">
+            <mat-icon class="file-icon">{{ getFileIcon(file.file_type || file.mime_type) }}</mat-icon>
+            <div class="file-details">
+              <span class="file-name">{{ file.file_name || file.original_name }}</span>
+              <span class="file-size">{{ formatFileSize(file.file_size) }}</span>
+            </div>
+            <button class="btn-view" (click)="viewFile(file); $event.stopPropagation()">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEWER -->
+        <div class="file-viewer" *ngIf="viewingFile">
+          <div class="viewer-header">
+            <span>{{ viewingFile.file_name || viewingFile.original_name }}</span>
+            <button class="btn-close-viewer" (click)="closeViewer()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <div class="viewer-content">
+            <ng-container *ngIf="viewingFile.mime_type?.includes('pdf') || viewingFile.file_type?.includes('pdf')">
+              <iframe *ngIf="!iframeError" [src]="viewingFileUrl" class="file-frame"
+                (error)="handleIframeError()"></iframe>
+
+              <div class="no-preview" *ngIf="iframeError">
+                <mat-icon>picture_as_pdf</mat-icon>
+                <p>Impossible d'afficher ce PDF</p>
+                <div class="preview-actions">
+                  <a [href]="viewingFile.path" target="_blank" mat-raised-button color="primary">
+                    <mat-icon>open_in_new</mat-icon> Ouvrir
+                  </a>
+                  <a [href]="viewingFile.path" download mat-raised-button color="accent" target="_blank">
+                    <mat-icon>download</mat-icon> Télécharger
+                  </a>
+                </div>
+              </div>
+            </ng-container>
+
+            <img *ngIf="viewingFile.mime_type?.includes('image') || viewingFile.file_type?.includes('image')"
+              [src]="viewingFileUrl" class="file-image" alt="Image" (error)="handleImageError($event)" />
+
+            <div class="no-preview" *ngIf="!viewingFile.mime_type?.includes('pdf') &&
+                                          !viewingFile.mime_type?.includes('image') &&
+                                          !viewingFile.file_type?.includes('pdf') &&
+                                          !viewingFile.file_type?.includes('image')">
+              <mat-icon>description</mat-icon>
+              <p>Aperçu non disponible</p>
+              <div class="preview-actions">
+                <a [href]="viewingFile.path" target="_blank" mat-raised-button color="primary">
+                  <mat-icon>open_in_new</mat-icon> Ouvrir
+                </a>
+                <a [href]="viewingFile.path" download mat-raised-button color="accent">
+                  <mat-icon>download</mat-icon> Télécharger
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLEAU DES VALIDATIONS -->
+      <div class="validations-section">
+        <div class="section-title">
+          <mat-icon>verified</mat-icon>
+          <span>Historique des Validations</span>
+        </div>
+
+        <table class="validations-table">
+          <thead>
+            <tr>
+              <th class="col-name">Validateur</th>
+              <th class="col-service">Service</th>
+              <th class="col-date">Date</th>
+              <th class="col-signature">Signature</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Demandeur (créateur) -->
+            <tr class="validation-row">
+              <td class="col-name">
+                <div class="validator-info">
+                  <span class="validator-name">{{ data.createdBy?.name || 'N/A' }}</span>
+                  <span class="validator-role">Demandeur</span>
+                </div>
+              </td>
+              <td class="col-service">{{ data.createdBy?.service?.libelle || data.createdBy?.service || '-' }}</td>
+              <td class="col-date">{{ data.created_at }}</td>
+              <td class="col-signature">
+                <div class="signature-box-cell">
+                  <svg class="signature-svg" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10,30 Q25,10 40,25 T70,20 T100,28" stroke="#1a237e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    <path d="M15,32 Q30,28 50,30" stroke="#1a237e" stroke-width="1" fill="none" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </td>
+            </tr>
+            <!-- Validations depuis evolutions -->
+            <ng-container *ngIf="data.evolutions && data.evolutions.length > 0">
+              <tr *ngFor="let evolution of data.evolutions" class="validation-row"
+                  [class.row-approved]="evolution.status === 'accepter'"
+                  [class.row-rejected]="evolution.status === 'rejeter'">
+                <td class="col-name">
+                  <div class="validator-info">
+                    <span class="validator-name">{{ evolution.user?.name || 'N/A' }}</span>
+                    <span class="validator-role">{{ evolution.status === 'accepter' ? 'Validé' : evolution.status === 'rejeter' ? 'Rejeté' : evolution.status }}</span>
+                  </div>
+                </td>
+                <td class="col-service">{{ evolution.service?.libelle || '-' }}</td>
+                <td class="col-date">{{ evolution.action_date || evolution.created_at }}</td>
+                <td class="col-signature">
+                  <!-- Si signature URL disponible -->
+                  <div class="signature-box-cell" *ngIf="evolution.user?.signature">
+                    <img [src]="evolution.user.signature" class="signature-img" alt="Signature" />
+                  </div>
+                  <!-- Sinon SVG par défaut selon le service -->
+                  <div class="signature-box-cell" *ngIf="!evolution.user?.signature && evolution.status === 'accepter'">
+                    <svg class="signature-svg" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
+                      <ng-container [ngSwitch]="evolution.service?.libelle">
+                        <!-- SERVICE ACHAT -->
+                        <ng-container *ngSwitchCase="'SERVICE ACHAT'">
+                          <path d="M8,28 C15,12 25,35 35,18 S50,30 65,22 S85,28 105,20" stroke="#2196f3" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                          <path d="M12,32 L45,32" stroke="#2196f3" stroke-width="0.8" fill="none"/>
+                        </ng-container>
+                        <!-- DIRECTEUR TECHNIQUE -->
+                        <ng-container *ngSwitchCase="'DIRECTEUR TECHNIQUE'">
+                          <path d="M10,25 Q20,8 35,28 T60,15 T90,25 L110,20" stroke="#4caf50" stroke-width="2" fill="none" stroke-linecap="round"/>
+                          <circle cx="105" cy="20" r="3" fill="#4caf50"/>
+                        </ng-container>
+                        <!-- DAF -->
+                        <ng-container *ngSwitchCase="'DAF'">
+                          <path d="M5,30 C20,10 30,35 50,18 C70,5 85,30 115,22" stroke="#ff9800" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                          <path d="M50,35 Q70,30 90,35" stroke="#ff9800" stroke-width="1" fill="none"/>
+                        </ng-container>
+                        <!-- GESTION DE CONTROLE -->
+                        <ng-container *ngSwitchCase="'GESTION DE CONTROLE'">
+                          <path d="M10,20 Q25,35 40,18 T70,25 T100,15" stroke="#9c27b0" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                          <path d="M95,18 L110,25 L108,12" stroke="#9c27b0" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        </ng-container>
+                        <!-- DGA -->
+                        <ng-container *ngSwitchCase="'DGA'">
+                          <path d="M8,25 C18,8 28,32 45,15 S65,28 85,12 S100,25 112,18" stroke="#e91e63" stroke-width="2" fill="none" stroke-linecap="round"/>
+                          <path d="M20,33 C40,30 60,35 80,32" stroke="#e91e63" stroke-width="1" fill="none"/>
+                        </ng-container>
+                        <!-- DG -->
+                        <ng-container *ngSwitchCase="'DG'">
+                          <path d="M5,22 Q15,5 30,25 T55,12 T80,28 T110,15" stroke="#1a237e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                          <circle cx="110" cy="15" r="4" fill="none" stroke="#1a237e" stroke-width="1.5"/>
+                        </ng-container>
+                        <!-- Default -->
+                        <ng-container *ngSwitchDefault>
+                          <path d="M10,28 Q30,10 50,25 T90,20" stroke="#666" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                          <path d="M85,22 L95,18 L92,28" stroke="#666" stroke-width="1" fill="none" stroke-linecap="round"/>
+                        </ng-container>
+                      </ng-container>
+                    </svg>
+                  </div>
+                  <!-- Status rejeté -->
+                  <div class="signature-rejected" *ngIf="evolution.status === 'rejeter'">
+                    <mat-icon>cancel</mat-icon>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+            <!-- Ligne en attente si pas encore validé -->
+            <tr class="validation-row pending-row" *ngIf="!data.evolutions || data.evolutions.length === 0">
+              <td class="col-name">
+                <div class="validator-info">
+                  <span class="validator-name">-</span>
+                  <span class="validator-role">En attente de validation</span>
+                </div>
+              </td>
+              <td class="col-service">-</td>
+              <td class="col-date">-</td>
+              <td class="col-signature">
+                <div class="signature-line"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="footer">
+        <p>Merci pour votre confiance</p>
+      </div>
+
+    </div>
+  </mat-dialog-content>
+
+  <!-- ACTIONS FOOTER -->
+  <mat-dialog-actions class="dialog-actions-footer">
+    <!-- Loader overlay -->
+    <div class="action-loader" *ngIf="isProcessing">
+      <mat-spinner diameter="20"></mat-spinner>
+      <span>{{ processingAction === 'accepting' ? 'Validation...' : processingAction === 'rejecting' ? 'Rejet...' : 'Envoi...' }}</span>
+    </div>
+
+    <!-- Boutons à gauche -->
+    <div class="actions-left">
+      <button class="btn-action btn-print" (click)="imprimerProforma()" [disabled]="isProcessing">
+        <mat-icon>print</mat-icon>
+        <span>Imprimer</span>
+      </button>
+
+      <button class="btn-action btn-save" *ngIf="canEdit && hasChanges" (click)="savePriceChanges()" [disabled]="isProcessing">
+        <mat-icon>save</mat-icon>
+        <span>Enregistrer</span>
+      </button>
+    </div>
+
+    <!-- Boutons d'action au centre/droite -->
+    <div class="actions-right">
+      <!-- Bouton Modifier (Service ACHAT uniquement) -->
+      <button class="btn-action btn-edit" *ngIf="canEditDemande()" (click)="modifierDemande()" [disabled]="isProcessing">
+        <mat-icon>edit</mat-icon>
+        <span>Modifier</span>
+      </button>
+
+      <!-- Bouton Envoyer (si déjà accepté) -->
+      <button class="btn-action btn-send" *ngIf="canSend()" (click)="envoyerDemande()" [disabled]="isProcessing">
+        <mat-icon>send</mat-icon>
+        <span>Envoyer</span>
+      </button>
+
+      <!-- Boutons Valider/Rejeter -->
+      <ng-container *ngIf="canValidate()">
+        <button class="btn-action btn-reject" (click)="rejeterDemande()" [disabled]="isProcessing">
+          <mat-icon>close</mat-icon>
+          <span>Refuser</span>
+        </button>
+
+        <button class="btn-action btn-accept" (click)="accepterDemande()" [disabled]="isProcessing">
+          <mat-icon>check</mat-icon>
+          <span>Valider</span>
+        </button>
+      </ng-container>
+
+      <!-- Bouton Fermer -->
+      <button class="btn-action btn-close" (click)="close()" [disabled]="isProcessing">
+        <mat-icon>close</mat-icon>
+        <span>Fermer</span>
+      </button>
+    </div>
+  </mat-dialog-actions>
+
+</div>

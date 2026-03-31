@@ -1,0 +1,229 @@
+<div class="sms-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>sms</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2>Envoyer un SMS</h2>
+        <p>Envoyez un message à vos employés</p>
+      </div>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Description Banner -->
+  <div class="description-banner">
+    <mat-icon>info</mat-icon>
+    <div class="description-text">
+      <strong>Comment ça marche ?</strong>
+      <p>Sélectionnez les employés dans la liste à gauche, rédigez votre message à droite, puis cliquez sur "Envoyer" pour diffuser votre SMS à tous les destinataires sélectionnés.</p>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="dialog-body">
+    <!-- Left Panel - Employees List -->
+    <div class="employees-panel">
+      <div class="panel-header">
+        <div class="header-left">
+          <mat-icon>groups</mat-icon>
+          <span>Liste des Employés</span>
+        </div>
+        <div class="selected-count" [class.has-selection]="selectedCount > 0">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ selectedCount }} sélectionné(s)</span>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input
+          type="text"
+          placeholder="Rechercher un employé..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="filterEmployees()"
+        />
+        <button mat-icon-button *ngIf="searchTerm" (click)="searchTerm = ''; filterEmployees()">
+          <mat-icon>clear</mat-icon>
+        </button>
+      </div>
+
+      <!-- Select All -->
+      <div class="select-all-row" (click)="toggleSelectAll()">
+        <mat-checkbox
+          [checked]="selectAll"
+          [indeterminate]="selectedCount > 0 && selectedCount < filteredEmployees.length"
+          (change)="toggleSelectAll()"
+          (click)="$event.stopPropagation()">
+        </mat-checkbox>
+        <span>{{ selectAll ? 'Désélectionner tout' : 'Sélectionner tout' }} ({{ filteredEmployees.length }})</span>
+      </div>
+
+      <!-- Employees List with Scroll -->
+      <div class="employees-list-container">
+        <div class="employees-list">
+          <div class="loading-state" *ngIf="isLoading">
+            <mat-spinner diameter="40"></mat-spinner>
+            <span>Chargement...</span>
+          </div>
+
+          <div class="empty-state" *ngIf="!isLoading && filteredEmployees.length === 0">
+            <mat-icon>person_off</mat-icon>
+            <span>Aucun employé trouvé</span>
+          </div>
+
+          <div
+            class="employee-item"
+            *ngFor="let emp of filteredEmployees; trackBy: trackByEmployeeId"
+            [class.selected]="emp.selected"
+            (click)="toggleEmployee(emp)"
+          >
+            <mat-checkbox
+              [checked]="emp.selected"
+              (change)="toggleEmployee(emp)"
+              (click)="$event.stopPropagation()">
+            </mat-checkbox>
+            <img [src]="emp.photo || defaultPhoto" alt="Photo" class="employee-photo" />
+            <div class="employee-info">
+              <span class="name">{{ emp.prenom }} {{ emp.nom }}</span>
+              <span class="phone">
+                <mat-icon>phone</mat-icon>
+                {{ emp.telephone || 'Non renseigné' }}
+              </span>
+            </div>
+            <span class="dept-badge" *ngIf="emp.departement?.libelle">
+              {{ emp.departement?.libelle }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - SMS Form -->
+    <div class="sms-form-panel">
+      <div class="panel-header">
+        <mat-icon>edit_note</mat-icon>
+        <span>Rédiger le Message</span>
+      </div>
+
+      <!-- Recipients Summary -->
+      <div class="recipients-summary" *ngIf="selectedCount > 0">
+        <div class="summary-icon">
+          <mat-icon>send</mat-icon>
+        </div>
+        <div class="summary-text">
+          <span class="count">{{ selectedCount }}</span>
+          <span class="label">destinataire(s)</span>
+        </div>
+        <div class="recipients-avatars">
+          <img
+            *ngFor="let emp of selectedEmployees.slice(0, 5)"
+            [src]="emp.photo || defaultPhoto"
+            [matTooltip]="emp.prenom + ' ' + emp.nom"
+          />
+          <span class="more" *ngIf="selectedCount > 5">+{{ selectedCount - 5 }}</span>
+        </div>
+      </div>
+
+      <div class="no-recipients" *ngIf="selectedCount === 0">
+        <mat-icon>person_add</mat-icon>
+        <span>Sélectionnez des employés à gauche</span>
+      </div>
+
+      <!-- Form Fields -->
+      <div class="form-fields">
+        <!-- Title Input -->
+        <div class="input-wrapper">
+          <div class="input-header">
+            <mat-icon>title</mat-icon>
+            <span>Titre du message</span>
+          </div>
+          <input
+            type="text"
+            class="sms-input"
+            [(ngModel)]="smsTitle"
+            placeholder="Ex: Réunion importante, Rappel, Information..."
+            maxlength="100"
+          />
+        </div>
+
+        <!-- Content Textarea -->
+        <div class="textarea-wrapper">
+          <div class="textarea-header">
+            <mat-icon>edit</mat-icon>
+            <span>Contenu du SMS</span>
+          </div>
+          <textarea
+            class="sms-textarea"
+            [(ngModel)]="smsContent"
+            placeholder="Rédigez votre message ici..."
+            rows="3"
+            [maxlength]="maxCharacters"
+          ></textarea>
+          <div class="textarea-footer">
+            <div class="char-counter" [class.warning]="charactersRemaining < 30" [class.danger]="charactersRemaining < 10">
+              <mat-icon>text_fields</mat-icon>
+              <span>{{ smsContent.length }}/{{ maxCharacters }}</span>
+            </div>
+            <div class="char-remaining" [class.warning]="charactersRemaining < 30" [class.danger]="charactersRemaining < 10">
+              {{ charactersRemaining }} restants
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMS Preview - Full Width -->
+      <div class="sms-preview-section" *ngIf="smsContent.length > 0 || smsTitle.length > 0">
+        <div class="preview-header">
+          <mat-icon>visibility</mat-icon>
+          <span>Aperçu du message</span>
+        </div>
+        <div class="preview-box">
+          <div class="preview-sender">
+            <div class="sender-avatar">
+              <mat-icon>business</mat-icon>
+            </div>
+            <div class="sender-info">
+              <span class="sender-name">SGRH</span>
+              <span class="sender-time">Maintenant</span>
+            </div>
+          </div>
+          <div class="preview-message">
+            <p class="preview-title" *ngIf="smsTitle">{{ smsTitle }}</p>
+            <p>{{ smsContent }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="dialog-footer">
+    <div class="footer-info">
+      <mat-icon>info_outline</mat-icon>
+      <span>Les SMS seront envoyés immédiatement aux numéros renseignés.</span>
+    </div>
+    <div class="footer-actions">
+      <button mat-button class="cancel-btn" (click)="close()">
+        <mat-icon>close</mat-icon>
+        Annuler
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        class="send-btn"
+        [disabled]="!isFormValid || isSending"
+        (click)="sendSms()"
+      >
+        <mat-spinner diameter="20" *ngIf="isSending"></mat-spinner>
+        <mat-icon *ngIf="!isSending">send</mat-icon>
+        <span>{{ isSending ? 'Envoi...' : 'Envoyer le SMS' }}</span>
+      </button>
+    </div>
+  </div>
+</div>

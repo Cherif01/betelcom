@@ -1,0 +1,30 @@
+<!-- Floating Messaging Button - Left Side -->
+<button class="floating-message-btn" (click)="openMessaging()">
+  <mat-icon>chat</mat-icon>
+</button>
+
+<nav class="mobile-bottom-nav">
+  <div class="nav-container">
+    <!-- Nav Items -->
+    @for (item of navItems; track item.route; let i = $index) {
+      <!-- Insert FAB after second item -->
+      @if (i === 2) {
+        <button class="fab-button" (click)="openNewDemande()">
+          <mat-icon>add</mat-icon>
+        </button>
+      }
+
+      <button
+        class="nav-item"
+        [class.active]="isActive(item)"
+        (click)="navigate(item)">
+        <div class="nav-icon">
+          <mat-icon [matBadge]="item.badge" [matBadgeHidden]="!item.badge" matBadgeSize="small" matBadgeColor="warn">
+            {{ item.icon }}
+          </mat-icon>
+        </div>
+        <span class="nav-label">{{ item.label }}</span>
+      </button>
+    }
+  </div>
+</nav>

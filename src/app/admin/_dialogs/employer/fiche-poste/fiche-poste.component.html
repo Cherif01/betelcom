@@ -1,0 +1,131 @@
+<div class="app-body profile-avance-wrapper">
+  <div class="container-fluid py-4">
+    <div class="card-header text-center text-uppercase">
+      <h2>Fiche de poste de l'employer!</h2>
+    </div>
+    <hr>
+    <!-- 📇 Profil employé -->
+    <div *ngIf="employee" class="profile-card border rounded shadow-sm p-4">
+      <div class="row g-3">
+        <div class="col-md-4 text-center">
+          <img [src]="employee.photo || '/assets/images/avatar.png'" alt="Photo" class="profile-photo mb-2" />
+          <h4 class="fw-bold">{{ employee.prenom }} {{ employee.nom }}</h4>
+          <p class="text-muted">Code: {{ employee.code_employee }}</p>
+          <p>
+            <strong>{{ employee.fonction?.libelle || 'Non affecté' }}</strong>
+          </p>
+        </div>
+
+        <div class="col-md-8">
+          <div class="row">
+            <div class="col-md-12">
+              <table class="table table-sm table-borderless">
+                <tr>
+                  <th>Genre</th>
+                  <td>{{ employee.genre }}</td>
+                </tr>
+                <tr>
+                  <th>Département</th>
+                  <td>{{ employee.departement?.libelle || 'Non affecté' }}</td>
+                </tr>
+                <tr>
+                  <th>Ville</th>
+                  <td>{{ employee.ville || 'N/A' }}</td>
+                </tr>
+                <tr>
+                  <th>Date d’embauche</th>
+                  <td>{{ employee.date_embauche | date }}</td>
+                </tr>
+                <tr>
+                  <th>Statut</th>
+                  <td>
+                    <span class="badge" [ngClass]="{
+                        'bg-success': employee.statut === 'Actif',
+                        'bg-danger': employee.statut === 'Suspendu',
+                        'bg-secondary':
+                          employee.statut !== 'Actif' &&
+                          employee.statut !== 'Suspendu'
+                      }">{{ employee.statut }}</span>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="col-md-12">
+              <table class="table table-sm table-borderless">
+                <tr>
+                  <th>Contrat</th>
+                  <td>{{ employee.contrat?.type || 'Non défini' }}</td>
+                </tr>
+                <tr>
+                  <th>Salaire de base</th>
+                  <td>{{ employee.salaire_base | number }} GNF</td>
+                </tr>
+                <tr>
+                  <th>Congés restants</th>
+                  <td>{{ employee.conges_restant || 0 }} jours</td>
+                </tr>
+                <tr>
+                  <th>Projets actifs</th>
+                  <td>{{ employee.projets_actifs || 0 }}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📊 Performance et graphiques -->
+    <div *ngIf="employee" class="charts-section mt-4">
+      <div class="row g-3">
+        <div class="col-md-12">
+          <div id="perfChart" class="chart-card"></div>
+        </div>
+        <div class="col-md-6">
+          <div id="salaireChart" class="chart-card"></div>
+        </div>
+        <div class="col-md-6">
+          <div id="presenceChart" class="chart-card"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🕒 Historique des présences -->
+    <div *ngIf="employee" class="table-wrapper mt-4">
+      <div class="d-flex justify-content-between flex-wrap mb-2">
+        <h4 class="fw-bold">Historique des présences</h4>
+        <table class="table table-bordered table-striped align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Heure Arrivée</th>
+              <th>Début Pause</th>
+              <th>Fin Pause</th>
+              <th>Heure Départ</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of listePointages; index as i">
+              <td>{{ i + 1 }}</td>
+              <td>{{ p.date_pointage | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ p.heure_entree || '—' }}</td>
+              <td>{{ p.debut_pause || '—' }}</td>
+              <td>{{ p.fin_pause || '—' }}</td>
+              <td>{{ p.heure_sortie || '—' }}</td>
+              <td>
+                <span *ngIf="!p.heure_entree" class="badge bg-danger">Absent</span>
+                <span *ngIf="p.heure_sortie" class="badge bg-success">Terminé</span>
+                <span *ngIf="p.debut_pause && !p.fin_pause" class="badge bg-warning text-dark">En pause</span>
+                <span *ngIf="p.fin_pause && !p.heure_sortie" class="badge bg-info text-white">En reprise</span>
+                <span *ngIf="p.heure_entree && !p.debut_pause && !p.heure_sortie"
+                  class="badge bg-primary">Présent</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>

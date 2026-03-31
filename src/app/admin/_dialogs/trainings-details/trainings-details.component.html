@@ -1,0 +1,134 @@
+<div class="formation-details">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">school</mat-icon>
+      <div>
+        <h2>{{ formation?.libelle }}</h2>
+        <p>{{ formation?.category?.name || 'Sans catégorie' }}</p>
+      </div>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Chargement...</p>
+  </div>
+
+  <!-- Content -->
+  <mat-dialog-content *ngIf="!loading && formation">
+    <!-- Formation info card -->
+    <div class="formation-info-card">
+      <div class="info-row">
+        <div class="info-item">
+          <mat-icon>tag</mat-icon>
+          <div>
+            <span class="label">Code</span>
+            <strong>{{ formation.code_formation || '-' }}</strong>
+          </div>
+        </div>
+        <div class="info-item">
+          <mat-icon>flag</mat-icon>
+          <div>
+            <span class="label">Statut</span>
+            <span class="badge" [ngClass]="getFormationStatusClass()">
+              {{ getFormationStatusLabel() }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-row">
+        <div class="info-item">
+          <mat-icon>event</mat-icon>
+          <div>
+            <span class="label">Date début</span>
+            <strong>{{ formation.date_debut | date:'dd/MM/yyyy' }}</strong>
+          </div>
+        </div>
+        <div class="info-item">
+          <mat-icon>event</mat-icon>
+          <div>
+            <span class="label">Date fin</span>
+            <strong>{{ formation.date_fin | date:'dd/MM/yyyy' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-description" *ngIf="formation.description">
+        <mat-icon>notes</mat-icon>
+        <p>{{ formation.description }}</p>
+      </div>
+    </div>
+
+    <!-- Participants section -->
+    <div class="participants-section">
+      <div class="section-header">
+        <div class="section-title">
+          <mat-icon>groups</mat-icon>
+          <span>Participants ({{ participants.length }})</span>
+        </div>
+        <button mat-mini-fab color="primary" (click)="addParticipant()" matTooltip="Ajouter un participant">
+          <mat-icon>person_add</mat-icon>
+        </button>
+      </div>
+
+      <!-- Participants list -->
+      <div class="participants-list" *ngIf="participants.length > 0">
+        <div class="participant-card" *ngFor="let p of participants">
+          <div class="participant-avatar">
+            <img *ngIf="p.photo" [src]="p.photo" [alt]="p.prenom">
+            <span *ngIf="!p.photo">{{ getInitials(p) }}</span>
+          </div>
+
+          <div class="participant-info">
+            <strong>{{ p.prenom }} {{ p.nom }}</strong>
+            <span class="meta">
+              {{ p.code_employee }}
+              <span *ngIf="p.fonction"> - {{ p.fonction.libelle || p.fonction }}</span>
+            </span>
+          </div>
+
+          <span class="participant-status" [ngClass]="getStatusClass(p)">
+            <mat-icon>{{ getParticipantStatus(p) ? 'check_circle' : (isFormationOverdue() ? 'warning' : 'schedule') }}</mat-icon>
+            {{ getStatusLabel(p) }}
+          </span>
+
+          <div class="participant-actions">
+            <button mat-icon-button
+                    [color]="getParticipantStatus(p) ? 'primary' : 'accent'"
+                    [matTooltip]="getParticipantStatus(p) ? 'Marquer en cours' : 'Marquer terminé'"
+                    (click)="toggleParticipantStatus(p)">
+              <mat-icon>{{ getParticipantStatus(p) ? 'replay' : 'done' }}</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Retirer" (click)="removeParticipant(p)">
+              <mat-icon>person_remove</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-participants" *ngIf="participants.length === 0">
+        <mat-icon>group_off</mat-icon>
+        <p>Aucun participant inscrit</p>
+        <button mat-stroked-button color="primary" (click)="addParticipant()">
+          <mat-icon>person_add</mat-icon>
+          Ajouter un participant
+        </button>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <!-- Footer -->
+  <mat-dialog-actions align="end" *ngIf="!loading">
+    <button mat-stroked-button (click)="close()">
+      <mat-icon>close</mat-icon>
+      Fermer
+    </button>
+  </mat-dialog-actions>
+</div>

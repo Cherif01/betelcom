@@ -1,0 +1,303 @@
+<div class="mon-profil-page">
+  <!-- Loader -->
+  <div *ngIf="loading" class="loader">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Chargement de votre profil...</span>
+  </div>
+
+  <!-- No Employee Profile -->
+  <div *ngIf="!loading && !employee" class="no-profile">
+    <mat-icon>person_off</mat-icon>
+    <h2>Profil non configuré</h2>
+    <p>Votre compte n'est pas lié à un profil employé.</p>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon> Retour
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && employee" class="page-container">
+
+    <!-- Header -->
+    <header class="page-header">
+      <button mat-icon-button (click)="goBack()" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-profile">
+        <img [src]="employee.photo || avatarDefault" alt="Photo" (error)="employee.photo = null" />
+        <div>
+          <h1>{{ employee.prenom }} {{ employee.nom }}</h1>
+          <span>{{ employee.code_employee }}</span>
+        </div>
+      </div>
+      <button mat-icon-button (click)="toggleMobileMenu()" class="menu-btn">
+        <mat-icon>{{ mobileMenuOpen ? 'close' : 'more_vert' }}</mat-icon>
+      </button>
+    </header>
+
+    <!-- Mobile Tab Navigation -->
+    <nav class="tab-nav">
+      <button *ngFor="let item of menuSections"
+              class="tab-item"
+              [class.active]="activeSection === item.id"
+              (click)="setSection(item.id)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </button>
+    </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div class="dropdown-overlay" [class.open]="mobileMenuOpen" (click)="mobileMenuOpen = false"></div>
+    <div class="dropdown-menu" [class.open]="mobileMenuOpen">
+      <a *ngFor="let item of menuSections"
+         class="dropdown-item"
+         [class.active]="activeSection === item.id"
+         (click)="setSection(item.id)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+        <span class="badge" *ngIf="getBadgeCount(item.id) > 0">{{ getBadgeCount(item.id) }}</span>
+      </a>
+    </div>
+
+    <!-- Content -->
+    <main class="content">
+
+      <!-- ========== APERÇU ========== -->
+      <section *ngIf="activeSection === 'overview'" class="section">
+        <div class="profile-hero">
+          <img [src]="employee.photo || avatarDefault" alt="Photo" class="hero-avatar" (error)="employee.photo = null" />
+          <h2>{{ employee.prenom }} {{ employee.nom }}</h2>
+          <p class="job">{{ employee.fonction?.libelle || 'Non affecté' }}</p>
+          <p class="dept">{{ employee.departement?.libelle }}</p>
+          <span class="status-pill" [class.active]="employee.etat === 'En service' || employee.etat === 'Actif'">
+            {{ employee.etat || 'N/A' }}
+          </span>
+        </div>
+
+        <div class="info-cards">
+          <div class="info-card">
+            <mat-icon>badge</mat-icon>
+            <span class="value">{{ employee.code_employee }}</span>
+            <span class="label">Matricule</span>
+          </div>
+          <div class="info-card">
+            <mat-icon>workspace_premium</mat-icon>
+            <span class="value">{{ getAnciennete().years }}a {{ getAnciennete().months }}m</span>
+            <span class="label">Ancienneté</span>
+          </div>
+          <div class="info-card">
+            <mat-icon>payments</mat-icon>
+            <span class="value">{{ (employee.contrat?.salaire_base || 0) | number:'1.0-0' }}</span>
+            <span class="label">Salaire GNF</span>
+          </div>
+        </div>
+
+        <div class="quick-links">
+          <button class="quick-link" (click)="setSection('pointages')">
+            <mat-icon>access_time</mat-icon>
+            <span>{{ pointages.length }}</span>
+            <small>Présences</small>
+          </button>
+          <button class="quick-link" (click)="setSection('conges')">
+            <mat-icon>beach_access</mat-icon>
+            <span>{{ conges.length }}</span>
+            <small>Congés</small>
+          </button>
+          <button class="quick-link" (click)="setSection('paies')">
+            <mat-icon>payments</mat-icon>
+            <span>{{ paies.length }}</span>
+            <small>Bulletins</small>
+          </button>
+          <button class="quick-link" (click)="setSection('missions')">
+            <mat-icon>flight</mat-icon>
+            <span>{{ missions.length }}</span>
+            <small>Missions</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========== MES INFOS ========== -->
+      <section *ngIf="activeSection === 'info'" class="section">
+        <h3 class="section-title"><mat-icon>person</mat-icon> Mes Informations</h3>
+
+        <div class="info-block">
+          <h4>Identité</h4>
+          <div class="info-row"><span>Nom complet</span><strong>{{ employee.prenom }} {{ employee.nom }}</strong></div>
+          <div class="info-row"><span>Genre</span><strong>{{ employee.genre === 'M' ? 'Masculin' : employee.genre === 'F' ? 'Féminin' : 'N/A' }}</strong></div>
+          <div class="info-row"><span>Âge</span><strong>{{ employee.age || 0 }} ans</strong></div>
+          <div class="info-row"><span>Situation</span><strong>{{ employee.situation_matrimoniale || 'N/A' }}</strong></div>
+        </div>
+
+        <div class="info-block">
+          <h4>Contact</h4>
+          <div class="info-row"><span>Téléphone</span><strong>{{ employee.telephone || 'N/A' }}</strong></div>
+          <div class="info-row"><span>Email</span><strong>{{ employee.email || 'N/A' }}</strong></div>
+          <div class="info-row"><span>Adresse</span><strong>{{ employee.adresse || 'N/A' }}</strong></div>
+        </div>
+
+        <div class="info-block">
+          <h4>Professionnel</h4>
+          <div class="info-row"><span>Département</span><strong>{{ employee.departement?.libelle || 'Non affecté' }}</strong></div>
+          <div class="info-row"><span>Fonction</span><strong>{{ employee.fonction?.libelle || 'Non affecté' }}</strong></div>
+          <div class="info-row"><span>Date d'embauche</span><strong>{{ employee.date_embauche | date:'dd/MM/yyyy' }}</strong></div>
+        </div>
+      </section>
+
+      <!-- ========== MON CONTRAT ========== -->
+      <section *ngIf="activeSection === 'contrat'" class="section">
+        <h3 class="section-title"><mat-icon>assignment</mat-icon> Mon Contrat</h3>
+
+        <div *ngIf="employee.contrat" class="contract-card">
+          <div class="contract-header">
+            <span class="type">{{ employee.contrat.libelle || 'Contrat' }}</span>
+            <span class="status" [class.active]="employee.contrat.status_contrat === 1">
+              {{ employee.contrat.status_contrat === 1 ? 'Actif' : 'Expiré' }}
+            </span>
+          </div>
+          <div class="contract-body">
+            <div class="contract-row"><span>Début</span><strong>{{ employee.contrat.date_debut | date:'dd/MM/yyyy' }}</strong></div>
+            <div class="contract-row"><span>Fin</span><strong>{{ employee.contrat.date_fin | date:'dd/MM/yyyy' }}</strong></div>
+            <div class="contract-row"><span>Salaire</span><strong class="highlight">{{ employee.contrat.salaire_base | number }} GNF</strong></div>
+            <div class="contract-row"><span>Lieu</span><strong>{{ employee.contrat.lieu_affectation || 'N/A' }}</strong></div>
+          </div>
+        </div>
+
+        <div *ngIf="!employee.contrat" class="empty-state">
+          <mat-icon>assignment_late</mat-icon>
+          <p>Aucun contrat actif</p>
+        </div>
+      </section>
+
+      <!-- ========== MES PRÉSENCES ========== -->
+      <section *ngIf="activeSection === 'pointages'" class="section">
+        <h3 class="section-title"><mat-icon>access_time</mat-icon> Mes Présences <span class="count">{{ pointages.length }}</span></h3>
+
+        <div *ngIf="pointages.length === 0" class="empty-state">
+          <mat-icon>access_time</mat-icon>
+          <p>Aucun pointage enregistré</p>
+        </div>
+
+        <div class="list" *ngIf="pointages.length > 0">
+          <div class="list-item" *ngFor="let p of pointages | slice:0:30">
+            <div class="item-left">
+              <strong>{{ p.date_pointage | date:'dd/MM' }}</strong>
+              <small>{{ p.date_pointage | date:'yyyy' }}</small>
+            </div>
+            <div class="item-center">
+              <span><mat-icon>login</mat-icon> {{ p.heure_entree || '--:--' }}</span>
+              <span><mat-icon>logout</mat-icon> {{ p.heure_sortie || '--:--' }}</span>
+            </div>
+            <span class="chip" [ngClass]="p.heure_entree ? 'success' : 'danger'">
+              {{ p.heure_entree ? 'P' : 'A' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MES CONGÉS ========== -->
+      <section *ngIf="activeSection === 'conges'" class="section">
+        <h3 class="section-title"><mat-icon>beach_access</mat-icon> Mes Congés <span class="count">{{ conges.length }}</span></h3>
+
+        <div *ngIf="conges.length === 0" class="empty-state">
+          <mat-icon>beach_access</mat-icon>
+          <p>Aucun congé enregistré</p>
+        </div>
+
+        <div class="list" *ngIf="conges.length > 0">
+          <div class="list-item" *ngFor="let c of conges">
+            <div class="item-left">
+              <strong>{{ c.date_debut | date:'dd/MM' }}</strong>
+              <small>{{ c.jours }}j</small>
+            </div>
+            <div class="item-center">
+              <strong>{{ c.type_holiday }}</strong>
+              <small>au {{ c.date_fin | date:'dd/MM/yyyy' }}</small>
+            </div>
+            <span class="chip" [ngClass]="getStatusClass(c.status_holiday)">
+              {{ c.status_holiday }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MES SALAIRES ========== -->
+      <section *ngIf="activeSection === 'paies'" class="section">
+        <h3 class="section-title"><mat-icon>payments</mat-icon> Mes Bulletins <span class="count">{{ paies.length }}</span></h3>
+
+        <div *ngIf="paies.length === 0" class="empty-state">
+          <mat-icon>payments</mat-icon>
+          <p>Aucun bulletin de paie</p>
+        </div>
+
+        <div class="list" *ngIf="paies.length > 0">
+          <div class="list-item" *ngFor="let p of paies">
+            <div class="item-left">
+              <strong>{{ p.init_bulletin?.month }}</strong>
+              <small>{{ p.init_bulletin?.year }}</small>
+            </div>
+            <div class="item-center">
+              <strong class="highlight">{{ p.salaire_net | number }} GNF</strong>
+              <small>Base: {{ p.contrat?.salaire_base | number }}</small>
+            </div>
+            <span class="chip" [ngClass]="p.salaire_restant > 0 ? 'warning' : 'success'">
+              {{ p.salaire_restant > 0 ? 'Partiel' : 'Soldé' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MES MISSIONS ========== -->
+      <section *ngIf="activeSection === 'missions'" class="section">
+        <h3 class="section-title"><mat-icon>flight_takeoff</mat-icon> Mes Missions <span class="count">{{ missions.length }}</span></h3>
+
+        <div *ngIf="missions.length === 0" class="empty-state">
+          <mat-icon>flight_takeoff</mat-icon>
+          <p>Aucune mission enregistrée</p>
+        </div>
+
+        <div class="list" *ngIf="missions.length > 0">
+          <div class="list-item" *ngFor="let m of missions">
+            <div class="item-left">
+              <strong>{{ m.date_debut | date:'dd/MM' }}</strong>
+              <small>{{ m.date_debut | date:'yyyy' }}</small>
+            </div>
+            <div class="item-center">
+              <strong>{{ m.titre || m.libelle }}</strong>
+              <small>{{ m.destination || m.lieu || 'N/A' }}</small>
+            </div>
+            <span class="chip" [ngClass]="getStatusClass(m.statut || m.status)">
+              {{ m.statut || m.status || 'N/A' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MES FORMATIONS ========== -->
+      <section *ngIf="activeSection === 'formations'" class="section">
+        <h3 class="section-title"><mat-icon>school</mat-icon> Mes Formations <span class="count">{{ formations.length }}</span></h3>
+
+        <div *ngIf="formations.length === 0" class="empty-state">
+          <mat-icon>school</mat-icon>
+          <p>Aucune formation enregistrée</p>
+        </div>
+
+        <div class="list" *ngIf="formations.length > 0">
+          <div class="list-item" *ngFor="let f of formations">
+            <div class="item-left">
+              <strong>{{ f.date_debut | date:'dd/MM' }}</strong>
+              <small>{{ f.date_debut | date:'yyyy' }}</small>
+            </div>
+            <div class="item-center">
+              <strong>{{ f.titre }}</strong>
+              <small>{{ f.lieu || 'N/A' }}</small>
+            </div>
+            <span class="chip" [ngClass]="getStatusClass(f.statut)">
+              {{ f.statut || 'N/A' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>

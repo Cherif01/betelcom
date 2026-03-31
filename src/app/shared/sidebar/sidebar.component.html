@@ -1,0 +1,76 @@
+<aside class="sidebar" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
+
+  <!-- Header / Profile -->
+  <div class="sidebar-header">
+    <div class="sidebar-profile">
+      <div class="profile-avatar">
+        <img [src]="infoUser.image" alt="Profile">
+        <span class="status-dot"></span>
+      </div>
+      <div class="profile-details" *ngIf="!collapsed">
+        <h3>{{ infoUser.name || 'Utilisateur' }}</h3>
+        <span class="role-tag">
+          <mat-icon>verified_user</mat-icon>
+          {{ infoUser.role || 'Admin' }}
+        </span>
+      </div>
+    </div>
+    <button class="close-mobile" (click)="onMobileClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <div class="nav-label" *ngIf="!collapsed">NAVIGATION</div>
+    <ul class="menu-list">
+      <li *ngFor="let item of menuItems" class="menu-item"
+        [class.has-submenu]="item.children"
+        [class.expanded]="item.expanded">
+
+        <!-- Simple link -->
+        <a *ngIf="!item.children" [routerLink]="item.route" routerLinkActive="active"
+          [routerLinkActiveOptions]="{exact: item.route === '/sgrh/dashboard'}"
+          class="menu-link" [title]="item.label"
+          (click)="onMobileClose()">
+          <mat-icon class="link-icon">{{ item.icon }}</mat-icon>
+          <span class="link-text" *ngIf="!collapsed">{{ item.label }}</span>
+          <span class="link-badge" *ngIf="item.badge && !collapsed">{{ item.badge }}</span>
+        </a>
+
+        <!-- Parent with children -->
+        <a *ngIf="item.children" (click)="toggleSubmenu(item)" class="menu-link" [title]="item.label">
+          <mat-icon class="link-icon">{{ item.icon }}</mat-icon>
+          <span class="link-text" *ngIf="!collapsed">{{ item.label }}</span>
+          <mat-icon class="expand-arrow" *ngIf="!collapsed">
+            {{ item.expanded ? 'expand_less' : 'expand_more' }}
+          </mat-icon>
+        </a>
+
+        <!-- Submenu -->
+        <ul class="submenu" *ngIf="item.children && item.expanded && !collapsed">
+          <li *ngFor="let child of item.children" class="sub-item">
+            <a [routerLink]="child.route" routerLinkActive="active" class="sub-link"
+              (click)="onMobileClose()">
+              <span class="sub-dot"></span>
+              <span>{{ child.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Footer -->
+  <div class="sidebar-footer">
+    <button class="collapse-toggle" (click)="toggleCollapse()"
+      [title]="collapsed ? 'Agrandir' : 'R&eacute;duire'">
+      <mat-icon>{{ collapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+    </button>
+    <button class="logout-btn" (click)="logout()" title="D&eacute;connexion" *ngIf="!collapsed">
+      <mat-icon>logout</mat-icon>
+      <span>D&eacute;connexion</span>
+    </button>
+  </div>
+
+</aside>

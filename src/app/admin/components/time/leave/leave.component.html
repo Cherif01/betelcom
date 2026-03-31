@@ -1,0 +1,224 @@
+<div class="app-body">
+  <div class="page-container">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">beach_access</mat-icon>
+        <div>
+          <h1 class="page-title">Gestion des Congés</h1>
+          <p class="page-subtitle">Suivi et validation des demandes de congés</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="addLeave()">
+          <mat-icon>add_circle</mat-icon>
+          Nouveau congé
+        </button>
+        <button mat-stroked-button color="primary" (click)="exportToExcel()">
+          <mat-icon>table_chart</mat-icon>
+          Excel
+        </button>
+        <button mat-stroked-button color="accent" (click)="printList()">
+          <mat-icon>print</mat-icon>
+          Imprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><mat-icon>assignment</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.total }}</div>
+          <div class="stat-label">Total Demandes</div>
+        </div>
+      </div>
+      <div class="stat-card stat-pending">
+        <div class="stat-icon"><mat-icon>hourglass_empty</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.enAttente }}</div>
+          <div class="stat-label">En Attente</div>
+        </div>
+      </div>
+      <div class="stat-card stat-approved">
+        <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.valides }}</div>
+          <div class="stat-label">Validés</div>
+        </div>
+      </div>
+      <div class="stat-card stat-completed">
+        <div class="stat-icon"><mat-icon>done_all</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.termines }}</div>
+          <div class="stat-label">Terminés</div>
+        </div>
+      </div>
+      <div class="stat-card stat-rejected">
+        <div class="stat-icon"><mat-icon>cancel</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.rejetes }}</div>
+          <div class="stat-label">Rejetés</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher un congé...</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Réf, employé, type congé..." />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+        <div class="results-info">
+          <mat-icon>info</mat-icon>
+          <span>{{ dataSource.filteredData.length || 0 }} résultats</span>
+        </div>
+      </div>
+
+      <div class="table-container" id="print-content">
+        <table mat-table [dataSource]="dataSource" matSort class="excel-table" id="maTable">
+        <!-- Réf -->
+        <ng-container matColumnDef="ref">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Réf </th>
+          <td mat-cell *matCellDef="let element">{{ element.id }}</td>
+        </ng-container>
+
+        <!-- Employé -->
+        <ng-container matColumnDef="employe">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Employé </th>
+          <td mat-cell *matCellDef="let element" [title]="element.commentaire">
+            <div class="employee-cell">
+              <!-- Photo ou Avatar SVG avec initiales -->
+              <div class="avatar-wrapper">
+                <img
+                  *ngIf="element.employee?.photo"
+                  [src]="element.employee.photo"
+                  class="employee-avatar"
+                  (error)="onImageError($event, element.employee)"
+                  [alt]="element.employee.prenom + ' ' + element.employee.nom" />
+                <div
+                  *ngIf="!element.employee?.photo || element.employee?.photoError"
+                  class="avatar-placeholder"
+                  [style.background]="getAvatarColor(element.employee?.prenom + element.employee?.nom)">
+                  <span class="avatar-initials">{{ getInitials(element.employee?.prenom, element.employee?.nom) }}</span>
+                </div>
+              </div>
+              <div class="employee-info">
+                <span class="employee-name">{{ element.employee?.prenom }} {{ element.employee?.nom }}</span>
+                <span class="employee-code">{{ element.employee?.code_employee }}</span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Type -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Type </th>
+          <td mat-cell *matCellDef="let element">{{ element.type_holiday || 'Non definis' }}</td>
+        </ng-container>
+
+        <!-- Date début -->
+        <ng-container matColumnDef="dateDebut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Début </th>
+          <td mat-cell *matCellDef="let element">{{ element.date_debut }}</td>
+        </ng-container>
+
+        <!-- Date fin -->
+        <ng-container matColumnDef="dateFin">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Fin </th>
+          <td mat-cell *matCellDef="let element">{{ element.date_fin }}</td>
+        </ng-container>
+
+        <!-- Statut -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef> Statut </th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge" [ngClass]="{
+                    'badge-attente': element.status_holiday === 'en attente',
+                    'badge-valider': element.status_holiday === 'valider',
+                    'badge-terminer': element.status_holiday === 'terminer',
+                    'badge-rejete': element.status_holiday === 'rejeté'
+                  }">
+              {{ element.status_holiday | titlecase }}
+            </span>
+
+          </td>
+        </ng-container>
+
+        <!-- Échéance -->
+        <ng-container matColumnDef="echeance">
+          <th mat-header-cell *matHeaderCellDef> Échéance </th>
+          <td mat-cell *matCellDef="let element">
+            <span [ngClass]="element.jours >= 1 ? 'badge-actif' : 'badge-depasse'">
+              {{ element.jours >= 1 ? 'Pour '+element.jours+' jours' : 'Dépassé' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <ng-container *ngIf="element; else noAction">
+              <button mat-icon-button [matMenuTriggerFor]="menu" color="primary" aria-label="Menu des actions">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+
+              <!-- ✅ Menu contextuel -->
+              <mat-menu #menu="matMenu" class="menu-actions">
+                <button mat-menu-item (click)="validerConge(element.id)"
+                  *ngIf="element.status_holiday === 'en attente'">
+                  <mat-icon color="primary">check_circle</mat-icon>
+                  <span>Accepter le cong&#233;</span>
+                </button>
+
+                <button mat-menu-item (click)="terminerConge(element.id)" *ngIf="element.status_holiday === 'valider'">
+                  <mat-icon color="accent">done_all</mat-icon>
+                  <span>Terminer le cong&#233;</span>
+                </button>
+
+                <button mat-menu-item (click)="rejeterConge(element.id)"
+                  *ngIf="element.status_holiday === 'en attente'">
+                  <mat-icon color="warn">cancel</mat-icon>
+                  <span>Rejeter le cong&#233;</span>
+                </button>
+
+                <!-- Imprimer la fiche d'autorisation pour les congés validés ou terminés -->
+                <button mat-menu-item (click)="openPrintDialog(element)"
+                  *ngIf="element.status_holiday === 'valider' || element.status_holiday === 'terminer'">
+                  <mat-icon class="print-icon">print</mat-icon>
+                  <span>Imprimer l'autorisation</span>
+                </button>
+              </mat-menu>
+            </ng-container>
+
+            <!-- Aucune action disponible -->
+            <ng-template #noAction>
+              <span class="text-muted fst-italic small">Aucune action</span>
+            </ng-template>
+          </td>
+        </ng-container>
+
+
+        <!-- Header et Rows -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+      </table>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="dataSource.data.length === 0">
+        <div class="empty-icon"><mat-icon>beach_access</mat-icon></div>
+        <h3>Aucune demande de congé</h3>
+        <p>Aucune demande de congé n'a été enregistrée</p>
+      </div>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons>
+      </mat-paginator>
+    </div>
+  </div>
+</div>

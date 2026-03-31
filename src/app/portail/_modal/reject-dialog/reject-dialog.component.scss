@@ -1,0 +1,312 @@
+// reject-dialog.component.scss
+
+$danger: #ef4444;
+$gray-50: #f9fafb;
+$gray-100: #f3f4f6;
+$gray-200: #e5e7eb;
+$gray-300: #d1d5db;
+$gray-400: #d1d5db;
+$gray-500: #6b7280;
+$gray-600: #4b5563;
+$gray-700: #374151;
+$gray-900: #111827;
+
+.reject-dialog {
+  width: 100%;
+  max-width: 600px;
+  padding: 2rem;
+
+  // ============================================
+  // HEADER
+  // ============================================
+  .dialog-header {
+    text-align: center;
+    margin-bottom: 2rem;
+
+    .header-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 1.25rem auto;
+      background-color: rgba($danger, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      mat-icon {
+        font-size: 36px;
+        width: 36px;
+        height: 36px;
+        color: $danger;
+      }
+    }
+
+    h2 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: $gray-900;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.938rem;
+      color: $gray-600;
+    }
+  }
+
+  // ============================================
+  // DEMANDE INFO
+  // ============================================
+  .demande-info {
+    background-color: $gray-50;
+    border: 1px solid $gray-200;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .info-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 140px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: $gray-700;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          color: $gray-500;
+        }
+      }
+
+      .info-value {
+        flex: 1;
+        font-size: 0.875rem;
+        color: $gray-900;
+        line-height: 1.5;
+      }
+    }
+  }
+
+  // ============================================
+  // FORM
+  // ============================================
+  .reject-form {
+    .form-field {
+      margin-bottom: 1.5rem;
+
+      .field-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+        font-size: 0.938rem;
+        color: $gray-900;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          color: $gray-600;
+        }
+
+        .required {
+          color: $danger;
+          margin-left: 0.25rem;
+        }
+      }
+
+      .field-textarea {
+        width: 100%;
+        padding: 1rem;
+        border: 2px solid $gray-300;
+        border-radius: 10px;
+        font-size: 0.938rem;
+        font-family: inherit;
+        color: $gray-900;
+        background-color: white;
+        resize: vertical;
+        transition: all 0.2s ease;
+        min-height: 140px;
+
+        &:focus {
+          outline: none;
+          border-color: $danger;
+          background-color: $gray-50;
+        }
+
+        &.error {
+          border-color: $danger;
+          background-color: rgba($danger, 0.03);
+        }
+
+        &::placeholder {
+          color: $gray-400;
+        }
+      }
+
+      .field-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.5rem;
+        min-height: 20px;
+
+        .error-message {
+          display: flex;
+          align-items: center;
+          gap: 0.375rem;
+          color: $danger;
+          font-size: 0.813rem;
+          font-weight: 500;
+
+          mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+          }
+        }
+
+        .char-counter {
+          font-size: 0.813rem;
+          color: $gray-500;
+          font-weight: 500;
+
+          &.limit-reached {
+            color: $danger;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // ACTIONS
+  // ============================================
+  .dialog-actions {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $gray-200;
+
+    button {
+      flex: 1;
+      height: 48px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.938rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .btn-cancel {
+      background-color: white;
+      color: $gray-700;
+      border: 2px solid $gray-300;
+
+      &:hover:not(:disabled) {
+        background-color: $gray-50;
+        border-color: $gray-400;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    .btn-reject {
+      background-color: $danger;
+      color: white;
+      border: none;
+
+      &:hover:not(:disabled) {
+        background-color: var(--$danger, 8%);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba($danger, 0.3);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      mat-spinner {
+        ::ng-deep circle {
+          stroke: white;
+        }
+      }
+    }
+  }
+}
+
+// ============================================
+// RESPONSIVE
+// ============================================
+@media (max-width: 576px) {
+  .reject-dialog {
+    padding: 1.5rem;
+
+    .dialog-header {
+      .header-icon {
+        width: 60px;
+        height: 60px;
+
+        mat-icon {
+          font-size: 30px;
+          width: 30px;
+          height: 30px;
+        }
+      }
+
+      h2 {
+        font-size: 1.5rem;
+      }
+    }
+
+    .demande-info {
+      padding: 1rem;
+
+      .info-row {
+        flex-direction: column;
+        gap: 0.5rem;
+
+        .info-label {
+          min-width: auto;
+        }
+      }
+    }
+
+    .dialog-actions {
+      flex-direction: column;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+}

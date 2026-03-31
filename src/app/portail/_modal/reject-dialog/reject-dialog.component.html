@@ -1,0 +1,71 @@
+<!-- reject-dialog.component.html -->
+<div class="reject-dialog">
+
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>cancel</mat-icon>
+    </div>
+    <h2>Rejeter la Demande</h2>
+    <p>Veuillez indiquer le motif du rejet de cette demande</p>
+  </div>
+
+  <!-- Demande Info -->
+  <div class="demande-info">
+    <div class="info-row">
+      <span class="info-label">
+        <mat-icon>tag</mat-icon>
+        Référence
+      </span>
+      <span class="info-value">{{ data.demande?.reference || 'N/A' }}</span>
+    </div>
+    <div class="info-row">
+      <span class="info-label">
+        <mat-icon>description</mat-icon>
+        Description
+      </span>
+      <span class="info-value">{{ data.demande?.description || 'N/A' }}</span>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="rejectForm" (ngSubmit)="onSubmit()" class="reject-form">
+
+    <div class="form-field">
+      <label class="field-label">
+        <mat-icon>comment</mat-icon>
+        <span>Motif du rejet</span>
+        <span class="required">*</span>
+      </label>
+
+      <textarea formControlName="motif" class="field-textarea" [class.error]="hasError" rows="6"
+        placeholder="Expliquez pourquoi vous rejetez cette demande... (minimum 10 caractères)"
+        maxlength="500"></textarea>
+
+      <div class="field-footer">
+        <div class="error-message" *ngIf="hasError">
+          <mat-icon>error</mat-icon>
+          <span *ngIf="motifControl?.errors?.['required']">Le motif est obligatoire</span>
+          <span *ngIf="motifControl?.errors?.['minlength']">Le motif doit contenir au moins 10 caractères</span>
+        </div>
+        <div class="char-counter" [class.limit-reached]="motifLength >= 500">
+          {{ motifLength }} / 500
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="dialog-actions">
+      <button type="button" mat-button class="btn-cancel" (click)="onCancel()" [disabled]="isSubmitting">
+        <mat-icon>close</mat-icon>
+        Annuler
+      </button>
+      <button type="submit" mat-raised-button class="btn-reject" [disabled]="rejectForm.invalid || isSubmitting">
+        <mat-spinner *ngIf="isSubmitting" diameter="20"></mat-spinner>
+        <mat-icon *ngIf="!isSubmitting">cancel</mat-icon>
+        <span>{{ isSubmitting ? 'Rejet en cours...' : 'Confirmer le rejet' }}</span>
+      </button>
+    </div>
+  </form>
+
+</div>

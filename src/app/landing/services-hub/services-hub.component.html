@@ -1,0 +1,170 @@
+<div class="services-hub">
+  <!-- Background Elements -->
+  <div class="background-effects">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    <div class="gradient-orb orb-3"></div>
+    <div class="grid-pattern"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="hub-header">
+    <div class="header-left">
+      <button class="back-btn" (click)="goHome()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="brand">
+        <span class="brand-name">
+          <span class="brand-groupe">GROUPE</span>
+          <span class="brand-betelcom">BETELCOM</span>
+        </span>
+      </div>
+    </div>
+    <div class="header-right">
+      <!-- Bouton Scanner Présence -->
+      <button class="scanner-btn" *ngIf="hasAccessToScanner" (click)="goToScanner()">
+        <mat-icon>qr_code_scanner</mat-icon>
+        <span class="scanner-text">Commencer le pointage</span>
+      </button>
+
+      <div class="user-info" *ngIf="currentUser">
+        <div class="user-avatar">
+          {{ userInitials }}
+        </div>
+        <div class="user-details">
+          <span class="user-name">{{ currentUser.name }}</span>
+          <span class="user-role">{{ userRoleName }}</span>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Quitter</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="hub-content">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <h1 class="welcome-title">
+        {{ greeting }}, <span class="user-name-highlight">{{ currentUser?.name || 'Utilisateur' }}</span> !
+      </h1>
+      <p class="welcome-subtitle">
+        Sélectionnez une application pour commencer
+      </p>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <span>Chargement...</span>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="services-grid" *ngIf="!loading">
+      <div
+        class="service-card"
+        *ngFor="let service of availableServices"
+        [class.disabled]="!service.enabled"
+        [class.restricted]="isServiceRestricted(service)"
+        (click)="openService(service)">
+
+        <!-- Card Glow Effect -->
+        <div class="card-glow" [style.background]="service.gradient"></div>
+
+        <!-- Card Content -->
+        <div class="card-inner">
+          <!-- Badge - Disponible (vert) ou Bientôt (gris) -->
+          <div class="card-badge"
+            [class.active]="service.enabled"
+            [class.coming]="!service.enabled">
+            {{ getServiceBadge(service) }}
+          </div>
+
+          <!-- Icon -->
+          <div class="card-icon" [style.background]="service.gradient">
+            <mat-icon>{{ service.icon }}</mat-icon>
+          </div>
+
+          <!-- Info -->
+          <h3 class="card-title">{{ service.title }}</h3>
+          <p class="card-description">{{ service.description }}</p>
+
+          <!-- Action - Active -->
+          <div class="card-action" *ngIf="service.enabled && !isServiceRestricted(service)">
+            <span>Ouvrir</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </div>
+
+          <!-- Action - Restricted (no access or no services assigned) -->
+          <div class="card-action restricted" *ngIf="service.enabled && isServiceRestricted(service)">
+            <mat-icon>block</mat-icon>
+            <span>{{ hasRoleAccessToService(service) ? 'Non affecté' : 'Aucun accès' }}</span>
+          </div>
+
+          <!-- Action - Coming soon (only if user has role access) -->
+          <div class="card-action disabled" *ngIf="!service.enabled && hasRoleAccessToService(service)">
+            <mat-icon>lock</mat-icon>
+            <span>Prochainement</span>
+          </div>
+
+          <!-- Action - No access for disabled apps -->
+          <div class="card-action restricted" *ngIf="!service.enabled && !hasRoleAccessToService(service)">
+            <mat-icon>block</mat-icon>
+            <span>Aucun accès</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Info -->
+    <div class="quick-info" *ngIf="!loading">
+      <div class="info-card">
+        <mat-icon>help_outline</mat-icon>
+        <div class="info-text">
+          <span class="info-title">Besoin d'aide ?</span>
+          <span class="info-desc">Contactez le support</span>
+        </div>
+        <a href="tel:+224626370138" class="info-link">
+          <mat-icon>phone</mat-icon>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="hub-footer">
+    <p>&copy; 2025 {{ companyName }} - Tous droits réservés</p>
+  </footer>
+
+  <!-- Access Denied Modal -->
+  <div class="modal-overlay" *ngIf="showAccessDenied" (click)="closeAccessDenied()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-icon error">
+        <mat-icon>block</mat-icon>
+      </div>
+      <h3 class="modal-title">Accès non autorisé</h3>
+      <p class="modal-message">{{ accessDeniedMessage }}</p>
+      <button class="modal-btn" (click)="closeAccessDenied()">
+        <mat-icon>check</mat-icon>
+        <span>Compris</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="showLoadingOverlay">
+    <div class="loading-content">
+      <div class="loading-icon">
+        <mat-icon>hourglass_empty</mat-icon>
+      </div>
+      <h3 class="loading-title">Ouverture en cours...</h3>
+      <p class="loading-app">{{ loadingAppName }}</p>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="loadingProgress"></div>
+      </div>
+      <span class="progress-text">{{ loadingProgress | number:'1.0-0' }}%</span>
+    </div>
+  </div>
+</div>

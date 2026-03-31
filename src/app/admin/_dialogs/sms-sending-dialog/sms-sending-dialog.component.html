@@ -1,0 +1,67 @@
+<div class="sms-sending-dialog">
+  <!-- Sending State -->
+  <div class="dialog-content" *ngIf="status === 'sending'">
+    <div class="animation-container">
+      <div class="phone-icon">
+        <mat-icon>smartphone</mat-icon>
+        <div class="signal-waves">
+          <span class="wave wave-1"></span>
+          <span class="wave wave-2"></span>
+          <span class="wave wave-3"></span>
+        </div>
+      </div>
+      <mat-spinner diameter="80" class="spinner-overlay"></mat-spinner>
+    </div>
+    <h2>Envoi en cours...</h2>
+    <p class="recipient-info">
+      <mat-icon>person</mat-icon>
+      <span>{{ data.employeeName }}</span>
+    </p>
+    <p class="phone-info">
+      <mat-icon>call</mat-icon>
+      <span>{{ data.employeePhone }}</span>
+    </p>
+  </div>
+
+  <!-- Success State -->
+  <div class="dialog-content success" *ngIf="status === 'success'">
+    <div class="icon-container success-icon">
+      <mat-icon>check_circle</mat-icon>
+    </div>
+    <h2>SMS Envoyé avec succès</h2>
+    <p class="success-message">Le rapport a été envoyé à {{ data.employeeName }}</p>
+    <div class="message-preview">
+      <div class="preview-header">
+        <mat-icon>message</mat-icon>
+        <span>Aperçu du message</span>
+      </div>
+      <div class="preview-content">
+        <strong>{{ data.title }}</strong>
+        <p>{{ data.content | slice:0:100 }}{{ data.content.length > 100 ? '...' : '' }}</p>
+      </div>
+    </div>
+    <button mat-raised-button color="primary" (click)="close()">
+      <mat-icon>done</mat-icon>
+      Fermer
+    </button>
+  </div>
+
+  <!-- Error State -->
+  <div class="dialog-content error" *ngIf="status === 'error'">
+    <div class="icon-container error-icon">
+      <mat-icon>error</mat-icon>
+    </div>
+    <h2>Échec de l'envoi</h2>
+    <p class="error-message">{{ errorMessage }}</p>
+    <div class="action-buttons">
+      <button mat-stroked-button (click)="close()">
+        <mat-icon>close</mat-icon>
+        Annuler
+      </button>
+      <button mat-raised-button color="warn" (click)="retry()">
+        <mat-icon>refresh</mat-icon>
+        Réessayer
+      </button>
+    </div>
+  </div>
+</div>

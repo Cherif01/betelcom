@@ -1,0 +1,250 @@
+<div class="scan-page">
+  <!-- Background with animated bubbles -->
+  <div class="bg">
+    <!-- Floating bubbles -->
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+    <div class="bubble b4"></div>
+    <div class="bubble b5"></div>
+    <div class="bubble b6"></div>
+    <div class="bubble b7"></div>
+    <div class="bubble b8"></div>
+    <div class="bubble b9"></div>
+    <div class="bubble b10"></div>
+    <!-- Static decorative circles -->
+    <div class="bg-circle circle-1"></div>
+    <div class="bg-circle circle-2"></div>
+    <div class="bg-circle circle-3"></div>
+  </div>
+
+  <!-- ====== VUE SCANNER ====== -->
+  <div class="view view-scanner" *ngIf="!scannedEmployee && !isLoadingProfile">
+    <div class="float-header">
+      <div class="fh-left">
+        <div class="fh-logo">
+          <mat-icon>fingerprint</mat-icon>
+        </div>
+        <div class="fh-time">
+          <span class="fh-clock">{{ currentTime }}</span>
+          <span class="fh-date">{{ currentDate }}</span>
+        </div>
+      </div>
+      <div class="fh-title">
+        <h1>Pointage du Jour</h1>
+        <span class="fh-subtitle">Scannez votre badge pour pointer</span>
+      </div>
+      <div class="fh-actions">
+        <button class="fh-btn" (click)="switchCamera()" *ngIf="availableCameras.length > 1" matTooltip="Changer de caméra">
+          <mat-icon>cameraswitch</mat-icon>
+        </button>
+        <button class="fh-btn" (click)="refreshPage()" matTooltip="Rafraîchir">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <button class="fh-btn fh-btn-fullscreen" (click)="toggleFullscreen()" [matTooltip]="isFullscreen ? 'Quitter plein écran' : 'Plein écran'">
+          <mat-icon>{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+        </button>
+        <button class="fh-btn fh-btn-home" (click)="goToHome()" matTooltip="Retour à l'accueil">
+          <mat-icon>home</mat-icon>
+        </button>
+        <button class="fh-btn fh-btn-logout" (click)="logout()" matTooltip="Se déconnecter">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="scanner-center">
+      <div class="scanner-box">
+        <div id="qr-reader" #qrReader class="qr-video"></div>
+        <div class="scan-overlay">
+          <div class="scan-target">
+            <div class="corner c-tl"></div>
+            <div class="corner c-tr"></div>
+            <div class="corner c-bl"></div>
+            <div class="corner c-br"></div>
+            <div class="scan-laser"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scanner-label">
+        <mat-icon>qr_code_scanner</mat-icon>
+        <span>Scannez le badge</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== VUE LOADING ====== -->
+  <div class="view view-loading" *ngIf="isLoadingProfile">
+    <div class="loader-wrap">
+      <mat-spinner diameter="64" color="accent"></mat-spinner>
+      <p>Chargement du profil<span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
+    </div>
+  </div>
+
+  <!-- ====== VUE PROFIL ====== -->
+  <div class="view view-profile" *ngIf="scannedEmployee && !isLoadingProfile">
+    <!-- Header flottant pour la vue profil -->
+    <div class="profile-float-header">
+      <div class="pfh-left">
+        <div class="pfh-logo">
+          <mat-icon>fingerprint</mat-icon>
+        </div>
+        <div class="pfh-time">
+          <span class="pfh-clock">{{ currentTime }}</span>
+          <span class="pfh-date">{{ currentDate }}</span>
+        </div>
+      </div>
+      <div class="pfh-actions">
+        <button class="pfh-btn" (click)="toggleFullscreen()" [matTooltip]="isFullscreen ? 'Quitter plein écran' : 'Plein écran'">
+          <mat-icon>{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+        </button>
+        <button class="pfh-btn pfh-btn-home" (click)="goToHome()" matTooltip="Retour à l'accueil">
+          <mat-icon>home</mat-icon>
+        </button>
+        <button class="pfh-btn pfh-btn-logout" (click)="logout()" matTooltip="Se déconnecter">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Success overlay -->
+    <div class="success-overlay" *ngIf="showSuccessAnimation">
+      <div class="success-content">
+        <div class="success-circle">
+          <mat-icon>check</mat-icon>
+        </div>
+        <p>Pointage enregistr&eacute; !</p>
+      </div>
+    </div>
+
+    <!-- Profil Card Container -->
+    <div class="profile-container">
+      <!-- Card principale -->
+      <div class="profile-card">
+        <div class="pc-accent"></div>
+
+        <!-- Header du profil -->
+        <div class="pc-header">
+          <!-- Avatar SVG ou Photo -->
+          <div class="avatar-wrap">
+            <div class="avatar-ring"></div>
+            <img *ngIf="hasEmployeePhoto()" [src]="getEmployeePhoto()"
+              [alt]="scannedEmployee.prenom + ' ' + scannedEmployee.nom"
+              class="avatar-img"
+              (error)="scannedEmployee.photo = ''">
+            <svg *ngIf="!hasEmployeePhoto()" class="avatar-svg" viewBox="0 0 100 100">
+              <defs>
+                <linearGradient [attr.id]="'grad-' + scannedEmployee.id" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" [attr.stop-color]="getAvatarColor()" stop-opacity="1"/>
+                  <stop offset="100%" [attr.stop-color]="getAvatarColor()" stop-opacity="0.7"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="50" [attr.fill]="'url(#grad-' + scannedEmployee.id + ')'"/>
+              <text x="50" y="50" text-anchor="middle" dominant-baseline="central"
+                fill="white" font-size="36" font-weight="700"
+                font-family="Inter, Segoe UI, system-ui, sans-serif">{{ getInitials() }}</text>
+            </svg>
+          </div>
+
+          <!-- Infos -->
+          <div class="pc-info">
+            <h2 class="pc-name">{{ scannedEmployee.prenom }} {{ scannedEmployee.nom }}</h2>
+            <div class="pc-code">
+              <mat-icon>badge</mat-icon>
+              <span>{{ scannedEmployee.code_employee }}</span>
+            </div>
+            <div class="pc-status" [ngClass]="getPointageStatusClass()">
+              <span class="status-dot"></span>
+              <span>{{ getPointageStatus() }}</span>
+            </div>
+          </div>
+
+          <!-- Horloge -->
+          <div class="pc-clock">
+            <span>{{ currentTime }}</span>
+          </div>
+        </div>
+
+        <!-- Infos rapides -->
+        <div class="pc-details">
+          <div class="detail-chip">
+            <mat-icon>work</mat-icon>
+            <span>{{ getFonctionLabel() }}</span>
+          </div>
+          <div class="detail-chip">
+            <mat-icon>business</mat-icon>
+            <span>{{ getDepartementLabel() }}</span>
+          </div>
+          <div class="detail-chip">
+            <mat-icon>description</mat-icon>
+            <span>{{ getContratLabel() }}</span>
+          </div>
+          <div class="detail-chip">
+            <mat-icon>location_on</mat-icon>
+            <span>{{ scannedEmployee.ville || 'Non d&eacute;fini' }}</span>
+          </div>
+        </div>
+
+        <!-- Heures du jour -->
+        <div class="pc-times" *ngIf="scannedEmployee.pointage">
+          <div class="time-slot" [class.done]="scannedEmployee.pointage.heure_entree">
+            <mat-icon>login</mat-icon>
+            <span class="ts-label">Arriv&eacute;e</span>
+            <span class="ts-value">{{ scannedEmployee.pointage.heure_entree || '--:--' }}</span>
+          </div>
+          <div class="time-slot" [class.done]="scannedEmployee.pointage.debut_pause">
+            <mat-icon>coffee</mat-icon>
+            <span class="ts-label">Pause</span>
+            <span class="ts-value">{{ scannedEmployee.pointage.debut_pause || '--:--' }}</span>
+          </div>
+          <div class="time-slot" [class.done]="scannedEmployee.pointage.fin_pause">
+            <mat-icon>replay</mat-icon>
+            <span class="ts-label">Retour</span>
+            <span class="ts-value">{{ scannedEmployee.pointage.fin_pause || '--:--' }}</span>
+          </div>
+          <div class="time-slot" [class.done]="scannedEmployee.pointage.heure_sortie">
+            <mat-icon>logout</mat-icon>
+            <span class="ts-label">D&eacute;part</span>
+            <span class="ts-value">{{ scannedEmployee.pointage.heure_sortie || '--:--' }}</span>
+          </div>
+        </div>
+
+        <div class="pc-workhours" *ngIf="scannedEmployee.pointage?.heure_travail && scannedEmployee.pointage?.heure_travail !== '00:00'">
+          <mat-icon>timer</mat-icon>
+          <span>Temps de travail : <strong>{{ scannedEmployee.pointage?.heure_travail }}</strong></span>
+        </div>
+      </div>
+
+      <!-- Message heure de fermeture -->
+      <div class="closing-time-alert" *ngIf="isAfterClosingTime()">
+        <mat-icon>schedule_off</mat-icon>
+        <div class="alert-content">
+          <span class="alert-title">Pointages fermés</span>
+          <span class="alert-text">Les pointages ne sont plus autorisés après 20h00</span>
+        </div>
+      </div>
+
+      <!-- Boutons de pointage (grands, hors de la card) -->
+      <div class="pointage-grid" [class.closed]="isAfterClosingTime()">
+        <button *ngFor="let p of pointageTypes" class="pg-btn"
+          [class.pg-disabled]="isButtonDisabled(p.type) || isAfterClosingTime()"
+          [style.--pg-color]="p.color"
+          [style.--pg-gradient]="p.gradient"
+          (click)="marquerPointage(p)"
+          [disabled]="showSuccessAnimation || isButtonDisabled(p.type) || isAfterClosingTime()">
+          <div class="pg-icon-wrap">
+            <mat-icon>{{ p.icon }}</mat-icon>
+          </div>
+          <span class="pg-label">{{ p.label }}</span>
+          <mat-icon class="pg-lock" *ngIf="isButtonDisabled(p.type) || isAfterClosingTime()">lock</mat-icon>
+        </button>
+      </div>
+
+      <!-- Bouton retour -->
+      <button class="btn-retour" (click)="resetScanner()" [disabled]="showSuccessAnimation">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Retour au scanner</span>
+      </button>
+    </div>
+  </div>
+</div>

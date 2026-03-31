@@ -1,0 +1,30 @@
+.analytics {
+  h2 {
+    font-size: 1.75rem;
+    color: #035397; // couleur corporate
+  }
+
+  .kpi-card {
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    h3 {
+      font-size: 2rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+    }
+  }
+
+  .card-header {
+    background: #f8f9fa;
+    border-bottom: 1px solid #e5e5e5;
+  }
+}

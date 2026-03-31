@@ -1,0 +1,89 @@
+<div class="login-container">
+  <!-- Bulles animées orange & bleu -->
+  <div class="bubbles-bg">
+    <span class="bubble bubble-1"></span>
+    <span class="bubble bubble-2"></span>
+    <span class="bubble bubble-3"></span>
+    <span class="bubble bubble-4"></span>
+    <span class="bubble bubble-5"></span>
+    <span class="bubble bubble-6"></span>
+    <span class="bubble bubble-7"></span>
+    <span class="bubble bubble-8"></span>
+    <span class="bubble bubble-9"></span>
+    <span class="bubble bubble-10"></span>
+  </div>
+
+  <!-- Carte login -->
+  <div class="login-card mat-elevation-z6">
+    <!-- Logo / Titre -->
+    <div class="logo-entreprise text-center mb-3">
+      <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" alt="Logo" class="logo" />
+      <h2 class="title">Bienvenue</h2>
+      <p class="subtitle">
+        Connectez-vous pour <span class="highlight">demarrer votre journee</span>
+      </p>
+    </div>
+
+    <!-- Formulaire -->
+    <form [formGroup]="formLogin" (ngSubmit)="onSubmit()">
+      <!-- Telephone -->
+      <mat-form-field appearance="outline">
+        <mat-label>Téléphone</mat-label>
+        <mat-icon matTextPrefix class="input-icon">phone</mat-icon>
+        <input
+          #telephoneInput
+          type="tel"
+          formControlName="telephone"
+          matInput
+          placeholder="Ex: 620123456"
+          autocomplete="tel"
+          (keydown.enter)="onEnterPress('telephone')" />
+        <mat-error *ngIf="formLogin.get('telephone')?.hasError('required')">
+          Le numéro est requis
+        </mat-error>
+        <mat-error *ngIf="formLogin.get('telephone')?.hasError('minlength')">
+          Minimum 9 chiffres
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Mot de passe -->
+      <mat-form-field appearance="outline">
+        <mat-label>Mot de passe</mat-label>
+        <mat-icon matTextPrefix class="input-icon">lock</mat-icon>
+        <input
+          #passwordInput
+          [type]="hidePassword ? 'password' : 'text'"
+          formControlName="password"
+          matInput
+          placeholder="Entrez votre mot de passe"
+          autocomplete="current-password"
+          (keydown.enter)="onEnterPress('password')" />
+        <button type="button" mat-icon-button matTextSuffix (click)="hidePassword = !hidePassword" tabindex="-1">
+          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error *ngIf="formLogin.get('password')?.hasError('required')">
+          Le mot de passe est requis
+        </mat-error>
+        <mat-error *ngIf="formLogin.get('password')?.hasError('minlength')">
+          Minimum 4 caractères
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Bouton -->
+      <button type="submit" class="btn-login" [disabled]="loading">
+        <mat-spinner *ngIf="loading" diameter="22"></mat-spinner>
+        <ng-container *ngIf="!loading">
+          <mat-icon class="btn-icon">login</mat-icon>
+          <span>Se connecter</span>
+        </ng-container>
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <div class="login-footer text-center mt-3">
+      <p class="text-muted small">
+        Vous n'avez pas de compte ? <a href="tel:+224626370138" class="link">Creer un compte</a>
+      </p>
+    </div>
+  </div>
+</div>

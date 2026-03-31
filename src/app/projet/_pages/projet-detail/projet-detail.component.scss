@@ -1,0 +1,955 @@
+// Variables
+$primary: #667eea;
+$secondary: #764ba2;
+$success: #10B981;
+$warning: #F59E0B;
+$danger: #EF4444;
+$info: #3B82F6;
+$dark: #1a202c;
+$gray-50: #f9fafb;
+$gray-100: #f7fafc;
+$gray-200: #edf2f7;
+$gray-300: #e2e8f0;
+$gray-400: #cbd5e0;
+$gray-500: #718096;
+$gray-600: #4a5568;
+$white: #ffffff;
+
+.projet-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+// Page Header
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 20px;
+  flex-wrap: wrap;
+
+  .header-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+
+    .btn-back {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: $white;
+      border: 1px solid $gray-200;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+
+      mat-icon {
+        color: $gray-500;
+      }
+
+      &:hover {
+        background: $gray-100;
+        border-color: $gray-300;
+      }
+    }
+
+    .header-content {
+      .projet-ref {
+        font-size: 12px;
+        color: $primary;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+
+      .page-title {
+        margin: 4px 0 8px;
+        font-size: 24px;
+        font-weight: 700;
+        color: $dark;
+      }
+
+      .projet-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+
+        .meta-item {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 13px;
+          color: $gray-500;
+
+          mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+          }
+        }
+      }
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 12px;
+
+    .btn-secondary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: $white;
+      border: 1px solid $gray-200;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: $gray-600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+
+      &:hover {
+        background: $gray-100;
+        border-color: $gray-300;
+      }
+    }
+  }
+}
+
+// Progress Overview
+.progress-overview {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: $white;
+    border: 1px solid $gray-200;
+    border-radius: 16px;
+    padding: 24px;
+
+    .progress-circle {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: conic-gradient(var(--color) var(--progress), $gray-200 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &::before {
+        content: '';
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        background: $white;
+        border-radius: 50%;
+      }
+
+      .progress-value {
+        position: relative;
+        font-size: 18px;
+        font-weight: 700;
+        color: $dark;
+      }
+    }
+
+    .progress-info {
+      h4 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 600;
+        color: $dark;
+      }
+
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: $gray-500;
+      }
+    }
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+
+    .stat-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: $white;
+      border: 1px solid $gray-200;
+      border-radius: 12px;
+      padding: 16px;
+
+      mat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba($primary, 0.1);
+        color: $primary;
+        border-radius: 10px;
+      }
+
+      .stat-content {
+        display: flex;
+        flex-direction: column;
+
+        .stat-value {
+          font-size: 18px;
+          font-weight: 700;
+          color: $dark;
+        }
+
+        .stat-label {
+          font-size: 12px;
+          color: $gray-500;
+        }
+      }
+    }
+  }
+}
+
+// Description Section
+.description-section {
+  background: $white;
+  border: 1px solid $gray-200;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+
+  h3 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $gray-500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: $gray-600;
+    line-height: 1.6;
+  }
+}
+
+// Tabs
+.tabs-container {
+  background: $white;
+  border: 1px solid $gray-200;
+  border-radius: 16px;
+  overflow: hidden;
+
+  .tabs-header {
+    display: flex;
+    border-bottom: 1px solid $gray-200;
+    background: $gray-50;
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 24px;
+      background: transparent;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      color: $gray-500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+
+      &:hover {
+        color: $dark;
+        background: rgba($primary, 0.05);
+      }
+
+      &.active {
+        color: $primary;
+        background: $white;
+
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: -1px;
+          left: 0;
+          right: 0;
+          height: 2px;
+          background: $primary;
+        }
+      }
+    }
+  }
+
+  .tab-content {
+    padding: 24px;
+  }
+}
+
+// Section Header
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: $dark;
+  }
+
+  .btn-add {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, $primary 0%, $secondary 100%);
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba($primary, 0.3);
+    }
+  }
+}
+
+// Étapes List
+.etapes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.etape-card {
+  background: $gray-50;
+  border: 1px solid $gray-200;
+  border-radius: 12px;
+  overflow: hidden;
+
+  .etape-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px;
+    background: $white;
+
+    .etape-number {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, $primary, $secondary);
+      color: $white;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .etape-info {
+      flex: 1;
+      min-width: 0;
+
+      h4 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 600;
+        color: $dark;
+      }
+
+      .etape-desc {
+        margin: 0 0 8px;
+        font-size: 13px;
+        color: $gray-500;
+      }
+
+      .etape-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+
+        .meta-item {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 12px;
+          color: $gray-500;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+          }
+        }
+      }
+    }
+
+    .etape-progress {
+      .mini-progress-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: conic-gradient(var(--color) var(--progress), $gray-200 0);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: $dark;
+        position: relative;
+
+        &::before {
+          content: '';
+          position: absolute;
+          width: 36px;
+          height: 36px;
+          background: $white;
+          border-radius: 50%;
+        }
+
+        &::after {
+          content: attr(style);
+        }
+      }
+    }
+
+    .etape-actions {
+      display: flex;
+      gap: 4px;
+
+      .action-btn {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          color: $gray-400;
+        }
+
+        &:hover {
+          background: $gray-100;
+
+          mat-icon {
+            color: $gray-600;
+          }
+        }
+      }
+    }
+  }
+
+  .sous-etapes-list {
+    padding: 0 16px 16px;
+  }
+
+  .sous-etape-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: $white;
+    border: 1px solid $gray-200;
+    border-radius: 8px;
+    margin-top: 8px;
+    transition: all 0.2s ease;
+
+    &.completed {
+      background: rgba($success, 0.05);
+      border-color: rgba($success, 0.2);
+
+      .sous-etape-title {
+        text-decoration: line-through;
+        color: $gray-400;
+      }
+    }
+
+    .sous-etape-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .sous-etape-title {
+        font-size: 14px;
+        color: $dark;
+      }
+
+      .sous-etape-desc {
+        font-size: 12px;
+        color: $gray-500;
+      }
+    }
+  }
+
+  .empty-sous-etapes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    font-size: 13px;
+    color: $gray-400;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .btn-link {
+      background: none;
+      border: none;
+      color: $primary;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+
+      &:hover {
+        color: #5a31a8;
+      }
+    }
+  }
+}
+
+// Check Button
+.check-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    color: $gray-300;
+    transition: all 0.2s ease;
+  }
+
+  &:not(:disabled):hover mat-icon {
+    color: $success;
+  }
+
+  &.checked mat-icon {
+    color: $success;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.small mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Completed Info
+.completed-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: $success;
+  margin-top: 4px;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// Tâches List
+.taches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tache-card {
+  background: $white;
+  border: 1px solid $gray-200;
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: rgba($primary, 0.3);
+  }
+
+  &.completed {
+    background: rgba($success, 0.03);
+    border-color: rgba($success, 0.2);
+
+    .tache-info h4 {
+      text-decoration: line-through;
+      color: $gray-400;
+    }
+  }
+
+  .tache-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    .tache-info {
+      flex: 1;
+      min-width: 0;
+
+      h4 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 600;
+        color: $dark;
+      }
+
+      .tache-desc {
+        margin: 0 0 8px;
+        font-size: 13px;
+        color: $gray-500;
+      }
+
+      .tache-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+
+        .meta-item {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 12px;
+          color: $gray-500;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+          }
+        }
+      }
+    }
+
+    .tache-status {
+      .status-dropdown {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+          color: $gray-400;
+        }
+      }
+    }
+
+    .tache-actions {
+      display: flex;
+      gap: 4px;
+
+      .action-btn {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          color: $gray-400;
+        }
+
+        &:hover {
+          background: $gray-100;
+
+          mat-icon {
+            color: $gray-600;
+          }
+        }
+      }
+    }
+  }
+
+  .sous-taches-list {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid $gray-100;
+
+    .sous-tache-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+
+      &.completed .sous-tache-title {
+        text-decoration: line-through;
+        color: $gray-400;
+      }
+
+      .sous-tache-title {
+        flex: 1;
+        font-size: 13px;
+        color: $gray-600;
+      }
+    }
+  }
+}
+
+// Priority Badge
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+
+  &.danger {
+    background: rgba($danger, 0.1);
+    color: $danger;
+  }
+
+  &.warning {
+    background: rgba($warning, 0.1);
+    color: $warning;
+  }
+
+  &.info {
+    background: rgba($info, 0.1);
+    color: $info;
+  }
+
+  &.neutral {
+    background: rgba($gray-500, 0.1);
+    color: $gray-500;
+  }
+}
+
+// Status Badge
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+
+  &.small {
+    padding: 2px 8px;
+    font-size: 10px;
+  }
+
+  &.tiny {
+    padding: 2px 6px;
+    font-size: 9px;
+  }
+
+  &.neutral {
+    background: rgba($gray-500, 0.1);
+    color: $gray-500;
+  }
+
+  &.info {
+    background: rgba($info, 0.1);
+    color: $info;
+  }
+
+  &.success {
+    background: rgba($success, 0.1);
+    color: $success;
+  }
+
+  &.warning {
+    background: rgba($warning, 0.1);
+    color: $warning;
+  }
+
+  &.primary {
+    background: rgba($primary, 0.1);
+    color: $primary;
+  }
+
+  &.danger {
+    background: rgba($danger, 0.1);
+    color: $danger;
+  }
+}
+
+// Empty State
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    color: $gray-300;
+    margin-bottom: 16px;
+  }
+
+  h4 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: $dark;
+  }
+
+  p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: $gray-500;
+  }
+
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, $primary 0%, $secondary 100%);
+    color: $white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba($primary, 0.4);
+    }
+  }
+}
+
+// Loading State
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px;
+  gap: 16px;
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid $gray-200;
+    border-top-color: $primary;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  span {
+    color: $gray-500;
+    font-size: 14px;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// Menu styles
+::ng-deep {
+  .mat-mdc-menu-panel {
+    border-radius: 12px !important;
+
+    .mat-mdc-menu-item {
+      &.danger {
+        color: $danger;
+
+        mat-icon {
+          color: $danger;
+        }
+      }
+    }
+  }
+}

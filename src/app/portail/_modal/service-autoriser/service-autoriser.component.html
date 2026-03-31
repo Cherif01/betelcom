@@ -1,0 +1,49 @@
+<div class="dialog-wrapper">
+  <h2 class="title">Créer un Service</h2>
+  <p class="subtitle">Ajouter un service autorisé dans le système</p>
+
+  <form [formGroup]="serviceForm" class="form">
+    <mat-form-field appearance="outline">
+      <mat-label>Référence</mat-label>
+      <input matInput formControlName="reference" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Libellé</mat-label>
+      <input matInput formControlName="libelle" placeholder="Ex: Abonnements" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="3" placeholder="Facultatif"></textarea>
+    </mat-form-field>
+  </form>
+
+  <div class="actions">
+    <button mat-button color="warn" (click)="close()">Annuler</button>
+
+    <button mat-raised-button color="primary" (click)="submit()" [disabled]="serviceForm.invalid">
+      Enregistrer
+    </button>
+  </div>
+
+  <hr>
+
+  <div class="wrapper" style="height: 100px; overflow-y: scroll;">
+    <table class="table">
+      <thead>
+        <th>No</th>
+        <th>Reference</th>
+        <th>Libelle</th>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of _Service; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ data.reference }}</td>
+          <td>{{ data.libelle }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

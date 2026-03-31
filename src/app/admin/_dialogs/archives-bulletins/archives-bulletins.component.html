@@ -1,0 +1,119 @@
+<div class="archives-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-bg"></div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>archive</mat-icon>
+      </div>
+      <div class="header-titles">
+        <h2>Archives des Bulletins</h2>
+        <p>Consultez et gérez les bulletins de paie précédents</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <form [formGroup]="filterForm" class="filters-form">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Mois</mat-label>
+        <mat-select formControlName="mois">
+          <mat-option *ngFor="let m of moisOptions" [value]="m.value">
+            {{ m.label }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>event</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Année</mat-label>
+        <mat-select formControlName="annee">
+          <mat-option value="">Toutes les années</mat-option>
+          <mat-option *ngFor="let a of annees" [value]="a">
+            {{ a }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>calendar_today</mat-icon>
+      </mat-form-field>
+    </form>
+
+    <div class="results-count">
+      <mat-icon>folder</mat-icon>
+      <span>{{ bulletins.length }} bulletin(s) trouvé(s)</span>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="dialog-body">
+    <!-- Loading -->
+    <div class="loading-container" *ngIf="loading">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Chargement des archives...</p>
+    </div>
+
+    <!-- Bulletins List -->
+    <div class="bulletins-grid" *ngIf="!loading && bulletins.length > 0">
+      <div class="bulletin-card" *ngFor="let bulletin of bulletins" @fadeIn (click)="selectBulletin(bulletin)">
+        <div class="card-header">
+          <div class="period-badge">
+            <mat-icon>calendar_month</mat-icon>
+            <span>{{ getMonthLabel(bulletin.month) }} {{ bulletin.year }}</span>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(bulletin.status)">
+            {{ getStatusLabel(bulletin.status) }}
+          </span>
+        </div>
+
+        <div class="card-body">
+          <h4 class="bulletin-title">{{ bulletin.libelle }}</h4>
+          <p class="bulletin-desc" *ngIf="bulletin.description">{{ bulletin.description }}</p>
+
+          <div class="bulletin-stats">
+            <div class="stat-item" *ngIf="bulletin.total_employees">
+              <mat-icon>people</mat-icon>
+              <span>{{ bulletin.total_employees }} employés</span>
+            </div>
+            <div class="stat-item" *ngIf="bulletin.total_net">
+              <mat-icon>account_balance_wallet</mat-icon>
+              <span>{{ bulletin.total_net | number:'1.0-0' }} GNF</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button mat-icon-button matTooltip="Voir le bulletin" (click)="viewBulletin(bulletin, $event)">
+            <mat-icon>visibility</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Imprimer" (click)="printBulletin(bulletin, $event)">
+            <mat-icon>print</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Sélectionner" class="select-btn">
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!loading && bulletins.length === 0">
+      <div class="empty-icon">
+        <mat-icon>folder_off</mat-icon>
+      </div>
+      <h3>Aucun bulletin trouvé</h3>
+      <p>Aucun bulletin de paie ne correspond aux critères de recherche.</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="dialog-footer">
+    <button mat-stroked-button class="btn-cancel" (click)="close()">
+      <mat-icon>close</mat-icon>
+      Fermer
+    </button>
+  </footer>
+</div>

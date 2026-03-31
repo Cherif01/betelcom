@@ -1,0 +1,207 @@
+<div class="profile-dialog">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-bg"></div>
+    <div class="header-content">
+      <div class="avatar-wrapper">
+        <img [src]="admin.image || 'https://i.pravatar.cc/120'" [alt]="admin.name" class="avatar">
+        <label class="avatar-edit" for="avatar-upload">
+          <mat-icon>camera_alt</mat-icon>
+          <input type="file" id="avatar-upload" accept="image/*" (change)="onAvatarChange($event)" hidden>
+        </label>
+      </div>
+      <h2 class="user-name">{{ admin.name || 'Utilisateur' }}</h2>
+      <span class="user-role">{{ admin.role || 'Membre' }}</span>
+    </div>
+    <button mat-icon-button class="close-btn" mat-dialog-close>
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group class="profile-tabs" animationDuration="200ms">
+    <!-- Tab Informations -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>person</mat-icon>
+        <span>Informations</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <form (ngSubmit)="updateProfile()" #profileForm="ngForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nom complet</label>
+              <mat-form-field appearance="outline">
+                <mat-icon matPrefix>badge</mat-icon>
+                <input matInput [(ngModel)]="admin.name" name="name" placeholder="Votre nom complet" required>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <label>Email</label>
+              <mat-form-field appearance="outline">
+                <mat-icon matPrefix>email</mat-icon>
+                <input matInput [(ngModel)]="admin.email" name="email" type="email" placeholder="votre@email.com" required>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <label>Téléphone</label>
+              <mat-form-field appearance="outline">
+                <mat-icon matPrefix>phone</mat-icon>
+                <input matInput [(ngModel)]="admin.telephone" name="telephone" placeholder="+224 XXX XXX XXX">
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <label>Adresse</label>
+              <mat-form-field appearance="outline">
+                <mat-icon matPrefix>location_on</mat-icon>
+                <input matInput [(ngModel)]="admin.adresse" name="adresse" placeholder="Votre adresse">
+              </mat-form-field>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Rôle</label>
+              <mat-form-field appearance="outline" class="readonly-field">
+                <mat-icon matPrefix>admin_panel_settings</mat-icon>
+                <input matInput [value]="admin.role" disabled>
+                <mat-icon matSuffix class="lock-icon">lock</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button mat-flat-button color="primary" type="submit" [disabled]="profileForm.invalid || saving">
+              <mat-icon>{{ saving ? 'hourglass_empty' : 'save' }}</mat-icon>
+              {{ saving ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-tab>
+
+    <!-- Tab Sécurité -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>security</mat-icon>
+        <span>Sécurité</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <div class="security-notice">
+          <mat-icon>info</mat-icon>
+          <p>Pour des raisons de sécurité, vous serez déconnecté après le changement de mot de passe.</p>
+        </div>
+
+        <form #passwordForm="ngForm" (ngSubmit)="changePassword()">
+          <div class="form-grid single-column">
+            <div class="form-group">
+              <label>Mot de passe actuel</label>
+              <mat-form-field appearance="outline">
+                <mat-icon matPrefix>vpn_key</mat-icon>
+                <input matInput [(ngModel)]="current_password" name="oldPassword"
+                  [type]="hideCurrentPwd ? 'password' : 'text'" placeholder="Entrez votre mot de passe actuel" required>
+                <button mat-icon-button matSuffix type="button" (click)="hideCurrentPwd = !hideCurrentPwd">
+                  <mat-icon>{{ hideCurrentPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </mat-form-field>
+            </div>
+
+            <div class="form-group">
+              <label>Nouveau mot de passe</label>
+              <mat-form-field appearance="outline">
+                <mat-icon matPrefix>lock</mat-icon>
+                <input matInput [(ngModel)]="new_password" name="newPassword"
+                  [type]="hideNewPwd ? 'password' : 'text'" placeholder="Minimum 6 caractères" minlength="6" required>
+                <button mat-icon-button matSuffix type="button" (click)="hideNewPwd = !hideNewPwd">
+                  <mat-icon>{{ hideNewPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </mat-form-field>
+              <div class="password-strength" *ngIf="new_password">
+                <div class="strength-bar" [class]="getPasswordStrength()"></div>
+                <span class="strength-text">{{ getPasswordStrengthText() }}</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Confirmer le nouveau mot de passe</label>
+              <mat-form-field appearance="outline" [class.error]="new_password_confirmation && new_password !== new_password_confirmation">
+                <mat-icon matPrefix>lock_outline</mat-icon>
+                <input matInput [(ngModel)]="new_password_confirmation" name="confirmPassword"
+                  [type]="hideConfirmPwd ? 'password' : 'text'" placeholder="Confirmez le mot de passe" required>
+                <button mat-icon-button matSuffix type="button" (click)="hideConfirmPwd = !hideConfirmPwd">
+                  <mat-icon>{{ hideConfirmPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                </button>
+              </mat-form-field>
+              <span class="error-message" *ngIf="new_password_confirmation && new_password !== new_password_confirmation">
+                <mat-icon>error</mat-icon>
+                Les mots de passe ne correspondent pas
+              </span>
+              <span class="success-message" *ngIf="new_password_confirmation && new_password === new_password_confirmation && new_password.length >= 6">
+                <mat-icon>check_circle</mat-icon>
+                Les mots de passe correspondent
+              </span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button mat-flat-button color="warn" type="submit"
+              [disabled]="passwordForm.invalid || !current_password || new_password.length < 6 || new_password !== new_password_confirmation || changingPwd">
+              <mat-icon>{{ changingPwd ? 'hourglass_empty' : 'lock_reset' }}</mat-icon>
+              {{ changingPwd ? 'Modification...' : 'Changer le mot de passe' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-tab>
+
+    <!-- Tab Activité -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>history</mat-icon>
+        <span>Activité</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <div class="activity-list">
+          <div class="activity-item" *ngFor="let activity of recentActivities">
+            <div class="activity-icon" [class]="activity.type">
+              <mat-icon>{{ activity.icon }}</mat-icon>
+            </div>
+            <div class="activity-content">
+              <p class="activity-title">{{ activity.title }}</p>
+              <span class="activity-time">{{ activity.time }}</span>
+            </div>
+          </div>
+
+          <div class="empty-state" *ngIf="recentActivities.length === 0">
+            <mat-icon>inbox</mat-icon>
+            <p>Aucune activité récente</p>
+          </div>
+        </div>
+
+        <div class="session-info">
+          <h4>Session actuelle</h4>
+          <div class="session-details">
+            <div class="session-item">
+              <mat-icon>computer</mat-icon>
+              <div>
+                <span class="label">Appareil</span>
+                <span class="value">{{ deviceInfo }}</span>
+              </div>
+            </div>
+            <div class="session-item">
+              <mat-icon>access_time</mat-icon>
+              <div>
+                <span class="label">Connecté depuis</span>
+                <span class="value">{{ sessionDuration }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

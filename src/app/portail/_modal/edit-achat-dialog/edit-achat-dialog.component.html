@@ -1,0 +1,239 @@
+<div class="edit-dialog-container">
+
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <div class="icon-circle service-achat">
+        <mat-icon>attach_money</mat-icon>
+      </div>
+      <div>
+        <h2>Ajouter Prix & Fichiers</h2>
+        <p class="subtitle">{{ demandeInfo.reference }} - {{ demandeInfo.type_demande }}</p>
+      </div>
+    </div>
+    <button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Info Bar -->
+  <div class="info-bar">
+    <div class="info-chip">
+      <mat-icon>receipt</mat-icon>
+      <span>{{ demandeInfo.reference }}</span>
+    </div>
+    <div class="info-chip">
+      <mat-icon>category</mat-icon>
+      <span>{{ demandeInfo.type_demande }}</span>
+    </div>
+    <div class="info-chip">
+      <mat-icon>event</mat-icon>
+      <span>{{ demandeInfo.date }}</span>
+    </div>
+    <div class="info-chip mode-chip service-achat">
+      <mat-icon>store</mat-icon>
+      <span>Mode Service Achat</span>
+    </div>
+  </div>
+
+  <!-- Panels: Prix + Fichiers -->
+  <div class="panels-container">
+
+    <!-- LEFT PANEL: Price Editing (Excel-like table) -->
+    <div class="panel panel-prices">
+      <div class="panel-header">
+        <div class="panel-title">
+          <mat-icon>attach_money</mat-icon>
+          <h3>Mise à jour des Prix</h3>
+        </div>
+        <span class="panel-badge" *ngIf="pricesSaved">
+          <mat-icon>check_circle</mat-icon>
+          Enregistré
+        </span>
+      </div>
+
+      <div class="panel-content">
+        <form [formGroup]="editForm">
+          <!-- Excel-like Table -->
+          <div class="excel-table-wrapper">
+            <table class="excel-table" formArrayName="articles">
+              <thead>
+                <tr>
+                  <th class="col-num">#</th>
+                  <th class="col-designation">Désignation</th>
+                  <th class="col-qty">Qté</th>
+                  <th class="col-unit">Unité</th>
+                  <th class="col-price">Prix Unitaire (GNF)</th>
+                  <th class="col-total">Total (GNF)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let article of articles; let i = index" [formGroupName]="i" class="excel-row">
+                  <td class="col-num">
+                    <span class="row-number">{{ i + 1 }}</span>
+                  </td>
+                  <td class="col-designation">
+                    <span class="designation-text">{{ article.designation }}</span>
+                  </td>
+                  <td class="col-qty">
+                    <span class="qty-badge">{{ article.nombre }}</span>
+                  </td>
+                  <td class="col-unit">
+                    <span class="unit-text">{{ article.unite || '-' }}</span>
+                  </td>
+                  <td class="col-price">
+                    <div class="price-cell">
+                      <input type="text" formControlName="prix_unitaire" appFormatNumber="currency"
+                        (input)="onPrixChange(i)" placeholder="0" class="price-input"
+                        [class.invalid]="getArticleGroup(i).get('prix_unitaire')?.invalid && getArticleGroup(i).get('prix_unitaire')?.touched">
+                    </div>
+                  </td>
+                  <td class="col-total">
+                    <span class="total-value">{{ article.total | number:'1.0-0' }}</span>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot *ngIf="articles.length > 0">
+                <tr class="summary-row">
+                  <td colspan="5" class="summary-label">Sous-total</td>
+                  <td class="summary-value">{{ calculateSubtotal() | number:'1.0-0' }} GNF</td>
+                </tr>
+                <tr class="summary-row" *ngIf="demandeInfo.tva > 0">
+                  <td colspan="5" class="summary-label">TVA ({{ demandeInfo.tva }}%)</td>
+                  <td class="summary-value">{{ calculateTVA() | number:'1.0-0' }} GNF</td>
+                </tr>
+                <tr class="total-row">
+                  <td colspan="5" class="total-label">TOTAL GÉNÉRAL</td>
+                  <td class="total-value">{{ calculateTotal() | number:'1.0-0' }} GNF</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <!-- Empty State -->
+            <div class="empty-state" *ngIf="articles.length === 0">
+              <mat-icon>inbox</mat-icon>
+              <p>Aucun article trouvé</p>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Save Prices Button -->
+      <div class="panel-footer">
+        <button class="btn-save-prices" (click)="savePrices()"
+          [disabled]="editForm.invalid || isLoadingPrices || articles.length === 0">
+          <mat-spinner *ngIf="isLoadingPrices" diameter="18"></mat-spinner>
+          <mat-icon *ngIf="!isLoadingPrices">{{ pricesSaved ? 'check' : 'save' }}</mat-icon>
+          <span>{{ isLoadingPrices ? 'Enregistrement...' : (pricesSaved ? 'Prix Enregistrés' : 'Enregistrer les Prix')
+            }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: File Upload -->
+    <div class="panel panel-files">
+      <div class="panel-header">
+        <div class="panel-title">
+          <mat-icon>attach_file</mat-icon>
+          <h3>Pièces Jointes</h3>
+        </div>
+        <span class="panel-badge" *ngIf="filesSaved">
+          <mat-icon>check_circle</mat-icon>
+          Envoyé
+        </span>
+      </div>
+
+      <div class="panel-content">
+        <!-- Drop Zone -->
+        <input type="file" #fileInput multiple (change)="onFileSelect($event)"
+          accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" hidden />
+
+        <div class="drop-zone" (click)="fileInput.click()" (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" [class.drag-over]="isDragging">
+          <div class="drop-icon">
+            <mat-icon>cloud_upload</mat-icon>
+          </div>
+          <p class="drop-title">Glissez vos fichiers ici</p>
+          <p class="drop-subtitle">ou cliquez pour parcourir</p>
+          <span class="drop-hint">PDF, Word, Excel, Images (Max 5 Mo)</span>
+        </div>
+
+        <!-- Existing Files -->
+        <div class="files-section" *ngIf="existingFiles.length > 0">
+          <h4 class="files-section-title">
+            <mat-icon>folder</mat-icon>
+            Fichiers existants ({{ existingFiles.length }})
+          </h4>
+          <div class="files-list">
+            <div class="file-item existing" *ngFor="let file of existingFiles; let i = index">
+              <div class="file-icon">
+                <mat-icon>{{ getFileIcon(file.type) }}</mat-icon>
+              </div>
+              <div class="file-info">
+                <span class="file-name">{{ file.name }}</span>
+                <span class="file-size">{{ formatFileSize(file.size) }}</span>
+              </div>
+              <button class="file-remove" (click)="removeExistingFile(i)" title="Supprimer">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Files (to upload) -->
+        <div class="files-section" *ngIf="selectedFiles.length > 0">
+          <h4 class="files-section-title">
+            <mat-icon>upload_file</mat-icon>
+            Nouveaux fichiers ({{ selectedFiles.length }})
+          </h4>
+          <div class="files-list">
+            <div class="file-item new" *ngFor="let file of selectedFiles; let i = index">
+              <div class="file-icon new-file">
+                <mat-icon>{{ getFileIcon(file.type) }}</mat-icon>
+              </div>
+              <div class="file-info">
+                <span class="file-name">{{ file.name }}</span>
+                <span class="file-size">{{ formatFileSize(file.size) }}</span>
+              </div>
+              <button class="file-remove" (click)="removeSelectedFile(i)" title="Retirer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-files" *ngIf="existingFiles.length === 0 && selectedFiles.length === 0">
+          <mat-icon>folder_open</mat-icon>
+          <p>Aucun fichier</p>
+        </div>
+      </div>
+
+      <!-- Save Files Button -->
+      <div class="panel-footer">
+        <button class="btn-save-files" (click)="saveFiles()" [disabled]="isLoadingFiles || selectedFiles.length === 0">
+          <mat-spinner *ngIf="isLoadingFiles" diameter="18"></mat-spinner>
+          <mat-icon *ngIf="!isLoadingFiles">{{ filesSaved ? 'check' : 'cloud_upload' }}</mat-icon>
+          <span>{{ isLoadingFiles ? 'Envoi en cours...' : (filesSaved ? 'Fichiers Envoyés' : 'Envoyer les Fichiers')
+            }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog Footer -->
+  <div class="dialog-footer">
+    <button class="btn-close" (click)="close()">
+      <mat-icon>close</mat-icon>
+      <span>Fermer</span>
+    </button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" *ngIf="toast.show" [class.success]="toast.type === 'success'"
+    [class.error]="toast.type === 'error'">
+    <mat-icon>{{ toast.type === 'success' ? 'check_circle' : 'error' }}</mat-icon>
+    <span>{{ toast.message }}</span>
+  </div>
+
+</div>

@@ -1,0 +1,389 @@
+<div class="app-body">
+  <div class="page-container">
+
+    <!-- ==================== VUE BULLETINS ==================== -->
+    <ng-container *ngIf="currentView === 'bulletins'">
+      <!-- HEADER -->
+      <div class="header-card">
+        <div class="header-top">
+          <div class="header-content">
+            <div class="header-icon-wrapper">
+              <mat-icon>payments</mat-icon>
+            </div>
+            <div class="header-text">
+              <h1 class="page-title">Gestion de la Paie</h1>
+              <p class="page-subtitle">Liste des bulletins de paie initialisés</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button mat-flat-button color="primary" (click)="nouveauBulletin()" class="btn-primary">
+              <mat-icon>add_circle</mat-icon>
+              <span>Nouveau bulletin</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div class="loading-container" *ngIf="loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Chargement des bulletins...</p>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="no-bulletin-state" *ngIf="!loading && bulletinsDataSource.data.length === 0">
+        <div class="empty-illustration">
+          <mat-icon>receipt_long</mat-icon>
+        </div>
+        <h2>Aucun bulletin initialisé</h2>
+        <p>Créez un nouveau bulletin de paie pour commencer à gérer les salaires de vos employés.</p>
+        <div class="empty-actions">
+          <button mat-flat-button color="primary" (click)="nouveauBulletin()" class="btn-init">
+            <mat-icon>add_circle</mat-icon>
+            Initialiser un bulletin
+          </button>
+        </div>
+      </div>
+
+      <!-- STATISTIQUES BULLETINS -->
+      <div class="stats-grid bulletins-stats" *ngIf="!loading && bulletinsDataSource.data.length > 0">
+        <div class="stat-card stat-total">
+          <div class="stat-icon"><mat-icon>receipt_long</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ bulletinsDataSource.data.length }}</div>
+            <div class="stat-label">Total Bulletins</div>
+          </div>
+        </div>
+        <div class="stat-card stat-paye">
+          <div class="stat-icon"><mat-icon>lock_open</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ getBulletinsOuverts() }}</div>
+            <div class="stat-label">En cours</div>
+          </div>
+        </div>
+        <div class="stat-card stat-reste">
+          <div class="stat-icon"><mat-icon>lock</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ getBulletinsFermes() }}</div>
+            <div class="stat-label">Clôturés</div>
+          </div>
+        </div>
+        <div class="stat-card stat-salaire">
+          <div class="stat-icon"><mat-icon>account_balance_wallet</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ getTotalMontantBulletins() | number:'1.0-0' }}</div>
+            <div class="stat-label">Montant Total (GNF)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABLEAU DES BULLETINS -->
+      <div class="table-card" *ngIf="!loading && bulletinsDataSource.data.length > 0">
+        <div class="table-toolbar">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Rechercher...</mat-label>
+            <input matInput (keyup)="applyBulletinFilter($event)" placeholder="Mois, année, libellé..." />
+            <mat-icon matPrefix>search</mat-icon>
+          </mat-form-field>
+          <div class="results-info">
+            <mat-icon>folder</mat-icon>
+            <span>{{ bulletinsDataSource.filteredData.length }} bulletin(s)</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table mat-table [dataSource]="bulletinsDataSource" class="bulletins-table">
+            <!-- Période -->
+            <ng-container matColumnDef="periode">
+              <th mat-header-cell *matHeaderCellDef>Période</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="periode-cell">
+                  <mat-icon>calendar_month</mat-icon>
+                  <span>{{ element.month }} {{ element.year }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Libellé -->
+            <ng-container matColumnDef="libelle">
+              <th mat-header-cell *matHeaderCellDef>Libellé</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="libelle-cell">
+                  <strong>{{ element.libelle }}</strong>
+                  <small *ngIf="element.description">{{ element.description }}</small>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Status -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let element">
+                <span class="badge" [ngClass]="getStatusClass(element.status_bulletin)">
+                  {{ getStatusLabel(element.status_bulletin) }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Stats -->
+            <ng-container matColumnDef="stats">
+              <th mat-header-cell *matHeaderCellDef>Statistiques</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="stats-cell">
+                  <span class="stat-item">
+                    <mat-icon>people</mat-icon> {{ element.total_employees || 0 }} employé(s)
+                  </span>
+                  <span class="stat-item stat-net" *ngIf="element.total_net">
+                    <mat-icon>account_balance_wallet</mat-icon> Net: {{ element.total_net | number:'1.0-0' }} GNF
+                  </span>
+                  <span class="stat-item stat-paye" *ngIf="element.total_paye > 0">
+                    <mat-icon>check_circle</mat-icon> Payé: {{ element.total_paye | number:'1.0-0' }} GNF
+                  </span>
+                  <span class="stat-item stat-reste" *ngIf="element.total_reste > 0">
+                    <mat-icon>pending</mat-icon> Reste: {{ element.total_reste | number:'1.0-0' }} GNF
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Actions -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+              <td mat-cell *matCellDef="let element" class="text-center actions-cell">
+                <button mat-icon-button color="primary" matTooltip="Voir les employés" (click)="selectBulletin(element)">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+                <!-- Bouton Ouvrir (si fermé) -->
+                <button mat-icon-button color="accent" matTooltip="Ouvrir le bulletin"
+                        (click)="ouvrirBulletin(element, $event)"
+                        *ngIf="!element.status_bulletin">
+                  <mat-icon>lock_open</mat-icon>
+                </button>
+                <!-- Bouton Clôturer (si ouvert) -->
+                <button mat-icon-button color="warn" matTooltip="Clôturer le bulletin"
+                        (click)="cloturerBulletin(element, $event)"
+                        *ngIf="element.status_bulletin">
+                  <mat-icon>lock</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="bulletinColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: bulletinColumns" class="table-row clickable" (click)="selectBulletin(row)"></tr>
+          </table>
+        </div>
+
+        <mat-paginator #bulletinPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+      </div>
+    </ng-container>
+
+    <!-- ==================== VUE EMPLOYEES ==================== -->
+    <ng-container *ngIf="currentView === 'employees'">
+      <!-- HEADER -->
+      <div class="header-card">
+        <div class="header-top">
+          <div class="header-content">
+            <button mat-icon-button class="back-btn" (click)="backToBulletins()" matTooltip="Retour aux bulletins">
+              <mat-icon>arrow_back</mat-icon>
+            </button>
+            <div class="header-icon-wrapper">
+              <mat-icon>people</mat-icon>
+            </div>
+            <div class="header-text">
+              <h1 class="page-title">{{ selectedBulletin?.libelle }}</h1>
+              <p class="page-subtitle">{{ selectedBulletin?.month }} {{ selectedBulletin?.year }} - Liste des employés</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button mat-icon-button matTooltip="Exporter Excel" (click)="exportToExcel()">
+              <mat-icon>table_chart</mat-icon>
+            </button>
+            <button mat-icon-button matTooltip="Imprimer" (click)="printList()">
+              <mat-icon>print</mat-icon>
+            </button>
+          </div>
+        </div>
+        <div class="header-bottom" *ngIf="selectedBulletin">
+          <div class="bulletin-badge">
+            <mat-icon>receipt_long</mat-icon>
+            <span>{{ selectedBulletin.libelle }}</span>
+            <span class="status-tag" [class.open]="selectedBulletin.status_bulletin" [class.closed]="!selectedBulletin.status_bulletin">
+              {{ selectedBulletin.status_bulletin ? 'En cours' : 'Terminé' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATISTIQUES -->
+      <div class="stats-grid">
+        <div class="stat-card stat-total">
+          <div class="stat-icon"><mat-icon>people</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.employesPayes }}/{{ stats.totalEmployes }}</div>
+            <div class="stat-label">Payés / Total</div>
+          </div>
+        </div>
+        <div class="stat-card stat-salaire">
+          <div class="stat-icon"><mat-icon>account_balance_wallet</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.totalNet | number:'1.0-0' }}</div>
+            <div class="stat-label">Montant Net (GNF)</div>
+          </div>
+        </div>
+        <div class="stat-card stat-paye">
+          <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.totalPaye | number:'1.0-0' }}</div>
+            <div class="stat-label">Total Payé (GNF)</div>
+          </div>
+        </div>
+        <div class="stat-card stat-reste">
+          <div class="stat-icon"><mat-icon>pending</mat-icon></div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.totalReste | number:'1.0-0' }}</div>
+            <div class="stat-label">Reste à Payer (GNF)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div class="loading-container" *ngIf="loadingEmployees">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Chargement des employés...</p>
+      </div>
+
+      <!-- TABLEAU DES EMPLOYEES -->
+      <div class="table-card" *ngIf="!loadingEmployees">
+        <div class="table-toolbar">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Rechercher...</mat-label>
+            <input matInput (keyup)="applyEmployeeFilter($event)" placeholder="Nom, matricule..." />
+            <mat-icon matPrefix>search</mat-icon>
+          </mat-form-field>
+          <div class="results-info">
+            <mat-icon>info</mat-icon>
+            <span>{{ employeesDataSource.filteredData.length }} résultat(s)</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table mat-table [dataSource]="employeesDataSource" matSort class="payslips-table">
+            <!-- Employé -->
+            <ng-container matColumnDef="employe">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Employé</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="employee-cell">
+                  <img *ngIf="element.photo" [src]="element.photo" class="employee-avatar" alt="photo" (error)="element.photo = null" />
+                  <div *ngIf="!element.photo" class="employee-avatar-initials" [style.background]="getAvatarColor(element.employe)">
+                    {{ getInitials(element.employe) }}
+                  </div>
+                  <div class="employee-info">
+                    <strong>{{ element.employe }}</strong>
+                    <small>{{ element.departement }}</small>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Matricule -->
+            <ng-container matColumnDef="matricule">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Matricule</th>
+              <td mat-cell *matCellDef="let element">
+                <span class="matricule-badge">{{ element.matricule }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Montant Net -->
+            <ng-container matColumnDef="montantNet">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Montant Net</th>
+              <td mat-cell *matCellDef="let element">
+                <strong class="montant salaire-du">{{ element.montantNet | number:'1.0-0' }} GNF</strong>
+              </td>
+            </ng-container>
+
+            <!-- Montant payé -->
+            <ng-container matColumnDef="montantPaye">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Payé</th>
+              <td mat-cell *matCellDef="let element">
+                <strong class="montant paye">{{ element.montantPaye | number:'1.0-0' }} GNF</strong>
+              </td>
+            </ng-container>
+
+            <!-- Reste -->
+            <ng-container matColumnDef="reste">
+              <th mat-header-cell *matHeaderCellDef>Reste</th>
+              <td mat-cell *matCellDef="let element">
+                <strong class="montant" [class.reste-danger]="getReste(element) > 0" [class.reste-ok]="getReste(element) <= 0">
+                  {{ getReste(element) | number:'1.0-0' }} GNF
+                </strong>
+              </td>
+            </ng-container>
+
+            <!-- Statut -->
+            <ng-container matColumnDef="statut">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let element">
+                <span class="badge" [ngClass]="getStatutClass(element)">
+                  {{ getStatutLabel(element) }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Actions -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+              <td mat-cell *matCellDef="let element" class="text-center actions-cell">
+                <!-- Si pas de primes: Édition du bulletin -->
+                <button mat-icon-button color="primary" matTooltip="Édition du bulletin"
+                        (click)="openPaiementDialog(element)"
+                        *ngIf="element.primesCount === 0 && selectedBulletin?.status_bulletin">
+                  <mat-icon>edit</mat-icon>
+                </button>
+
+                <!-- Si primes existent -->
+                <ng-container *ngIf="element.primesCount > 0">
+                  <!-- Bouton Voir toujours visible -->
+                  <button mat-icon-button matTooltip="Voir le bulletin"
+                          (click)="viewBulletinPreview(element)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+
+                  <!-- Si NON soldé (reste > 0): afficher Paiement et Refaire -->
+                  <ng-container *ngIf="element.montantReste > 0">
+                    <button mat-icon-button color="primary" matTooltip="Paiement"
+                            (click)="openPaymentDialog(element)">
+                      <mat-icon>payments</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" matTooltip="Refaire le bulletin"
+                            (click)="refaireBulletin(element)"
+                            *ngIf="selectedBulletin?.status_bulletin">
+                      <mat-icon>refresh</mat-icon>
+                    </button>
+                  </ng-container>
+
+                  <!-- Badge soldé si reste = 0 -->
+                  <span class="badge badge-paye badge-small" *ngIf="element.montantReste <= 0">
+                    <mat-icon>check</mat-icon>
+                  </span>
+                </ng-container>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="employeeColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: employeeColumns" class="table-row"></tr>
+          </table>
+
+          <!-- Empty State -->
+          <div class="empty-state" *ngIf="employeesDataSource.data.length === 0">
+            <div class="empty-icon"><mat-icon>people_outline</mat-icon></div>
+            <h3>Aucun employé</h3>
+            <p>Aucun employé associé à ce bulletin</p>
+          </div>
+        </div>
+
+        <mat-paginator #employeePaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

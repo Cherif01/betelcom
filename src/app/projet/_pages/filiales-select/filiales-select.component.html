@@ -1,0 +1,72 @@
+<div class="filiales-page">
+  <!-- Background decoration -->
+  <div class="bg-decoration">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+    <div class="circle circle-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Retour
+    </button>
+    <div class="logo">
+      <img src="assets/images/logo-betelcom.png" alt="Betelcom" onerror="this.style.display='none'">
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="title-section">
+      <div class="title-icon">
+        <mat-icon>folder_special</mat-icon>
+      </div>
+      <h1>GESTION PROJET</h1>
+      <h2>GROUPE BETELCOM</h2>
+      <p class="subtitle">Sélectionnez une filiale pour accéder à la gestion des projets</p>
+    </div>
+
+    <div class="section-label">
+      <mat-icon>public</mat-icon>
+      <span>FILIALES PAYS</span>
+    </div>
+
+    <!-- Filiales Grid -->
+    <div class="filiales-grid">
+      <div
+        class="filiale-card"
+        *ngFor="let filiale of filiales"
+        (click)="selectFiliale(filiale)"
+        [style.--accent-color]="filiale.color">
+
+        <div class="card-flag">
+          <span class="flag-emoji">{{ filiale.flag }}</span>
+        </div>
+
+        <div class="card-content">
+          <h3>{{ filiale.name }}</h3>
+          <p>{{ filiale.country }}</p>
+        </div>
+
+        <div class="card-arrow">
+          <mat-icon>arrow_forward</mat-icon>
+        </div>
+
+        <div class="card-hover-bg"></div>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="info-section">
+      <mat-icon>info</mat-icon>
+      <p>Chaque filiale dispose de sa propre gestion de projets et de stocks indépendante.</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    <p>&copy; {{ currentYear }} Groupe Betelcom - Tous droits réservés</p>
+  </footer>
+</div>

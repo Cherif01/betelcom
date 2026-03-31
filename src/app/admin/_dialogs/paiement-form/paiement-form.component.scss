@@ -1,0 +1,1696 @@
+// ========================================
+// PAIEMENT FORM DIALOG - Modern Clean Design
+// ========================================
+
+// Palette de couleurs minimaliste
+$primary: #1a1a2e;
+$primary-accent: #4a5568;
+$success: #2d8a5f;
+$danger: #c74b4b;
+$warning: #d4a039;
+$text-primary: #1a1a2e;
+$text-secondary: #64748b;
+$text-muted: #94a3b8;
+$border-light: #e2e8f0;
+$border-dark: #cbd5e1;
+$bg-white: #ffffff;
+$bg-light: #f8fafc;
+$bg-subtle: #f1f5f9;
+
+// Host element
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.paiement-dialog {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: $bg-white;
+  overflow: hidden;
+}
+
+// ========================================
+// HEADER - Élégant et sobre
+// ========================================
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  background: $primary;
+  color: white;
+  border-bottom: 3px solid $success;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    .header-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+        opacity: 0.95;
+      }
+    }
+
+    .header-text {
+      h2 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: white;
+      }
+
+      p {
+        margin: 5px 0 0;
+        font-size: 0.9rem;
+        opacity: 0.9;
+        font-weight: 400;
+        color: white;
+
+        .separator {
+          margin: 0 10px;
+          opacity: 0.5;
+        }
+      }
+    }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+
+    .tab-switcher {
+      display: flex;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+
+      .tab-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border: none;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.6);
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.25s ease;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+
+        &:hover {
+          color: white;
+          background: rgba(255, 255, 255, 0.08);
+        }
+
+        &.active {
+          background: white;
+          color: $primary;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        &.disabled,
+        &:disabled {
+          opacity: 0.4;
+          cursor: not-allowed;
+
+          &:hover {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+      }
+    }
+
+    .close-btn {
+      color: rgba(255, 255, 255, 0.7);
+      transition: all 0.2s ease;
+
+      &:hover {
+        color: white;
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+}
+
+// ========================================
+// CONTENT
+// ========================================
+.dialog-content {
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+// ========================================
+// MODE ÉDITION
+// ========================================
+.edit-mode {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+// SIDEBAR - Design épuré
+.sidebar {
+  width: 480px;
+  min-width: 480px;
+  max-width: 480px;
+  background: $bg-light;
+  border-right: 1px solid $border-light;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100%;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $border-dark;
+    border-radius: 2px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+// Profile Card - Minimaliste
+.profile-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  background: $bg-white;
+  border-radius: 16px;
+  border: 1px solid $border-light;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+
+  .profile-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: $primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 600;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .profile-details {
+    flex: 1;
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: $text-primary;
+    }
+
+    .profile-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+
+      .separator {
+        color: $border-dark;
+        font-size: 0.8rem;
+      }
+    }
+
+    .badge-matricule {
+      display: inline-block;
+      padding: 3px 10px;
+      background: $bg-subtle;
+      color: $text-secondary;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px solid $border-light;
+    }
+
+    .profile-dept {
+      font-size: 0.8rem;
+      color: $text-muted;
+    }
+  }
+
+  // Salaire de base info
+  .salaire-base-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 8px;
+
+    .salaire-label {
+      font-size: 0.65rem;
+      color: $text-muted;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .salaire-value {
+      display: inline-block;
+      padding: 3px 8px;
+      background: rgba($success, 0.1);
+      color: $success;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: 'SF Mono', 'Roboto Mono', monospace;
+    }
+  }
+}
+
+// RUBRIQUES PANEL
+.rubriques-panel {
+  background: $bg-white;
+  border-radius: 16px;
+  border: 1px solid $border-light;
+  overflow: visible;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  background: $bg-subtle;
+  border-bottom: 1px solid $border-light;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: $text-primary;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  mat-icon {
+    color: $primary;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 50px 20px;
+  color: $text-muted;
+  font-size: 0.875rem;
+}
+
+.inline-spinner {
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.rubriques-content {
+  padding: 14px;
+}
+
+.rubrique-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+
+  &:hover {
+    background: $bg-subtle;
+    border-color: $border-light;
+  }
+
+  &.base-salary {
+    background: rgba($success, 0.06);
+    border: 1px solid rgba($success, 0.15);
+    margin-bottom: 10px;
+
+    &:hover {
+      background: rgba($success, 0.1);
+    }
+  }
+
+  &.custom-item {
+    background: rgba($warning, 0.05);
+    border: 1px dashed rgba($warning, 0.3);
+
+    &:hover {
+      background: rgba($warning, 0.08);
+    }
+  }
+
+  .rubrique-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+
+    .btn-delete-custom {
+      width: 24px;
+      height: 24px;
+      line-height: 24px;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: $danger;
+      }
+
+      &:hover {
+        background: rgba($danger, 0.1);
+      }
+    }
+  }
+
+  ::ng-deep .mat-mdc-checkbox-label {
+    font-size: 0.875rem;
+    color: $text-primary;
+  }
+}
+
+.rubrique-amount {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .amount-input {
+    width: 110px;
+    padding: 8px 12px;
+    border: 1px solid $border-light;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    text-align: right;
+    font-family: 'SF Mono', 'Roboto Mono', monospace;
+    transition: all 0.2s ease;
+    background: $bg-white;
+
+    &:focus {
+      outline: none;
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba($primary, 0.08);
+    }
+  }
+
+  .currency {
+    font-size: 0.7rem;
+    color: $text-muted;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+}
+
+.rubrique-group {
+  margin-top: 16px;
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    &.gains {
+      background: rgba($success, 0.08);
+      color: $success;
+      border-left: 3px solid $success;
+    }
+
+    &.deductions {
+      background: rgba($danger, 0.08);
+      color: $danger;
+      border-left: 3px solid $danger;
+    }
+  }
+
+  .group-items {
+    margin-top: 4px;
+  }
+}
+
+// ADD ITEM PANEL
+.add-item-panel {
+  margin-top: 16px;
+  background: $bg-white;
+  border-radius: 16px;
+  border: 1px solid $border-light;
+  overflow: visible;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+  .add-form {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    .type-toggle {
+      display: flex;
+      gap: 10px;
+
+      label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border: 2px solid $border-light;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: $text-muted;
+        transition: all 0.2s ease;
+        background: $bg-white;
+
+        input {
+          display: none;
+        }
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+
+        &.active {
+          border-color: $primary;
+          background: rgba($primary, 0.04);
+          color: $primary;
+        }
+
+        &:hover:not(.active) {
+          border-color: $border-dark;
+          background: $bg-subtle;
+        }
+      }
+    }
+
+    .field-full {
+      width: 100%;
+    }
+
+    .btn-add-item {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+    }
+  }
+}
+
+// MAIN PANEL
+.main-panel {
+  flex: 1;
+  padding: 24px 28px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100%;
+  background: $bg-subtle;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $border-dark;
+    border-radius: 3px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+// ========================================
+// BULLETIN TABLE CARD - Design Excel Moderne
+// ========================================
+.bulletin-table-card {
+  background: $bg-white;
+  border-radius: 16px;
+  border: 1px solid $border-light;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $border-dark;
+    border-radius: 3px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.excel-section {
+  flex-shrink: 0;
+}
+
+// En-tête de section - Style épuré
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  background: $bg-subtle;
+  border-bottom: 1px solid $border-light;
+
+  &:not(:first-child) {
+    border-top: 1px solid $border-light;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: $text-primary;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .header-total {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'SF Mono', 'Roboto Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: $bg-white;
+    border: 1px solid $border-light;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &.gains-header {
+    border-left: 4px solid $success;
+
+    .header-left mat-icon {
+      color: $success;
+    }
+
+    .header-total {
+      color: $success;
+      border-color: rgba($success, 0.2);
+      background: rgba($success, 0.04);
+    }
+  }
+
+  &.deductions-header {
+    border-left: 4px solid $danger;
+
+    .header-left mat-icon {
+      color: $danger;
+    }
+
+    .header-total {
+      color: $danger;
+      border-color: rgba($danger, 0.2);
+      background: rgba($danger, 0.04);
+    }
+  }
+}
+
+// Tableau Excel - Design moderne
+.excel-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead {
+    tr {
+      background: $bg-white;
+    }
+
+    th {
+      padding: 12px 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: $text-muted;
+      border-bottom: 2px solid $border-light;
+      text-align: left;
+
+      &.col-amount {
+        text-align: right;
+      }
+    }
+  }
+
+  tbody {
+    .data-row {
+      border-bottom: 1px solid $border-light;
+      transition: background 0.15s ease;
+
+      &:hover {
+        background: $bg-subtle;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      td {
+        padding: 14px 20px;
+        font-size: 0.9rem;
+        color: $text-primary;
+      }
+
+      .col-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .row-indicator {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+
+          &.up {
+            color: $success;
+          }
+
+          &.down {
+            color: $danger;
+          }
+        }
+      }
+
+      .col-amount {
+        text-align: right;
+        font-family: 'SF Mono', 'Roboto Mono', monospace;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .gain-amount {
+        color: $success;
+      }
+
+      .deduction-amount {
+        color: $danger;
+      }
+
+      &.custom-row {
+        background: rgba($primary, 0.02);
+
+        .col-label {
+          justify-content: flex-start;
+        }
+
+        .btn-remove {
+          width: 26px;
+          height: 26px;
+          margin-left: auto;
+          opacity: 0;
+          transition: all 0.2s ease;
+          border-radius: 6px;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+            color: $danger;
+          }
+
+          &:hover {
+            background: rgba($danger, 0.1);
+          }
+        }
+
+        &:hover .btn-remove {
+          opacity: 1;
+        }
+      }
+    }
+
+    .empty-row {
+      td {
+        text-align: center;
+        padding: 30px;
+        color: $text-muted;
+        font-style: italic;
+        font-size: 0.85rem;
+      }
+    }
+  }
+}
+
+// Récapitulatif Final - Design élégant
+.excel-summary {
+  background: $bg-white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 3px solid $primary;
+  flex-shrink: 0;
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    background: $bg-subtle;
+    border: 1px solid $border-light;
+
+    .summary-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      color: $text-primary;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: $text-secondary;
+      }
+    }
+
+    .summary-value {
+      font-family: 'SF Mono', 'Roboto Mono', monospace;
+      font-weight: 600;
+      font-size: 1rem;
+      color: $text-primary;
+    }
+
+    &.total-gains {
+      .summary-label mat-icon {
+        color: $success;
+      }
+
+      .summary-value.positive {
+        color: $success;
+      }
+    }
+
+    &.total-deductions {
+      .summary-label mat-icon {
+        color: $danger;
+      }
+
+      .summary-value.negative {
+        color: $danger;
+      }
+    }
+
+    &.net-salary {
+      background: $primary;
+      border-color: $primary;
+      padding: 18px 16px;
+      margin-top: 8px;
+
+      .summary-label {
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+
+        mat-icon {
+          color: white;
+        }
+      }
+
+      .summary-value.net {
+        color: white;
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+    }
+
+    &.already-paid {
+      .summary-label mat-icon {
+        color: $success;
+      }
+
+      .summary-value.paid {
+        color: $success;
+      }
+    }
+
+    &.remaining {
+      border: 2px solid $border-dark;
+      background: $bg-white;
+
+      &.has-remaining {
+        border-color: $danger;
+        background: rgba($danger, 0.03);
+
+        .summary-label mat-icon {
+          color: $danger;
+        }
+
+        .summary-value {
+          color: $danger;
+          font-weight: 700;
+        }
+      }
+
+      &.fully-paid {
+        border-color: $success;
+        background: rgba($success, 0.03);
+
+        .summary-label mat-icon {
+          color: $success;
+        }
+
+        .summary-value {
+          color: $success;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+
+  .summary-divider {
+    height: 1px;
+    background: $border-light;
+    margin: 6px 0;
+  }
+}
+
+// ========================================
+// PAYMENT ACCORDION - Design moderne
+// ========================================
+.payment-accordion {
+  flex-shrink: 0;
+  margin-top: 16px;
+
+  .payment-panel {
+    border-radius: 16px !important;
+    border: 1px solid $border-light;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    overflow: hidden;
+
+    &.mat-expanded {
+      border-color: $primary;
+    }
+
+    .mat-expansion-panel-header {
+      padding: 0 20px;
+      height: 64px;
+      font-size: 0.95rem;
+
+      .mat-expansion-panel-header-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: $text-primary;
+        font-weight: 600;
+
+        mat-icon {
+          color: $primary;
+        }
+      }
+
+      .mat-expansion-panel-header-description {
+        justify-content: flex-end;
+        align-items: center;
+        margin-right: 10px;
+
+        .reste-badge {
+          background: rgba($danger, 0.08);
+          color: $danger;
+          padding: 6px 16px;
+          border-radius: 20px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          border: 1px solid rgba($danger, 0.15);
+        }
+
+        .solde-badge {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          background: rgba($success, 0.08);
+          color: $success;
+          padding: 6px 16px;
+          border-radius: 20px;
+          font-size: 0.8rem;
+          font-weight: 600;
+          border: 1px solid rgba($success, 0.15);
+
+          mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+          }
+        }
+      }
+    }
+
+    .mat-expansion-panel-body {
+      padding: 0;
+    }
+  }
+}
+
+// Payment Content
+.payment-content {
+  padding: 20px;
+  background: $bg-subtle;
+
+  .payment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .payment-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+
+    &.montant-row {
+      align-items: flex-end;
+    }
+  }
+
+  .payment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+
+    &.full {
+      flex: 1;
+      width: 100%;
+    }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: $text-secondary;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .input-with-suffix {
+      display: flex;
+      align-items: center;
+      background: $bg-white;
+      border: 1px solid $border-light;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+
+      &:focus-within {
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.08);
+      }
+
+      input {
+        flex: 1;
+        padding: 14px 16px;
+        border: none;
+        font-size: 1.05rem;
+        font-family: 'SF Mono', 'Roboto Mono', monospace;
+        outline: none;
+        background: transparent;
+
+        &::placeholder {
+          color: $text-muted;
+        }
+      }
+
+      .suffix {
+        padding: 14px 16px;
+        background: $bg-subtle;
+        color: $text-secondary;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-left: 1px solid $border-light;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid $border-light;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      background: $bg-white;
+      transition: all 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.08);
+      }
+
+      &::placeholder {
+        color: $text-muted;
+      }
+    }
+  }
+
+  .method-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    .method-option {
+      flex: 1;
+      min-width: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 10px;
+      border: 2px solid $border-light;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: $bg-white;
+
+      input {
+        display: none;
+      }
+
+      mat-icon {
+        font-size: 26px;
+        width: 26px;
+        height: 26px;
+        color: $text-muted;
+        transition: color 0.2s ease;
+      }
+
+      span {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: $text-secondary;
+        text-align: center;
+      }
+
+      &:hover {
+        border-color: $border-dark;
+        background: $bg-subtle;
+      }
+
+      &.selected {
+        border-color: $primary;
+        background: rgba($primary, 0.04);
+
+        mat-icon {
+          color: $primary;
+        }
+
+        span {
+          color: $primary;
+        }
+      }
+    }
+  }
+
+  .btn-solder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    background: $warning;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba($warning, 0.35);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .payment-actions {
+    padding-top: 12px;
+    border-top: 1px solid $border-light;
+    margin-top: 6px;
+  }
+
+  .btn-validate {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 24px;
+    background: $success;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba($success, 0.35);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+  }
+}
+
+// ========================================
+// MODE APERÇU - Style impression professionnel
+// ========================================
+.preview-mode {
+  height: 100%;
+  overflow: hidden;
+}
+
+.preview-container {
+  height: 100%;
+  overflow-y: auto;
+  padding: 30px;
+  background: #e2e8f0;
+  display: flex;
+  justify-content: center;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $border-dark;
+    border-radius: 4px;
+  }
+}
+
+.bulletin-preview {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  padding: 25mm;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: 10pt;
+  color: $text-primary;
+  line-height: 1.6;
+}
+
+.preview-header {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 3px solid $primary;
+  margin-bottom: 25px;
+
+  .company-info {
+    h1 {
+      font-size: 20pt;
+      color: $primary;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    p {
+      font-size: 9pt;
+      color: $text-secondary;
+      margin: 3px 0;
+    }
+  }
+
+  .bulletin-title {
+    text-align: right;
+
+    h2 {
+      font-size: 14pt;
+      color: $primary;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    p {
+      font-size: 9pt;
+      color: $text-secondary;
+      margin: 3px 0;
+    }
+  }
+}
+
+.preview-employee {
+  margin-bottom: 25px;
+
+  h3 {
+    font-size: 10pt;
+    color: $primary;
+    border-bottom: 1px solid $border-light;
+    padding-bottom: 8px;
+    margin: 0 0 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .employee-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+
+    .info-item {
+      display: flex;
+      font-size: 9pt;
+
+      .label {
+        color: $text-secondary;
+        width: 100px;
+      }
+
+      .value {
+        font-weight: 600;
+        color: $text-primary;
+      }
+    }
+  }
+}
+
+.preview-gains,
+.preview-deductions {
+  margin-bottom: 20px;
+
+  h3 {
+    font-size: 10pt;
+    color: $primary;
+    border-bottom: 1px solid $border-light;
+    padding-bottom: 8px;
+    margin: 0 0 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border: 1px solid $border-light;
+      font-size: 9pt;
+    }
+
+    th {
+      background: $bg-subtle;
+      font-weight: 700;
+      color: $text-primary;
+    }
+
+    .amount-col {
+      text-align: right;
+      font-family: 'SF Mono', 'Roboto Mono', monospace;
+
+      &.deduction {
+        color: $danger;
+      }
+    }
+
+    .empty-cell {
+      text-align: center;
+      font-style: italic;
+      color: $text-muted;
+    }
+
+    tfoot td {
+      background: $bg-subtle;
+      font-weight: 700;
+    }
+  }
+}
+
+.preview-summary {
+  background: $bg-subtle;
+  padding: 20px;
+  border-radius: 10px;
+  margin: 25px 0;
+  border: 1px solid $border-light;
+
+  .net-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: $primary;
+    color: white;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+
+    span {
+      font-size: 11pt;
+      font-weight: 600;
+    }
+
+    strong {
+      font-size: 16pt;
+      font-family: 'SF Mono', 'Roboto Mono', monospace;
+    }
+  }
+
+  .payment-status {
+    display: flex;
+    justify-content: space-around;
+    padding-top: 12px;
+
+    .status-item {
+      text-align: center;
+      font-size: 9pt;
+
+      span {
+        color: $text-secondary;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      strong {
+        color: $text-primary;
+        font-size: 11pt;
+      }
+
+      &.remaining strong {
+        color: $warning;
+      }
+    }
+  }
+}
+
+.preview-signatures {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 50px;
+  padding-top: 25px;
+
+  .signature-box {
+    width: 40%;
+    text-align: center;
+
+    .sig-title {
+      font-size: 10pt;
+      font-weight: 700;
+      margin: 0 0 50px;
+      color: $text-primary;
+    }
+
+    .sig-line {
+      border-bottom: 1px solid $text-secondary;
+      margin-bottom: 8px;
+    }
+
+    .sig-note {
+      font-size: 8pt;
+      color: $text-muted;
+    }
+  }
+}
+
+.preview-footer {
+  margin-top: 40px;
+  padding-top: 15px;
+  border-top: 1px solid $border-light;
+  text-align: center;
+
+  p {
+    font-size: 8pt;
+    color: $text-muted;
+    margin: 0;
+  }
+}
+
+// ========================================
+// DIALOG FOOTER
+// ========================================
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px;
+  background: $bg-white;
+  border-top: 1px solid $border-light;
+
+  .btn-cancel {
+    color: $text-secondary;
+    padding: 10px 20px;
+    border-radius: 10px;
+
+    &:hover {
+      background: $bg-subtle;
+    }
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 14px;
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+
+      mat-spinner {
+        margin-right: 8px;
+      }
+    }
+
+    .btn-print {
+      color: $text-primary;
+      border: 1px solid $border-light;
+      background: $bg-white;
+
+      &:hover {
+        background: $bg-subtle;
+        border-color: $border-dark;
+      }
+    }
+
+    .btn-save {
+      background: $primary;
+      color: white;
+      border: none;
+
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba($primary, 0.25);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// ========================================
+// MATERIAL OVERRIDES
+// ========================================
+::ng-deep {
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+
+  .mat-mdc-text-field-wrapper {
+    background: white !important;
+  }
+
+  .mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
+  .mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
+  .mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {
+    border-color: $primary !important;
+  }
+}
+
+// ========================================
+// RESPONSIVE
+// ========================================
+@media (max-width: 1400px) {
+  .sidebar {
+    width: 440px;
+    min-width: 440px;
+    max-width: 440px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .sidebar {
+    width: 400px;
+    min-width: 400px;
+    max-width: 400px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .edit-mode {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    max-height: 50vh;
+    border-right: none;
+    border-bottom: 1px solid $border-light;
+    padding: 16px;
+  }
+
+  .main-panel {
+    max-height: 50vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    max-height: 55vh;
+    padding: 14px;
+  }
+
+  .main-panel {
+    max-height: 45vh;
+  }
+
+  .dialog-footer {
+    flex-direction: column;
+    gap: 14px;
+
+    .btn-cancel {
+      width: 100%;
+    }
+
+    .action-buttons {
+      width: 100%;
+      flex-wrap: wrap;
+
+      button {
+        flex: 1;
+        min-width: 120px;
+        justify-content: center;
+      }
+    }
+  }
+}

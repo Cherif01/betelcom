@@ -1,0 +1,89 @@
+.app-hero-header {
+  .breadcrumb {
+    background: transparent;
+    margin: 0;
+    font-size: 0.9rem;
+    .breadcrumb-item {
+      a {
+        color: #035397;
+        font-weight: 500;
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+      &.active {
+        color: #5089c6;
+      }
+    }
+  }
+
+  .btn-dark {
+    background: #001e6c;
+    border: none;
+    font-size: 0.8rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    &.active {
+      background: #ffaa4c;
+      color: #001e6c;
+      font-weight: 600;
+    }
+    &.btn-transparent {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  .card-stat {
+    border-radius: 1rem;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease-in-out;
+
+    &:hover {
+      transform: translateY(-5px);
+    }
+
+    .arrow-label {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    i {
+      opacity: 0.9;
+    }
+
+    h5 {
+      font-weight: 900;
+      font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+      font-size: 22px;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: 30px;
+    }
+
+    &.employees {
+      background: linear-gradient(135deg, #272a2c, #66a8ef);
+    }
+
+    &.leaves {
+      background: linear-gradient(135deg, #ffaa4c, #ff7b54);
+    }
+
+    &.presence {
+      background: linear-gradient(135deg, #4caf50, #2e7d32);
+    }
+
+    &.resilie {
+      background: linear-gradient(135deg, #cb1111, #e29595);
+    }
+  }
+}

@@ -1,0 +1,74 @@
+<div class="presence-container card p-3 shadow-sm">
+  <h2 class="mb-3 p-2 bg-primary text-white text-center">
+    Enregistrement manuel d'une présence
+  </h2>
+
+  <form [formGroup]="presenceForm" (ngSubmit)="submitPresence()" class="form-grid py-3">
+
+    <!-- Employé -->
+    <mat-form-field appearance="outline" class="field-long">
+      <mat-label>Employé</mat-label>
+      <mat-select formControlName="employee_id">
+        <mat-option *ngFor="let emp of employees" [value]="emp.id">
+          {{ emp.prenom }} {{ emp.nom }} -
+          <span class="text-primary">{{ emp.telephone }}</span>
+        </mat-option>
+      </mat-select>
+      <mat-error *ngIf="presenceForm.get('employee_id')?.hasError('required')">
+        Employé requis
+      </mat-error>
+    </mat-form-field>
+
+    <!-- Date de pointage -->
+    <mat-form-field appearance="outline" class="field-medium">
+      <mat-label>Date de pointage</mat-label>
+      <input matInput [matDatepicker]="dp" formControlName="date_pointage" />
+      <mat-datepicker-toggle matSuffix [for]="dp"></mat-datepicker-toggle>
+      <mat-datepicker #dp></mat-datepicker>
+      <mat-error *ngIf="presenceForm.get('date_pointage')?.hasError('required')">
+        La date est requise
+      </mat-error>
+    </mat-form-field>
+
+    <!-- Heure entrée -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Heure entrée</mat-label>
+      <input matInput type="time" formControlName="heure_entree" />
+    </mat-form-field>
+
+    <!-- Début pause -->
+    <mat-form-field appearance="outline" class="field-small">
+      <mat-label>Début pause</mat-label>
+      <input matInput type="time" formControlName="debut_pause" />
+    </mat-form-field>
+
+    <!-- Fin pause -->
+    <mat-form-field appearance="outline" class="field-small">
+      <mat-label>Fin pause</mat-label>
+      <input matInput type="time" formControlName="fin_pause" />
+    </mat-form-field>
+
+    <!-- Heure sortie -->
+    <mat-form-field appearance="outline" class="field-small">
+      <mat-label>Heure sortie</mat-label>
+      <input matInput type="time" formControlName="heure_sortie" />
+    </mat-form-field>
+
+    <!-- Description -->
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Commentaire...</mat-label>
+      <textarea matInput formControlName="motif" rows="2"
+        placeholder="AJouter une explication a cette presence..."></textarea>
+      <mat-icon matSuffix color="primary">description</mat-icon>
+    </mat-form-field>
+
+    <!-- Bouton submit -->
+    <div class="form-actions">
+      <button mat-flat-button color="primary" type="submit" [disabled]="presenceForm.invalid || loading">
+        <mat-icon *ngIf="!loading">save</mat-icon>
+        <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+        <span class="ms-1">Enregistrer</span>
+      </button>
+    </div>
+  </form>
+</div>

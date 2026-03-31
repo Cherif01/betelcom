@@ -1,0 +1,340 @@
+<div class="app-body">
+  <div class="container pointage-wrapper">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">fingerprint</mat-icon>
+        <div>
+          <h1 class="page-title">Pointage du Personnel</h1>
+          <p class="page-subtitle">Gestion des présences - {{ dataSource.data.length }} employé(s) aujourd'hui</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><mat-icon>groups</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.total }}</div>
+          <div class="stat-label">Total Pointages</div>
+        </div>
+      </div>
+      <div class="stat-card stat-present">
+        <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.presents }}</div>
+          <div class="stat-label">Présents</div>
+        </div>
+      </div>
+      <div class="stat-card stat-absent">
+        <div class="stat-icon"><mat-icon>cancel</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.absents }}</div>
+          <div class="stat-label">Absents</div>
+        </div>
+      </div>
+      <div class="stat-card stat-pause">
+        <div class="stat-icon"><mat-icon>pause_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.enPause }}</div>
+          <div class="stat-label">En Pause</div>
+        </div>
+      </div>
+      <div class="stat-card stat-termine">
+        <div class="stat-icon"><mat-icon>done_all</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.termines }}</div>
+          <div class="stat-label">Terminés</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCANNER ET PROFIL -->
+    <div class="scanner-profile-section">
+      <div class="scanner-profile-table">
+        <div class="left-pane">
+          <!-- Selection manuelle -->
+          <div class="manual-select">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Sélectionner un employé</mat-label>
+              <mat-select (selectionChange)="onSelectEmployee($event.value)">
+                <mat-option *ngFor="let emp of listeEmployes" [value]="emp.code_employee">
+                  {{ emp.nom }} {{ emp.prenom }} ({{ emp.code_employee }})
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <!-- Scanner QR -->
+          <div id="reader" class="scanner-container" [class.scanning]="scannerStarted">
+            <img *ngIf="!scannerStarted" src="https://www.pngmart.com/files/22/QR-Code-PNG-Background-Image.png"
+              class="scanner-placeholder" alt="Scanner illustration" />
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" (click)="startScanner()" [disabled]="scannerStarted">
+              <mat-icon>qr_code_scanner</mat-icon>
+              Démarrer le Scanner
+            </button>
+            <button class="btn btn-danger" (click)="stopScanner()" [disabled]="!scannerStarted">
+              <mat-icon>stop</mat-icon>
+              Arrêter le Scanner
+            </button>
+          </div>
+        </div>
+
+        <div class="right-pane">
+          <div *ngIf="rhProfile" class="profile-card border rounded p-3">
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <div class="col-12 text-center mb-2">
+                <img [src]="rhProfile.photo" alt="Profile Photo" class="profile-photo _img" />
+              </div>
+              <div class="col-12 text-center">
+                <h1 class="title mb-3">{{ rhProfile.prenom }} {{ rhProfile.nom }}</h1>
+                <hr>
+                <div class="d-flex justify-content-between flex-wrap">
+                  <div class="col mx-2">
+                    <table class="table" id="maTable">
+                      <tr>
+                        <th>Code</th>
+                        <th>:</th>
+                        <td>{{ rhProfile?.code_employee }}</td>
+                      </tr>
+                      <tr>
+                        <th>Genre</th>
+                        <th>:</th>
+                        <td>{{ rhProfile?.genre }}</td>
+                      </tr>
+                      <tr>
+                        <th>Département</th>
+                        <th>:</th>
+                        <td>
+                          {{ rhProfile?.departements?.[0]?.departement?.libelle || 'Non affecté' }}
+                        </td>
+                      </tr>
+                      <tr>
+                        <th>Fonction</th>
+                        <th>:</th>
+                        <td>
+                          {{ rhProfile?.fonctions?.[0]?.fonction?.libelle || 'Non affecté' }}
+                        </td>
+                      </tr>
+                    </table>
+                  </div>
+                  <div class="col mx-2">
+                    <table class="table" id="maTable">
+                      <tr>
+                        <th>Heure Arrivée</th>
+                        <th>:</th>
+                        <td>{{ rhProfile?.pointage?.heure_entree || 'Non pointé' }}</td>
+                      </tr>
+                      <tr>
+                        <th>Heure Départ</th>
+                        <th>:</th>
+                        <td>{{ rhProfile?.pointage?.heure_sortie || 'Non pointé' }}</td>
+                      </tr>
+                      <tr>
+                        <th>Debut Pause</th>
+                        <th>:</th>
+                        <td>{{ rhProfile?.pointage?.debut_pause || 'Non pointé' }}</td>
+                      </tr>
+                      <tr>
+                        <th>Fin Pause</th>
+                        <th>:</th>
+                        <td>{{ rhProfile?.pointage?.fin_pause || 'Non pointé' }}</td>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <form [formGroup]="pointageForm">
+              <div class="d-flex flex-wrap gap-2">
+                <button mat-flat-button color="primary" type="button" class="flex-fill"
+                  [disabled]="!!rhProfile?.pointage?.heure_entree || loading" (click)="markArriver(rhProfile?.id)">
+                  <mat-icon>login</mat-icon>
+                  {{ loading ? 'Enregistrement...' : 'Marquer Arrivée' }}
+                </button>
+
+                <button mat-flat-button color="accent" type="button" class="flex-fill" [disabled]="
+                    !rhProfile?.pointage?.heure_entree ||
+                    !!rhProfile?.pointage?.heure_sortie ||
+                    !!rhProfile?.pointage?.debut_pause ||
+                    loading
+                  " (click)="markPause(rhProfile?.id)">
+                  <mat-icon>pause</mat-icon>
+                  {{ loading ? 'Enregistrement...' : 'Début Pause' }}
+                </button>
+
+                <button mat-flat-button color="accent" type="button" class="flex-fill" [disabled]="
+                    !rhProfile?.pointage?.debut_pause ||
+                    !!rhProfile?.pointage?.fin_pause ||
+                    !!rhProfile?.pointage?.heure_sortie ||
+                    loading
+                  " (click)="markFinPause(rhProfile?.id)">
+                  <mat-icon>play_arrow</mat-icon>
+                  {{ loading ? 'Enregistrement...' : 'Fin Pause' }}
+                </button>
+
+                <button mat-flat-button color="warn" type="button" class="flex-fill" [disabled]="
+                    !rhProfile?.pointage?.heure_entree ||
+                    !!rhProfile?.pointage?.heure_sortie ||
+                    loading
+                  " (click)="markDepart(rhProfile?.id)">
+                  <mat-icon>logout</mat-icon>
+                  {{ loading ? 'Enregistrement...' : 'Fin du travail' }}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="waiting-container" *ngIf="!rhProfile">
+            <div class="loader-box">
+              <div class="loader"></div>
+              <h2>Veuillez scanner un badge...</h2>
+              <p class="subtitle">En attente d'un profil personnel</p>
+            </div>
+          </div>
+
+          <div *ngIf="!rhProfile && scanResult && !loading" class="alert alert-warning mt-4">
+            Personnel non trouvé pour le code scanné : {{ scanResult }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <!-- TABLEAU DE PRESENCE -->
+    <div class="table-wrapper">
+      <div class="table-header">
+        <div class="header-left">
+          <h2 class="table-title">Liste de Présence (Aujourd'hui)</h2>
+          <span class="results-count">{{ dataSource.filteredData.length }} résultat(s)</span>
+        </div>
+        <div class="header-actions">
+          <button mat-stroked-button color="primary" (click)="exportToExcel()">
+            <mat-icon>table_chart</mat-icon>
+            Excel
+          </button>
+          <button mat-stroked-button color="accent" (click)="printList()">
+            <mat-icon>print</mat-icon>
+            Imprimer
+          </button>
+          <button mat-raised-button color="primary" (click)="openAddPresence()">
+            <mat-icon>add_circle</mat-icon>
+            Présence manuelle
+          </button>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher...</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Nom, code, département..." />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="presence-table">
+          <!-- No -->
+          <ng-container matColumnDef="no">
+            <th mat-header-cell *matHeaderCellDef>#</th>
+            <td mat-cell *matCellDef="let element; let i = index">{{ i + 1 }}</td>
+          </ng-container>
+
+          <!-- Employé -->
+          <ng-container matColumnDef="employe">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Employé</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="employee-cell">
+                <img [src]="element.employee?.photo" class="employee-avatar" alt="photo" />
+                <div class="employee-info">
+                  <strong>{{ element.employee?.prenom }} {{ element.employee?.nom }}</strong>
+                  <small>{{ element.employee?.code_employee }}</small>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Département -->
+          <ng-container matColumnDef="departement">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Département</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="dept-cell">
+                <span>{{ element.departement?.libelle || 'Non affecté' }}</span>
+                <small class="text-success">{{ element.fonction?.libelle || '' }}</small>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Heure Arrivée -->
+          <ng-container matColumnDef="heureArrivee">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Arrivée</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="time-badge" [class.time-empty]="!element.heure_entree">
+                {{ element.heure_entree || '-' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Début Pause -->
+          <ng-container matColumnDef="debutPause">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Début Pause</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="time-badge" [class.time-empty]="!element.debut_pause">
+                {{ element.debut_pause || '-' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Fin Pause -->
+          <ng-container matColumnDef="finPause">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Fin Pause</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="time-badge" [class.time-empty]="!element.fin_pause">
+                {{ element.fin_pause || '-' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Heure Départ -->
+          <ng-container matColumnDef="heureDepart">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Départ</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="time-badge" [class.time-empty]="!element.heure_sortie">
+                {{ element.heure_sortie || '-' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Statut -->
+          <ng-container matColumnDef="statut">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="badge" [ngClass]="getStatutClass(element)">
+                {{ getStatut(element) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Header et Rows -->
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row" [title]="row.motif"></tr>
+        </table>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="dataSource.data.length === 0">
+          <div class="empty-icon"><mat-icon>fingerprint</mat-icon></div>
+          <h3>Aucun pointage aujourd'hui</h3>
+          <p>Aucun employé n'a encore pointé</p>
+        </div>
+      </div>
+
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons>
+      </mat-paginator>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,112 @@
+<aside class="portail-sidebar" [class.open]="isOpen">
+  <div class="sidebar-content">
+    <!-- Profile Section -->
+    <div class="sidebar-profile">
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <img src="public/logo.png" alt="Avatar"
+            onerror="this.src='https://ui-avatars.com/api/?name=User&background=FF6B35&color=fff'" />
+          <div class="status-indicator"></div>
+        </div>
+        <div class="profile-details">
+          <h4>{{ _USER_AUTH_?.name || 'Utilisateur' }}</h4>
+          <p>{{ userServiceName || 'Service' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <!-- Menu Principal -->
+      <div class="nav-section">
+        <span class="section-title">Principal</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of mainMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               [routerLinkActiveOptions]="{ exact: item.exact || false }"
+               class="nav-link"
+               (click)="onMobileItemClick()">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+              <span *ngIf="getBadgeValue(item.badge)" class="badge">
+                {{ getBadgeValue(item.badge) }}
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Menu Opérations -->
+      <div class="nav-section">
+        <span class="section-title">Opération</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of rhMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               class="nav-link"
+               (click)="onMobileItemClick()">
+              <div class="icon-wrapper">
+                <mat-icon>{{ item.icon }}</mat-icon>
+                <span *ngIf="getBadgeValue(item.badge) && item.label === 'Demandes'"
+                      class="circular-badge">
+                  {{ (getBadgeValue(item.badge) || 0) > 99 ? '99+' : getBadgeValue(item.badge) }}
+                </span>
+              </div>
+              <span>{{ item.label }}</span>
+              <span *ngIf="getBadgeValue(item.badge) && item.label !== 'Demandes'"
+                    class="badge notification-badge">
+                {{ getBadgeValue(item.badge) }}
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Menu Messagerie -->
+      <div class="nav-section">
+        <span class="section-title">Communication</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of messagerieMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               class="nav-link"
+               (click)="onMobileItemClick()">
+              <div class="icon-wrapper">
+                <mat-icon>{{ item.icon }}</mat-icon>
+                <span *ngIf="getBadgeValue(item.badge)" class="circular-badge">
+                  {{ (getBadgeValue(item.badge) || 0) > 99 ? '99+' : getBadgeValue(item.badge) }}
+                </span>
+              </div>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Menu Autres -->
+      <div class="nav-section" *ngIf="_USER_AUTH_?.role !== 'utilisateur'">
+        <span class="section-title">Autres</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of otherMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               class="nav-link"
+               (click)="onMobileItemClick()">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Footer - Visible uniquement pour DG/DGA -->
+    <div class="sidebar-footer" *ngIf="isDGorDGA">
+      <button class="quick-action-btn" (click)="createService()">
+        <mat-icon>add_circle</mat-icon>
+        <span>Nouveau Service</span>
+      </button>
+    </div>
+  </div>
+</aside>

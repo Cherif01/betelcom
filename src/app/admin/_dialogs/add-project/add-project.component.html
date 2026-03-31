@@ -1,0 +1,59 @@
+<h2 mat-dialog-title class="text-center text-uppercase text-primary">
+  Nouveau projet
+</h2>
+<hr>
+<mat-dialog-content [formGroup]="form" class="form-grids">
+  <!-- Libellé -->
+  <mat-form-field appearance="outline" class="w-100 mb-3">
+    <mat-label>Libellé du projet</mat-label>
+    <input matInput formControlName="libelle" />
+    <mat-error *ngIf="form.get('libelle')?.hasError('required')">
+      Libellé requis
+    </mat-error>
+  </mat-form-field>
+
+  <!-- Code projet (optionnel) -->
+  <mat-form-field appearance="outline" class="w-100 mb-3">
+    <mat-label>Code projet</mat-label>
+    <input matInput formControlName="code_project" />
+    <mat-hint>Laissez vide pour générer automatiquement</mat-hint>
+  </mat-form-field>
+
+  <!-- Description -->
+  <mat-form-field appearance="outline" class="w-100 mb-3">
+    <mat-label>Description</mat-label>
+    <textarea matInput formControlName="description"></textarea>
+  </mat-form-field>
+
+  <!-- Date début -->
+  <mat-form-field appearance="outline" class="w-100 mb-3">
+    <mat-label>Date début</mat-label>
+    <input matInput [matDatepicker]="dpDebut" formControlName="date_debut" />
+    <mat-datepicker-toggle matSuffix [for]="dpDebut"></mat-datepicker-toggle>
+    <mat-datepicker #dpDebut></mat-datepicker>
+  </mat-form-field>
+
+  <!-- Date fin -->
+  <mat-form-field appearance="outline" class="w-100 mb-3">
+    <mat-label>Date fin</mat-label>
+    <input matInput [matDatepicker]="dpFin" formControlName="date_fin" />
+    <mat-datepicker-toggle matSuffix [for]="dpFin"></mat-datepicker-toggle>
+    <mat-datepicker #dpFin></mat-datepicker>
+    <mat-error *ngIf="dateRangeError">
+      La date de fin doit être postérieure à la date de début
+    </mat-error>
+  </mat-form-field>
+
+  <!-- Statut -->
+  <mat-form-field appearance="outline" class="w-100 mb-3">
+    <mat-label>Statut</mat-label>
+    <mat-select formControlName="status">
+      <mat-option *ngFor="let s of statuts" [value]="s">{{ s }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()">Enregistrer</button>
+</mat-dialog-actions>

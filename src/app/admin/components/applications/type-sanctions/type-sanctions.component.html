@@ -1,0 +1,91 @@
+<div class="app-body">
+  <div class="card p-3">
+
+    <!-- Barre recherche + actions -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+      <div class="col-12 col-md-8">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Rechercher une sanction...</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Nom, description..." />
+        </mat-form-field>
+      </div>
+      <div class="col d-flex justify-content-end">
+        <button mat-raised-button color="primary" (click)="saveData()">
+          <mat-icon>add_circle</mat-icon>
+          Nouveau
+        </button>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <h2 class="p-2 bg-primary text-white m-0 mx-1 rounded-2 text-center text-uppercase">
+      Gestion des Types de Sanctions
+    </h2>
+
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z0 table table-hover">
+        <!-- No -->
+        <ng-container matColumnDef="no">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> No </th>
+          <td mat-cell *matCellDef="let element"> {{ element.id }} </td>
+        </ng-container>
+
+        <!-- Libelle -->
+        <ng-container matColumnDef="libelle">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Libellé </th>
+          <td mat-cell *matCellDef="let element">
+            <strong>{{ element.libelle }}</strong>
+          </td>
+        </ng-container>
+
+        <!-- Description -->
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            Description
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <span *ngIf="element.description; else noDesc">
+              {{ element.description }}
+            </span>
+            <ng-template #noDesc>
+              <em class="text-muted">Aucune description</em>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Nature -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Nature </th>
+          <td mat-cell *matCellDef="let element">
+            <mat-chip [color]="element.nature === 1 ? 'primary' : 'accent'" selected class="text-white">
+              {{ element.nature === 1 ? 'Avec période' : 'Sans période' }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <!-- <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-center">
+            Actions
+          </th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <button mat-icon-button color="primary" matTooltip="Modifier" (click)="editPoste(element)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Supprimer" (click)="deleteFunction(element.id)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container> -->
+
+        <!-- Header & Rows -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons>
+    </mat-paginator>
+  </div>
+</div>

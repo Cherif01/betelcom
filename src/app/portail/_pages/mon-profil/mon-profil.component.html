@@ -1,0 +1,159 @@
+<div class="profile-page">
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Chargement du profil...</p>
+  </div>
+
+  <!-- Profile Card -->
+  <div class="profile-card" *ngIf="!loading && currentUser">
+    <!-- Cover & Avatar -->
+    <div class="profile-cover">
+      <div class="cover-pattern"></div>
+    </div>
+
+    <div class="profile-avatar-wrapper">
+      <div class="avatar-container">
+        <img *ngIf="imagePreview" [src]="imagePreview" alt="Photo de profil" class="avatar-img">
+        <span *ngIf="!imagePreview" class="avatar-initials">{{ getInitials() }}</span>
+        <label class="avatar-edit-btn" matTooltip="Changer la photo">
+          <mat-icon>camera_alt</mat-icon>
+          <input type="file" accept="image/*" (change)="onFileChange($event)" hidden>
+        </label>
+      </div>
+      <div class="online-indicator"></div>
+    </div>
+
+    <!-- User Identity -->
+    <div class="profile-identity">
+      <h1 class="user-name">{{ currentUser.name }}</h1>
+      <div class="user-role-badge">
+        <mat-icon>verified</mat-icon>
+        <span>{{ getRoleName() }}</span>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="profile-stats">
+      <div class="stat-item">
+        <mat-icon>business</mat-icon>
+        <div class="stat-content">
+          <span class="stat-value">{{ getServiceName() }}</span>
+          <span class="stat-label">Service</span>
+        </div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <mat-icon>event</mat-icon>
+        <div class="stat-content">
+          <span class="stat-value">{{ currentUser.created_at | date:'MMM yyyy' }}</span>
+          <span class="stat-label">Membre depuis</span>
+        </div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <mat-icon>check_circle</mat-icon>
+        <div class="stat-content">
+          <span class="stat-value status-active">Actif</span>
+          <span class="stat-label">Statut</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Sections -->
+    <div class="profile-sections">
+      <!-- Personal Info -->
+      <div class="info-section">
+        <div class="section-header">
+          <mat-icon>person</mat-icon>
+          <h3>Informations Personnelles</h3>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>badge</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Nom complet</span>
+              <span class="info-value">{{ currentUser.name || '-' }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>email</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Email</span>
+              <span class="info-value">{{ currentUser.email || '-' }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>phone</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Téléphone</span>
+              <span class="info-value">{{ currentUser.telephone || '-' }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">
+              <mat-icon>location_on</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Adresse</span>
+              <span class="info-value">{{ currentUser.adresse || '-' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Info -->
+      <div class="info-section">
+        <div class="section-header">
+          <mat-icon>work</mat-icon>
+          <h3>Informations Professionnelles</h3>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-icon professional">
+              <mat-icon>admin_panel_settings</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Rôle</span>
+              <span class="info-value">{{ getRoleName() }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon professional">
+              <mat-icon>domain</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Service(s)</span>
+              <span class="info-value">{{ getServiceName() }}</span>
+            </div>
+          </div>
+          <div class="info-item" *ngIf="currentUser.matricule">
+            <div class="info-icon professional">
+              <mat-icon>assignment_ind</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Matricule</span>
+              <span class="info-value">{{ currentUser.matricule }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon professional">
+              <mat-icon>calendar_today</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Date d'inscription</span>
+              <span class="info-value">{{ currentUser.created_at | date:'dd MMMM yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

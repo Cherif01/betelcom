@@ -1,0 +1,38 @@
+<div class="portail-wrapper" [class.sidebar-open]="sidebarOpen" [class.is-mobile]="isMobile">
+  <!-- Navbar -->
+  <app-portail-navbar
+    [isSidebarOpen]="sidebarOpen"
+    (toggleSidebar)="toggleSidebar()">
+  </app-portail-navbar>
+
+  <div class="portail-container">
+    <!-- Sidebar -->
+    <app-portail-sidebar
+      [isOpen]="sidebarOpen"
+      (closeSidebarEvent)="closeSidebar()">
+    </app-portail-sidebar>
+
+    <!-- Main Content -->
+    <main class="portail-main" [class.sidebar-collapsed]="!sidebarOpen">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- Footer (hidden on mobile) -->
+      <app-portail-footer class="desktop-footer"></app-portail-footer>
+    </main>
+  </div>
+
+  <!-- Mobile Overlay -->
+  <div
+    class="mobile-overlay"
+    [class.visible]="sidebarOpen && isMobile"
+    (click)="closeSidebar()">
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <app-mobile-bottom-nav></app-mobile-bottom-nav>
+
+  <!-- Floating Notifications -->
+  <app-floating-notification></app-floating-notification>
+</div>

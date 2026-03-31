@@ -1,0 +1,1044 @@
+<div class="employee-detail-page">
+  <!-- Loader -->
+  <div *ngIf="loading" class="loader-overlay">
+    <div class="loader-content">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Chargement...</p>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && employee" class="page-layout" id="fiche-complete">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar">
+      <!-- Profile Mini -->
+      <div class="profile-mini">
+        <img [src]="employee.photo || avatarSvg" alt="Photo" (error)="employee.photo = null" />
+        <div class="profile-info">
+          <h3>{{ employee.prenom }} {{ employee.nom }}</h3>
+          <span class="code">{{ employee.code_employee }}</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="sidebar-menu">
+        <a class="menu-item" [class.active]="activeSection === 'overview'" (click)="activeSection = 'overview'">
+          <mat-icon>dashboard</mat-icon>
+          <span>Vue d'ensemble</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'info'" (click)="activeSection = 'info'">
+          <mat-icon>person</mat-icon>
+          <span>Information Employé</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'contrat'" (click)="activeSection = 'contrat'">
+          <mat-icon>assignment</mat-icon>
+          <span>Contrat Actuel</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'pointages'" (click)="activeSection = 'pointages'">
+          <mat-icon>access_time</mat-icon>
+          <span>Pointages</span>
+          <span class="badge">{{ pointagesDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'contrats'" (click)="activeSection = 'contrats'">
+          <mat-icon>history</mat-icon>
+          <span>Historique Contrats</span>
+          <span class="badge">{{ contratsDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'conges'" (click)="activeSection = 'conges'">
+          <mat-icon>beach_access</mat-icon>
+          <span>Congés</span>
+          <span class="badge">{{ congesDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'sanctions'" (click)="activeSection = 'sanctions'">
+          <mat-icon>gavel</mat-icon>
+          <span>Sanctions</span>
+          <span class="badge warning">{{ sanctionsDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'missions'" (click)="activeSection = 'missions'">
+          <mat-icon>flight_takeoff</mat-icon>
+          <span>Missions</span>
+          <span class="badge">{{ missionsDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'formations'" (click)="activeSection = 'formations'">
+          <mat-icon>school</mat-icon>
+          <span>Formations</span>
+          <span class="badge">{{ formationsDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'commissions'" (click)="activeSection = 'commissions'">
+          <mat-icon>directions_walk</mat-icon>
+          <span>Commissions</span>
+          <span class="badge">{{ commissionsDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'salaires'" (click)="activeSection = 'salaires'">
+          <mat-icon>payments</mat-icon>
+          <span>Salaires</span>
+          <span class="badge success">{{ paiesDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'documents'" (click)="activeSection = 'documents'">
+          <mat-icon>folder</mat-icon>
+          <span>Documents</span>
+          <span class="badge">{{ documentsDataSource.data.length }}</span>
+        </a>
+        <a class="menu-item" [class.active]="activeSection === 'statistiques'" (click)="activeSection = 'statistiques'">
+          <mat-icon>bar_chart</mat-icon>
+          <span>Statistiques</span>
+        </a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="sidebar-footer">
+        <button mat-raised-button class="btn-print" (click)="openPrintOptionsDialog()">
+          <mat-icon>print</mat-icon> Imprimer
+        </button>
+        <button mat-raised-button class="btn-export" [matMenuTriggerFor]="exportMenu">
+          <mat-icon>download</mat-icon> Exporter
+        </button>
+        <mat-menu #exportMenu="matMenu">
+          <button mat-menu-item (click)="exportAll('pdf')"><mat-icon>picture_as_pdf</mat-icon> PDF</button>
+          <button mat-menu-item (click)="exportAll('excel')"><mat-icon>table_chart</mat-icon> Excel</button>
+        </mat-menu>
+        <button mat-button class="back-btn" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon> Retour
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="main-content">
+
+      <!-- ===== VUE D'ENSEMBLE ===== -->
+      <section class="content-section" *ngIf="activeSection === 'overview'">
+        <div class="section-header">
+          <h2><mat-icon>dashboard</mat-icon> Vue d'ensemble</h2>
+        </div>
+
+        <!-- Cards résumé -->
+        <div class="overview-cards">
+          <div class="ov-card">
+            <mat-icon>badge</mat-icon>
+            <div class="ov-info">
+              <span class="label">Contrat</span>
+              <span class="value">{{ employee.contrat?.libelle || 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="ov-card">
+            <mat-icon>workspace_premium</mat-icon>
+            <div class="ov-info">
+              <span class="label">Ancienneté</span>
+              <span class="value">{{ getAncienneteAnnees() }} ans {{ getAncienneteMois() }} mois</span>
+            </div>
+          </div>
+          <div class="ov-card">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <div class="ov-info">
+              <span class="label">Salaire</span>
+              <span class="value">{{ (employee.contrat?.salaire_base || 0) | number }} GNF</span>
+            </div>
+          </div>
+          <div class="ov-card" *ngIf="getAncienneteAnnees() >= 2">
+            <mat-icon>paid</mat-icon>
+            <div class="ov-info">
+              <span class="label">Prime Ancienneté</span>
+              <span class="value">{{ getPrimeAnciennete() | number }} GNF</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphique d'analyse globale -->
+        <div class="overview-chart">
+          <div class="chart-header">
+            <h3><mat-icon>insights</mat-icon> Analyse de Performance</h3>
+            <div class="chart-legend">
+              <div class="legend-item"><span class="dot blue"></span> Présence</div>
+              <div class="legend-item"><span class="dot green"></span> Heures travaillées</div>
+              <div class="legend-item"><span class="dot orange"></span> Retards</div>
+            </div>
+          </div>
+          <div class="chart-area" id="overviewChart"></div>
+        </div>
+
+        <!-- 2 colonnes: Pointage + Opérations du jour -->
+        <div class="two-cols">
+          <!-- Pointage du jour -->
+          <div class="today-pointage">
+            <h3><mat-icon>schedule</mat-icon> Pointage du jour</h3>
+            <div class="pointage-timeline">
+              <div class="pt-item" [class.done]="employee.pointage?.heure_entree">
+                <span class="pt-time">{{ employee.pointage?.heure_entree || '--:--' }}</span>
+                <span class="pt-label">Arrivée</span>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-item" [class.done]="employee.pointage?.debut_pause">
+                <span class="pt-time">{{ employee.pointage?.debut_pause || '--:--' }}</span>
+                <span class="pt-label">Pause</span>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-item" [class.done]="employee.pointage?.fin_pause">
+                <span class="pt-time">{{ employee.pointage?.fin_pause || '--:--' }}</span>
+                <span class="pt-label">Retour</span>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-item" [class.done]="employee.pointage?.heure_sortie">
+                <span class="pt-time">{{ employee.pointage?.heure_sortie || '--:--' }}</span>
+                <span class="pt-label">Départ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Opérations du jour -->
+          <div class="today-pointage">
+            <h3><mat-icon>event_note</mat-icon> Activités du jour</h3>
+            <div class="daily-ops" style="margin-bottom: 0;">
+              <div class="op-card success" *ngIf="employee.pointage?.heure_entree">
+                <div class="op-icon success"><mat-icon>login</mat-icon></div>
+                <div class="op-info">
+                  <span class="op-title">Pointage entrée</span>
+                  <span class="op-desc">Arrivée enregistrée</span>
+                  <span class="op-time">{{ employee.pointage?.heure_entree }}</span>
+                </div>
+              </div>
+              <div class="op-card" *ngIf="commissionsDataSource.data.length > 0">
+                <div class="op-icon"><mat-icon>directions_walk</mat-icon></div>
+                <div class="op-info">
+                  <span class="op-title">Commission</span>
+                  <span class="op-desc">{{ commissionsDataSource.data.length }} sortie(s) en cours</span>
+                  <span class="op-time">Aujourd'hui</span>
+                </div>
+              </div>
+              <div class="op-card warning" *ngIf="congesDataSource.data.length > 0 && congesDataSource.data[0]?.status_holiday === 'En attente'">
+                <div class="op-icon warning"><mat-icon>hourglass_top</mat-icon></div>
+                <div class="op-info">
+                  <span class="op-title">Demande en attente</span>
+                  <span class="op-desc">Congé à valider</span>
+                  <span class="op-time">En cours</span>
+                </div>
+              </div>
+              <div class="op-card" *ngIf="!employee.pointage?.heure_entree && !commissionsDataSource.data.length">
+                <div class="op-icon"><mat-icon>info</mat-icon></div>
+                <div class="op-info">
+                  <span class="op-title">Aucune activité</span>
+                  <span class="op-desc">Pas d'opération enregistrée</span>
+                  <span class="op-time">Aujourd'hui</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats rapides -->
+        <div class="quick-stats">
+          <div class="qs-item" (click)="activeSection = 'pointages'">
+            <span class="qs-number">{{ pointagesDataSource.data.length }}</span>
+            <span class="qs-label">Pointages</span>
+          </div>
+          <div class="qs-item" (click)="activeSection = 'conges'">
+            <span class="qs-number">{{ congesDataSource.data.length }}</span>
+            <span class="qs-label">Congés</span>
+          </div>
+          <div class="qs-item" (click)="activeSection = 'missions'">
+            <span class="qs-number">{{ missionsDataSource.data.length }}</span>
+            <span class="qs-label">Missions</span>
+          </div>
+          <div class="qs-item" (click)="activeSection = 'salaires'">
+            <span class="qs-number">{{ paiesDataSource.data.length }}</span>
+            <span class="qs-label">Bulletins</span>
+          </div>
+          <div class="qs-item" (click)="activeSection = 'documents'">
+            <span class="qs-number">{{ documentsDataSource.data.length }}</span>
+            <span class="qs-label">Documents</span>
+          </div>
+          <div class="qs-item warning" (click)="activeSection = 'sanctions'">
+            <span class="qs-number">{{ sanctionsDataSource.data.length }}</span>
+            <span class="qs-label">Sanctions</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== INFORMATION EMPLOYÉ - FICHE IMPRIMABLE ===== -->
+      <section class="content-section" *ngIf="activeSection === 'info'" id="print-fiche-employee">
+        <div class="section-header">
+          <h2><mat-icon>person</mat-icon> Fiche Employé</h2>
+          <div class="header-actions">
+            <button mat-icon-button (click)="printSection('fiche-employee')"><mat-icon>print</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="employee-fiche">
+          <!-- Fiche Header Amélioré -->
+          <div class="fiche-header-modern">
+            <div class="fiche-header-left">
+              <div class="fiche-photo-container">
+                <img [src]="employee.photo || avatarSvg" alt="Photo" class="fiche-photo" (error)="employee.photo = null" />
+                <span class="fiche-status-badge" [class.active]="employee.etat === 'En service' || employee.etat === 'Actif'">
+                  {{ employee.etat || 'N/A' }}
+                </span>
+              </div>
+              <div class="fiche-identity">
+                <h2>{{ employee.prenom }} {{ employee.nom }}</h2>
+                <div class="fiche-meta">
+                  <span class="fiche-function">
+                    <mat-icon>work</mat-icon>
+                    {{ employee.fonction?.libelle || 'Non affecté' }}
+                  </span>
+                  <span class="fiche-dept">
+                    <mat-icon>business</mat-icon>
+                    {{ employee.departement?.libelle || 'Non affecté' }}
+                  </span>
+                </div>
+                <div class="fiche-badges">
+                  <span class="badge-code">
+                    <mat-icon>badge</mat-icon>
+                    {{ employee.code_employee }}
+                  </span>
+                  <span class="badge-embauche" *ngIf="employee.date_embauche">
+                    <mat-icon>event</mat-icon>
+                    Depuis {{ employee.date_embauche | date:'yyyy' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="fiche-header-right">
+              <div class="fiche-qr-container">
+                <img [src]="'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' + employee.code_employee + '&bgcolor=ffffff&color=000000'"
+                     alt="QR Code" class="fiche-qr-code" />
+                <span class="qr-caption">Scanner pour vérifier</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fiche Body -->
+          <div class="fiche-body">
+            <!-- Section Informations Personnelles -->
+            <div class="fiche-section">
+              <div class="section-title">
+                <mat-icon>person</mat-icon>
+                <h3>Informations Personnelles</h3>
+              </div>
+              <div class="section-content">
+                <div class="fiche-field">
+                  <span class="field-label">Nom complet</span>
+                  <span class="field-value">{{ employee.prenom }} {{ employee.nom }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Genre</span>
+                  <span class="field-value">{{ employee.genre === 'M' ? 'Masculin' : employee.genre === 'F' ? 'Féminin' : (employee.genre || 'N/A') }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Âge</span>
+                  <span class="field-value">{{ employee.age || 0 }} ans</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Situation Matrimoniale</span>
+                  <span class="field-value">{{ employee.situation_matrimoniale || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Nationalité</span>
+                  <span class="field-value">{{ employee.nationality || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Pays</span>
+                  <span class="field-value">{{ employee.pays || 'N/A' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section Contact -->
+            <div class="fiche-section">
+              <div class="section-title">
+                <mat-icon>contact_phone</mat-icon>
+                <h3>Coordonnées</h3>
+              </div>
+              <div class="section-content">
+                <div class="fiche-field">
+                  <span class="field-label">Téléphone</span>
+                  <span class="field-value">{{ employee.telephone || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Email</span>
+                  <span class="field-value">{{ employee.email || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Adresse</span>
+                  <span class="field-value">{{ employee.adresse || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Ville</span>
+                  <span class="field-value">{{ employee.ville || 'N/A' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section Informations Professionnelles -->
+            <div class="fiche-section">
+              <div class="section-title">
+                <mat-icon>work</mat-icon>
+                <h3>Informations Professionnelles</h3>
+              </div>
+              <div class="section-content">
+                <div class="fiche-field">
+                  <span class="field-label">Département</span>
+                  <span class="field-value">{{ employee.departement?.libelle || 'Non affecté' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Fonction</span>
+                  <span class="field-value">{{ employee.fonction?.libelle || 'Non affecté' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Date d'embauche</span>
+                  <span class="field-value">{{ employee.date_embauche | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Ancienneté</span>
+                  <span class="field-value highlight">{{ getAncienneteAnnees() }} ans {{ getAncienneteMois() }} mois</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Type Contrat</span>
+                  <span class="field-value">{{ employee.contrat?.status_emplois?.libelle || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Mobilité</span>
+                  <span class="field-value">{{ employee.mobility || 'N/A' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section Rémunération -->
+            <div class="fiche-section">
+              <div class="section-title">
+                <mat-icon>payments</mat-icon>
+                <h3>Rémunération</h3>
+              </div>
+              <div class="section-content">
+                <div class="fiche-field">
+                  <span class="field-label">Salaire de Base</span>
+                  <span class="field-value large highlight">{{ (employee.contrat?.salaire_base || 0) | number }} GNF</span>
+                </div>
+                <div class="fiche-field" *ngIf="getAncienneteAnnees() >= 2">
+                  <span class="field-label">Prime d'Ancienneté ({{ getAncienneteAnnees() * 2 }}%)</span>
+                  <span class="field-value">{{ getPrimeAnciennete() | number }} GNF</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Lieu d'Affectation</span>
+                  <span class="field-value">{{ employee.contrat?.lieu_affectation || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Fin du Contrat</span>
+                  <span class="field-value">{{ employee.contrat?.date_fin | date:'dd/MM/yyyy' }}</span>
+                </div>
+              </div>
+
+              <div class="salary-highlight" *ngIf="employee.contrat">
+                <span class="salary-label">Salaire Mensuel Net Estimé</span>
+                <span class="salary-amount">{{ (employee.contrat?.salaire_base || 0) | number }} GNF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fiche Footer -->
+          <div class="fiche-footer">
+            <span class="print-date">Document généré le {{ today | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CONTRAT ACTUEL ===== -->
+      <section class="content-section" *ngIf="activeSection === 'contrat'">
+        <div class="section-header">
+          <h2><mat-icon>assignment</mat-icon> Contrat Actuel</h2>
+        </div>
+
+        <div class="contrat-detail" *ngIf="employee.contrat">
+          <div class="contrat-header">
+            <span class="contrat-type">{{ employee.contrat.libelle || 'Contrat' }}</span>
+            <span class="contrat-status" [class.active]="employee.contrat.status_contrat === 1">
+              {{ employee.contrat.status_contrat === 1 ? 'Actif' : 'Expiré' }}
+            </span>
+          </div>
+
+          <div class="contrat-grid">
+            <div class="contrat-item">
+              <mat-icon>event</mat-icon>
+              <div>
+                <span class="c-label">Date début</span>
+                <span class="c-value">{{ employee.contrat.date_debut | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>event_busy</mat-icon>
+              <div>
+                <span class="c-label">Date fin</span>
+                <span class="c-value">{{ employee.contrat.date_fin | date:'dd/MM/yyyy' }}</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>timer</mat-icon>
+              <div>
+                <span class="c-label">Durée</span>
+                <span class="c-value">{{ employee.contrat.jours || 0 }} jours</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>payments</mat-icon>
+              <div>
+                <span class="c-label">Salaire de base</span>
+                <span class="c-value highlight">{{ (employee.contrat.salaire_base || 0) | number }} GNF</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>location_on</mat-icon>
+              <div>
+                <span class="c-label">Lieu d'affectation</span>
+                <span class="c-value">{{ employee.contrat.lieu_affectation || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>work</mat-icon>
+              <div>
+                <span class="c-label">Type d'emploi</span>
+                <span class="c-value">{{ employee.contrat.status_emplois?.libelle || 'N/A' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!employee.contrat">
+          <mat-icon>assignment_late</mat-icon>
+          <p>Aucun contrat actif</p>
+        </div>
+      </section>
+
+      <!-- ===== POINTAGES ===== -->
+      <section class="content-section" *ngIf="activeSection === 'pointages'" id="print-pointages">
+        <div class="section-header">
+          <h2><mat-icon>access_time</mat-icon> Pointages</h2>
+          <div class="header-actions">
+            <button mat-icon-button matTooltip="Exporter Excel" (click)="exportSection('pointages', 'excel')"><mat-icon>table_chart</mat-icon></button>
+            <button mat-icon-button matTooltip="Exporter PDF" (click)="exportSection('pointages', 'pdf')"><mat-icon>picture_as_pdf</mat-icon></button>
+            <button mat-icon-button matTooltip="Imprimer" (click)="printSection('pointages')"><mat-icon>print</mat-icon></button>
+          </div>
+        </div>
+
+        <!-- Barre de filtrage -->
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <mat-label>Du</mat-label>
+            <input matInput type="date" [(ngModel)]="filterPointages.dateDebut" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Au</mat-label>
+            <input matInput type="date" [(ngModel)]="filterPointages.dateFin" />
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyPointagesFilter()"><mat-icon>search</mat-icon> Rechercher</button>
+          <button mat-icon-button matTooltip="Réinitialiser" (click)="resetPointagesFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <!-- Statistiques et Rapport -->
+        <div class="pointages-stats-section" *ngIf="pointagesDataSource.data.length > 0" id="print-pointages-report">
+
+          <!-- Cards statistiques -->
+          <div class="stats-cards-grid">
+            <div class="stat-card blue">
+              <div class="stat-icon"><mat-icon>calendar_today</mat-icon></div>
+              <div class="stat-content">
+                <span class="stat-value">{{ pointagesReport.totalJours }}</span>
+                <span class="stat-label">Jours total</span>
+              </div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+              <div class="stat-content">
+                <span class="stat-value">{{ pointagesReport.joursPresent }}</span>
+                <span class="stat-label">Jours présent</span>
+              </div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-icon"><mat-icon>cancel</mat-icon></div>
+              <div class="stat-content">
+                <span class="stat-value">{{ pointagesReport.joursAbsent }}</span>
+                <span class="stat-label">Jours absent</span>
+              </div>
+            </div>
+            <div class="stat-card orange">
+              <div class="stat-icon"><mat-icon>schedule</mat-icon></div>
+              <div class="stat-content">
+                <span class="stat-value">{{ pointagesReport.joursRetard }}</span>
+                <span class="stat-label">Jours retard</span>
+              </div>
+            </div>
+            <div class="stat-card purple">
+              <div class="stat-icon"><mat-icon>trending_up</mat-icon></div>
+              <div class="stat-content">
+                <span class="stat-value">{{ pointagesReport.tauxPresence }}%</span>
+                <span class="stat-label">Taux présence</span>
+              </div>
+            </div>
+            <div class="stat-card teal">
+              <div class="stat-icon"><mat-icon>timer</mat-icon></div>
+              <div class="stat-content">
+                <span class="stat-value">{{ pointagesReport.totalHeuresTravail }}h</span>
+                <span class="stat-label">Heures travaillées</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graphique et Conclusion -->
+          <div class="stats-analysis-row">
+            <!-- Graphique -->
+            <div class="chart-container">
+              <div class="chart-header">
+                <h4><mat-icon>pie_chart</mat-icon> Répartition</h4>
+              </div>
+              <div id="pointagesStatsChart" class="chart-area"></div>
+            </div>
+
+            <!-- Conclusion et actions -->
+            <div class="conclusion-container">
+              <div class="conclusion-header">
+                <h4><mat-icon>assessment</mat-icon> Rapport & Conclusion</h4>
+                <span class="niveau-badge" [ngClass]="pointagesReport.niveau">
+                  {{ pointagesReport.niveau === 'tres_bon' ? 'Très Bon' :
+                     pointagesReport.niveau === 'bon' ? 'Bon' :
+                     pointagesReport.niveau === 'insuffisant' ? 'Insuffisant' : 'Critique' }}
+                </span>
+              </div>
+
+              <div class="conclusion-body">
+                <div class="periode-info">
+                  <mat-icon>date_range</mat-icon>
+                  <span>Période: {{ formatDateFr(pointagesReport.periodeDebut) }} - {{ formatDateFr(pointagesReport.periodeFin) }}</span>
+                </div>
+
+                <div class="conclusion-metrics">
+                  <div class="metric">
+                    <span class="metric-label">Ponctualité</span>
+                    <div class="metric-bar">
+                      <div class="metric-fill" [style.width.%]="pointagesReport.tauxPonctualite"
+                           [ngClass]="{'green': pointagesReport.tauxPonctualite >= 80, 'orange': pointagesReport.tauxPonctualite >= 50 && pointagesReport.tauxPonctualite < 80, 'red': pointagesReport.tauxPonctualite < 50}">
+                      </div>
+                    </div>
+                    <span class="metric-value">{{ pointagesReport.tauxPonctualite }}%</span>
+                  </div>
+                  <div class="metric">
+                    <span class="metric-label">Moyenne/jour</span>
+                    <span class="metric-value highlight">{{ pointagesReport.moyenneHeuresJour }}h</span>
+                  </div>
+                </div>
+
+                <div class="conclusion-text" [ngClass]="pointagesReport.niveau">
+                  <mat-icon>{{ pointagesReport.niveau === 'tres_bon' || pointagesReport.niveau === 'bon' ? 'thumb_up' : 'warning' }}</mat-icon>
+                  <p>{{ pointagesReport.conclusion }}</p>
+                </div>
+              </div>
+
+              <!-- Actions du rapport -->
+              <div class="conclusion-actions">
+                <button mat-stroked-button color="primary" (click)="copyReportToClipboard()">
+                  <mat-icon>content_copy</mat-icon> Copier
+                </button>
+                <button mat-stroked-button class="btn-sms" (click)="openSendReportDialog()">
+                  <mat-icon>send</mat-icon> Envoyer SMS
+                </button>
+                <button mat-raised-button class="btn-print-report" (click)="printPointagesReport()">
+                  <mat-icon>print</mat-icon> Imprimer rapport
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- État vide -->
+        <div class="empty-state" *ngIf="pointagesDataSource.data.length === 0">
+          <mat-icon>access_time</mat-icon>
+          <p>Aucun pointage enregistré pour cette période</p>
+        </div>
+
+        <!-- Tableau des pointages -->
+        <div class="table-section" *ngIf="pointagesDataSource.data.length > 0">
+          <div class="table-header">
+            <h4><mat-icon>list</mat-icon> Détail des pointages</h4>
+          </div>
+          <table mat-table [dataSource]="pointagesDataSource" class="data-table">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let p">
+                <strong>{{ p.date_pointage | date:'dd/MM/yyyy' }}</strong>
+                <small>{{ p.date_pointage | date:'EEE' }}</small>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="heure_entree">
+              <th mat-header-cell *matHeaderCellDef>Arrivée</th>
+              <td mat-cell *matCellDef="let p">{{ formatHeure(p.heure_entree) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="debut_pause">
+              <th mat-header-cell *matHeaderCellDef>Pause</th>
+              <td mat-cell *matCellDef="let p">{{ formatHeure(p.debut_pause) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="fin_pause">
+              <th mat-header-cell *matHeaderCellDef>Retour</th>
+              <td mat-cell *matCellDef="let p">{{ formatHeure(p.fin_pause) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="heure_sortie">
+              <th mat-header-cell *matHeaderCellDef>Départ</th>
+              <td mat-cell *matCellDef="let p">{{ getHeureSortieAffichee(p) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="heure_travail">
+              <th mat-header-cell *matHeaderCellDef>Durée</th>
+              <td mat-cell *matCellDef="let p"><span class="mono">{{ calculateHeureTravail(p) }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="retard">
+              <th mat-header-cell *matHeaderCellDef>Retard</th>
+              <td mat-cell *matCellDef="let p" [class.text-danger]="hasRetardCalcule(p)">{{ calculateRetard(p) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="statut">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let p"><span class="chip" [ngClass]="getPointageStatusClass(p)">{{ getPointageStatus(p) }}</span></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="pointagesColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: pointagesColumns" [class.row-today]="isPointageEnCours(row)"></tr>
+          </table>
+          <mat-paginator #pointagesPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+        </div>
+      </section>
+
+      <!-- ===== HISTORIQUE CONTRATS ===== -->
+      <section class="content-section" *ngIf="activeSection === 'contrats'" id="print-contrats">
+        <div class="section-header">
+          <h2><mat-icon>history</mat-icon> Historique Contrats</h2>
+          <div class="header-actions">
+            <button mat-icon-button (click)="exportSection('contrats', 'excel')"><mat-icon>table_chart</mat-icon></button>
+            <button mat-icon-button (click)="exportSection('contrats', 'pdf')"><mat-icon>picture_as_pdf</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterContrats.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterContrats.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyContratsFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetContratsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state" *ngIf="contratsDataSource.data.length === 0">
+          <mat-icon>description</mat-icon>
+          <p>Aucun contrat dans l'historique</p>
+        </div>
+
+        <table mat-table [dataSource]="contratsDataSource" *ngIf="contratsDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="type"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let c"><span class="chip" [class.success]="c.status_emplois?.libelle === 'CDI'">{{ c.status_emplois?.libelle || '—' }}</span></td></ng-container>
+          <ng-container matColumnDef="date_debut"><th mat-header-cell *matHeaderCellDef>Début</th><td mat-cell *matCellDef="let c">{{ c.date_debut | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="date_fin"><th mat-header-cell *matHeaderCellDef>Fin</th><td mat-cell *matCellDef="let c">{{ c.date_fin | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="duree"><th mat-header-cell *matHeaderCellDef>Durée</th><td mat-cell *matCellDef="let c">{{ c.jours }}j</td></ng-container>
+          <ng-container matColumnDef="salaire_base"><th mat-header-cell *matHeaderCellDef>Salaire</th><td mat-cell *matCellDef="let c"><strong>{{ c.salaire_base | number:'1.0-0' }}</strong></td></ng-container>
+          <ng-container matColumnDef="lieu"><th mat-header-cell *matHeaderCellDef>Lieu</th><td mat-cell *matCellDef="let c">{{ c.lieu_affectation || '—' }}</td></ng-container>
+          <ng-container matColumnDef="renouvellements"><th mat-header-cell *matHeaderCellDef>Renouv.</th><td mat-cell *matCellDef="let c">{{ c.renouvellations?.length || 0 }}</td></ng-container>
+          <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let c"><span class="chip" [class.success]="c.status_contrat === 1" [class.danger]="c.status_contrat !== 1">{{ c.status_contrat === 1 ? 'Actif' : 'Expiré' }}</span></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="contratsColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: contratsColumns"></tr>
+        </table>
+        <mat-paginator #contratsPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== CONGÉS ===== -->
+      <section class="content-section" *ngIf="activeSection === 'conges'" id="print-conges">
+        <div class="section-header">
+          <h2><mat-icon>beach_access</mat-icon> Congés</h2>
+          <div class="header-actions">
+            <button mat-icon-button (click)="exportSection('conges', 'excel')"><mat-icon>table_chart</mat-icon></button>
+            <button mat-icon-button (click)="exportSection('conges', 'pdf')"><mat-icon>picture_as_pdf</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterConges.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterConges.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyCongesFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetCongesFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state" *ngIf="congesDataSource.data.length === 0">
+          <mat-icon>beach_access</mat-icon>
+          <p>Aucun congé enregistré</p>
+        </div>
+
+        <table mat-table [dataSource]="congesDataSource" *ngIf="congesDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="type"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let c">{{ c.type_holiday }}</td></ng-container>
+          <ng-container matColumnDef="date_debut"><th mat-header-cell *matHeaderCellDef>Début</th><td mat-cell *matCellDef="let c">{{ c.date_debut | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="date_fin"><th mat-header-cell *matHeaderCellDef>Fin</th><td mat-cell *matCellDef="let c">{{ c.date_fin | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="jours"><th mat-header-cell *matHeaderCellDef>Jours</th><td mat-cell *matCellDef="let c"><strong>{{ c.jours }}</strong></td></ng-container>
+          <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let c"><span class="chip" [ngClass]="getStatusClass(c.status_holiday)">{{ c.status_holiday }}</span></td></ng-container>
+          <ng-container matColumnDef="commentaire"><th mat-header-cell *matHeaderCellDef>Note</th><td mat-cell *matCellDef="let c">{{ c.commentaire || '—' }}</td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="congesColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: congesColumns"></tr>
+        </table>
+        <mat-paginator #congesPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== SANCTIONS ===== -->
+      <section class="content-section" *ngIf="activeSection === 'sanctions'" id="print-sanctions">
+        <div class="section-header">
+          <h2><mat-icon>gavel</mat-icon> Sanctions</h2>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterSanctions.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterSanctions.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applySanctionsFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetSanctionsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state success" *ngIf="sanctionsDataSource.data.length === 0">
+          <mat-icon>verified</mat-icon>
+          <p>Aucune sanction - Dossier exemplaire</p>
+        </div>
+
+        <table mat-table [dataSource]="sanctionsDataSource" *ngIf="sanctionsDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="type"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let s">{{ s.type_sanction?.libelle || 'N/A' }}</td></ng-container>
+          <ng-container matColumnDef="motif"><th mat-header-cell *matHeaderCellDef>Motif</th><td mat-cell *matCellDef="let s">{{ s.motif }}</td></ng-container>
+          <ng-container matColumnDef="date_debut"><th mat-header-cell *matHeaderCellDef>Début</th><td mat-cell *matCellDef="let s">{{ s.date_debut | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="date_fin"><th mat-header-cell *matHeaderCellDef>Fin</th><td mat-cell *matCellDef="let s">{{ s.date_fin | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let s"><span class="chip" [class.danger]="s.status_sanction === 1">{{ s.status_sanction === 1 ? 'Active' : 'Terminée' }}</span></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="sanctionsColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: sanctionsColumns"></tr>
+        </table>
+        <mat-paginator #sanctionsPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== MISSIONS ===== -->
+      <section class="content-section" *ngIf="activeSection === 'missions'" id="print-missions">
+        <div class="section-header">
+          <h2><mat-icon>flight_takeoff</mat-icon> Missions</h2>
+          <div class="header-actions">
+            <button mat-icon-button (click)="exportSection('missions', 'excel')"><mat-icon>table_chart</mat-icon></button>
+            <button mat-icon-button (click)="exportSection('missions', 'pdf')"><mat-icon>picture_as_pdf</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterMissions.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterMissions.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyMissionsFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetMissionsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state" *ngIf="missionsDataSource.data.length === 0">
+          <mat-icon>flight_takeoff</mat-icon>
+          <p>Aucune mission enregistrée</p>
+        </div>
+
+        <table mat-table [dataSource]="missionsDataSource" *ngIf="missionsDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="titre"><th mat-header-cell *matHeaderCellDef>Titre</th><td mat-cell *matCellDef="let m">{{ m.titre || m.libelle }}</td></ng-container>
+          <ng-container matColumnDef="destination"><th mat-header-cell *matHeaderCellDef>Destination</th><td mat-cell *matCellDef="let m">{{ m.destination || m.lieu || '—' }}</td></ng-container>
+          <ng-container matColumnDef="date_debut"><th mat-header-cell *matHeaderCellDef>Début</th><td mat-cell *matCellDef="let m">{{ m.date_debut | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="date_fin"><th mat-header-cell *matHeaderCellDef>Fin</th><td mat-cell *matCellDef="let m">{{ m.date_fin | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="objectif"><th mat-header-cell *matHeaderCellDef>Objectif</th><td mat-cell *matCellDef="let m">{{ m.objectif || m.description || '—' }}</td></ng-container>
+          <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let m"><span class="chip" [ngClass]="getMissionStatusClass(m.statut || m.status)">{{ m.statut || m.status || 'N/A' }}</span></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="missionsColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: missionsColumns"></tr>
+        </table>
+        <mat-paginator #missionsPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== FORMATIONS ===== -->
+      <section class="content-section" *ngIf="activeSection === 'formations'" id="print-formations">
+        <div class="section-header">
+          <h2><mat-icon>school</mat-icon> Formations</h2>
+          <div class="header-actions">
+            <button mat-icon-button (click)="exportSection('formations', 'excel')"><mat-icon>table_chart</mat-icon></button>
+            <button mat-icon-button (click)="exportSection('formations', 'pdf')"><mat-icon>picture_as_pdf</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterFormations.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterFormations.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyFormationsFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetFormationsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state" *ngIf="formationsDataSource.data.length === 0">
+          <mat-icon>school</mat-icon>
+          <p>Aucune formation enregistrée</p>
+        </div>
+
+        <table mat-table [dataSource]="formationsDataSource" *ngIf="formationsDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="titre"><th mat-header-cell *matHeaderCellDef>Titre</th><td mat-cell *matCellDef="let f">{{ f.titre }}</td></ng-container>
+          <ng-container matColumnDef="date_debut"><th mat-header-cell *matHeaderCellDef>Début</th><td mat-cell *matCellDef="let f">{{ f.date_debut | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="date_fin"><th mat-header-cell *matHeaderCellDef>Fin</th><td mat-cell *matCellDef="let f">{{ f.date_fin | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="lieu"><th mat-header-cell *matHeaderCellDef>Lieu</th><td mat-cell *matCellDef="let f">{{ f.lieu || '—' }}</td></ng-container>
+          <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let f"><span class="chip" [ngClass]="getStatusClass(f.statut)">{{ f.statut }}</span></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="formationsColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: formationsColumns"></tr>
+        </table>
+        <mat-paginator #formationsPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== COMMISSIONS ===== -->
+      <section class="content-section" *ngIf="activeSection === 'commissions'" id="print-commissions">
+        <div class="section-header">
+          <h2><mat-icon>directions_walk</mat-icon> Commissions</h2>
+          <div class="header-actions">
+            <button mat-icon-button (click)="exportSection('commissions', 'excel')"><mat-icon>table_chart</mat-icon></button>
+            <button mat-icon-button (click)="exportSection('commissions', 'pdf')"><mat-icon>picture_as_pdf</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterCommissions.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterCommissions.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyCommissionsFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetCommissionsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state" *ngIf="commissionsDataSource.data.length === 0">
+          <mat-icon>directions_walk</mat-icon>
+          <p>Aucune commission enregistrée</p>
+        </div>
+
+        <table mat-table [dataSource]="commissionsDataSource" *ngIf="commissionsDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="date"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let c">{{ c.created_at | date:'dd/MM/yyyy' }}</td></ng-container>
+          <ng-container matColumnDef="heure_depart"><th mat-header-cell *matHeaderCellDef>Départ</th><td mat-cell *matCellDef="let c">{{ c.heure_depart }}</td></ng-container>
+          <ng-container matColumnDef="temps_prevu"><th mat-header-cell *matHeaderCellDef>Prévu</th><td mat-cell *matCellDef="let c">{{ c.temps_prevu }}</td></ng-container>
+          <ng-container matColumnDef="heure_retour"><th mat-header-cell *matHeaderCellDef>Retour</th><td mat-cell *matCellDef="let c">{{ c.heure_retour || '—' }}</td></ng-container>
+          <ng-container matColumnDef="motif"><th mat-header-cell *matHeaderCellDef>Motif</th><td mat-cell *matCellDef="let c">{{ c.motif }}</td></ng-container>
+          <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let c"><span class="chip" [class.success]="c.heure_retour">{{ c.heure_retour ? 'Retourné' : 'En cours' }}</span></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="commissionsColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: commissionsColumns"></tr>
+        </table>
+        <mat-paginator #commissionsPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== SALAIRES ===== -->
+      <section class="content-section" *ngIf="activeSection === 'salaires'" id="print-paies">
+        <div class="section-header">
+          <h2><mat-icon>payments</mat-icon> Salaires</h2>
+          <div class="header-actions">
+            <button mat-icon-button (click)="exportSection('paies', 'excel')"><mat-icon>table_chart</mat-icon></button>
+            <button mat-icon-button (click)="exportSection('paies', 'pdf')"><mat-icon>picture_as_pdf</mat-icon></button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterPaies.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterPaies.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyPaiesFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetPaiesFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state" *ngIf="paiesDataSource.data.length === 0">
+          <mat-icon>payments</mat-icon>
+          <p>Aucun bulletin de salaire</p>
+        </div>
+
+        <table mat-table [dataSource]="paiesDataSource" *ngIf="paiesDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="periode"><th mat-header-cell *matHeaderCellDef>Période</th><td mat-cell *matCellDef="let p"><strong>{{ p.init_bulletin?.month }} {{ p.init_bulletin?.year }}</strong></td></ng-container>
+          <ng-container matColumnDef="salaire_base"><th mat-header-cell *matHeaderCellDef>Base</th><td mat-cell *matCellDef="let p">{{ p.contrat?.salaire_base | number:'1.0-0' }}</td></ng-container>
+          <ng-container matColumnDef="primes"><th mat-header-cell *matHeaderCellDef>Primes</th><td mat-cell *matCellDef="let p" class="text-success">+{{ getTotalPrimes(p) | number:'1.0-0' }}</td></ng-container>
+          <ng-container matColumnDef="deductions"><th mat-header-cell *matHeaderCellDef>Déductions</th><td mat-cell *matCellDef="let p" class="text-danger">-{{ getTotalDeductions(p) | number:'1.0-0' }}</td></ng-container>
+          <ng-container matColumnDef="net"><th mat-header-cell *matHeaderCellDef>Net</th><td mat-cell *matCellDef="let p"><strong class="text-primary">{{ p.salaire_net | number:'1.0-0' }}</strong></td></ng-container>
+          <ng-container matColumnDef="paye"><th mat-header-cell *matHeaderCellDef>Payé</th><td mat-cell *matCellDef="let p">{{ p.salaire_payer | number:'1.0-0' }}</td></ng-container>
+          <ng-container matColumnDef="reste"><th mat-header-cell *matHeaderCellDef>Reste</th><td mat-cell *matCellDef="let p" [class.text-danger]="p.salaire_restant > 0">{{ p.salaire_restant > 0 ? (p.salaire_restant | number:'1.0-0') : 'Soldé' }}</td></ng-container>
+          <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let p"><span class="chip" [ngClass]="getPaySlipStatusClass(p.status_slip)">{{ getPaySlipStatus(p.status_slip) }}</span></td></ng-container>
+          <tr mat-header-row *matHeaderRowDef="paiesColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: paiesColumns"></tr>
+        </table>
+        <mat-paginator #paiesPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== DOCUMENTS ===== -->
+      <section class="content-section" *ngIf="activeSection === 'documents'" id="print-documents">
+        <div class="section-header">
+          <h2><mat-icon>folder</mat-icon> Documents</h2>
+          <div class="header-actions">
+            <button mat-raised-button color="accent" (click)="openUploadDocumentDialog()"><mat-icon>add</mat-icon> Ajouter</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline"><mat-label>Du</mat-label><input matInput type="date" [(ngModel)]="filterDocuments.dateDebut" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>Au</mat-label><input matInput type="date" [(ngModel)]="filterDocuments.dateFin" /></mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyDocumentsFilter()"><mat-icon>search</mat-icon></button>
+          <button mat-icon-button (click)="resetDocumentsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="empty-state" *ngIf="documentsDataSource.data.length === 0">
+          <mat-icon>folder_open</mat-icon>
+          <p>Aucun document</p>
+        </div>
+
+        <table mat-table [dataSource]="documentsDataSource" *ngIf="documentsDataSource.data.length > 0" class="data-table">
+          <ng-container matColumnDef="type"><th mat-header-cell *matHeaderCellDef>Type</th><td mat-cell *matCellDef="let d"><mat-icon>{{ getFileTypeIcon(d.file_type) }}</mat-icon> {{ d.type || 'Autre' }}</td></ng-container>
+          <ng-container matColumnDef="title"><th mat-header-cell *matHeaderCellDef>Titre</th><td mat-cell *matCellDef="let d"><strong>{{ d.title }}</strong><small>{{ formatFileSize(d.file_size) }}</small></td></ng-container>
+          <ng-container matColumnDef="description"><th mat-header-cell *matHeaderCellDef>Description</th><td mat-cell *matCellDef="let d">{{ d.description || '—' }}</td></ng-container>
+          <ng-container matColumnDef="date_ajout"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let d">{{ d.created_at }}</td></ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let d">
+              <button mat-icon-button (click)="viewDocument(d)"><mat-icon>visibility</mat-icon></button>
+              <button mat-icon-button (click)="downloadDocument(d)"><mat-icon>download</mat-icon></button>
+              <button mat-icon-button color="warn" (click)="deleteDocument(d)"><mat-icon>delete</mat-icon></button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="documentsColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: documentsColumns"></tr>
+        </table>
+        <mat-paginator #documentsPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]"></mat-paginator>
+      </section>
+
+      <!-- ===== STATISTIQUES ===== -->
+      <section class="content-section" *ngIf="activeSection === 'statistiques'">
+        <div class="section-header">
+          <h2><mat-icon>bar_chart</mat-icon> Statistiques</h2>
+        </div>
+
+        <div class="stats-overview">
+          <div class="stat-box">
+            <mat-icon>schedule</mat-icon>
+            <div class="stat-info">
+              <span class="stat-value">{{ pointagesDataSource.data.length }}</span>
+              <span class="stat-label">Total Pointages</span>
+            </div>
+          </div>
+          <div class="stat-box">
+            <mat-icon>beach_access</mat-icon>
+            <div class="stat-info">
+              <span class="stat-value">{{ congesDataSource.data.length }}</span>
+              <span class="stat-label">Total Congés</span>
+            </div>
+          </div>
+          <div class="stat-box">
+            <mat-icon>flight</mat-icon>
+            <div class="stat-info">
+              <span class="stat-value">{{ missionsDataSource.data.length }}</span>
+              <span class="stat-label">Missions</span>
+            </div>
+          </div>
+          <div class="stat-box">
+            <mat-icon>school</mat-icon>
+            <div class="stat-info">
+              <span class="stat-value">{{ formationsDataSource.data.length }}</span>
+              <span class="stat-label">Formations</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-box">
+            <h4>Répartition Présences</h4>
+            <div id="presenceChart" class="chart-area"></div>
+          </div>
+          <div class="chart-box">
+            <h4>Performance Mensuelle</h4>
+            <div id="performanceChart" class="chart-area"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Not Found -->
+  <div *ngIf="!loading && !employee" class="not-found">
+    <mat-icon>person_off</mat-icon>
+    <h2>Employé non trouvé</h2>
+    <button mat-raised-button color="primary" (click)="goBack()"><mat-icon>arrow_back</mat-icon> Retour</button>
+  </div>
+</div>

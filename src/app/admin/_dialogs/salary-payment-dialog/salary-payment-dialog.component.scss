@@ -1,0 +1,376 @@
+$primary: #1a1a2e;
+$success: #2d8a5f;
+$danger: #c74b4b;
+$warning: #d4a039;
+$text-primary: #1a1a2e;
+$text-secondary: #64748b;
+$border: #e2e8f0;
+$bg-light: #f8fafc;
+
+.payment-dialog {
+  width: 480px;
+  max-width: 95vw;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+// Header
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: $primary;
+  color: white;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      mat-icon {
+        font-size: 26px;
+        width: 26px;
+        height: 26px;
+      }
+    }
+
+    .header-text {
+      h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: white;
+      }
+
+      p {
+        margin: 4px 0 0;
+        font-size: 0.9rem;
+        opacity: 0.85;
+        color: white;
+      }
+    }
+  }
+
+  .close-btn {
+    color: rgba(255, 255, 255, 0.7);
+
+    &:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
+}
+
+// Body
+.dialog-body {
+  padding: 24px;
+}
+
+// Récapitulatif
+.recap-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: $bg-light;
+  border-radius: 12px;
+  border: 1px solid $border;
+
+  .recap-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid $border;
+
+    .label {
+      font-size: 0.85rem;
+      color: $text-secondary;
+      font-weight: 500;
+    }
+
+    .value {
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'SF Mono', 'Roboto Mono', monospace;
+      color: $text-primary;
+    }
+
+    &.paid .value {
+      color: $success;
+    }
+
+    &.reste {
+      border: 2px solid $danger;
+      background: rgba($danger, 0.03);
+
+      .value {
+        color: $danger;
+        font-weight: 700;
+      }
+
+      &.fully-paid {
+        border-color: $success;
+        background: rgba($success, 0.03);
+
+        .value {
+          color: $success;
+        }
+      }
+    }
+  }
+}
+
+// Formulaire
+.payment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: $text-secondary;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .input-with-suffix {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 1px solid $border;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+
+      &:focus-within {
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.1);
+      }
+
+      input {
+        flex: 1;
+        padding: 14px 16px;
+        border: none;
+        font-size: 1.1rem;
+        font-family: 'SF Mono', 'Roboto Mono', monospace;
+        outline: none;
+        background: transparent;
+
+        &::placeholder {
+          color: #aaa;
+        }
+      }
+
+      .suffix {
+        padding: 14px 16px;
+        background: $bg-light;
+        color: $text-secondary;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border-left: 1px solid $border;
+      }
+    }
+
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid $border;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: vertical;
+      transition: all 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.1);
+      }
+
+      &::placeholder {
+        color: #aaa;
+      }
+    }
+  }
+}
+
+// Bouton Solder
+.btn-solder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 18px;
+  background: $warning;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba($warning, 0.35);
+  }
+}
+
+// Méthodes de paiement
+.method-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  .method-option {
+    flex: 1;
+    min-width: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border: 2px solid $border;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+
+    input {
+      display: none;
+    }
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+      color: $text-secondary;
+      transition: color 0.2s ease;
+    }
+
+    span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: $text-secondary;
+      text-align: center;
+    }
+
+    &:hover {
+      border-color: #ccc;
+      background: $bg-light;
+    }
+
+    &.selected {
+      border-color: $primary;
+      background: rgba($primary, 0.04);
+
+      mat-icon {
+        color: $primary;
+      }
+
+      span {
+        color: $primary;
+      }
+    }
+  }
+}
+
+// Message soldé
+.fully-paid-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: $success;
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: $success;
+  }
+}
+
+// Footer
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  background: $bg-light;
+  border-top: 1px solid $border;
+
+  .btn-cancel {
+    color: $text-secondary;
+    padding: 10px 20px;
+    border-radius: 10px;
+  }
+
+  .btn-validate {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+
+    mat-spinner {
+      margin-right: 4px;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+}

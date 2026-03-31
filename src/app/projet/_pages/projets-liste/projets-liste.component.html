@@ -1,0 +1,250 @@
+<div class="projets-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Projets</h1>
+      <p class="page-subtitle">
+        <mat-icon>folder</mat-icon>
+        {{ filteredProjets.length }} projet(s)
+      </p>
+    </div>
+    <button class="btn-primary" (click)="openProjetDialog()">
+      <mat-icon>add</mat-icon>
+      Nouveau Projet
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher un projet..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()" />
+      <button class="clear-btn" *ngIf="searchTerm" (click)="searchTerm = ''; applyFilters()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="filter-group">
+      <select [(ngModel)]="filterType" (ngModelChange)="applyFilters()">
+        <option value="">Tous les types</option>
+        <option *ngFor="let type of typesOptions" [value]="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="filterStatut" (ngModelChange)="applyFilters()">
+        <option value="">Tous les statuts</option>
+        <option *ngFor="let statut of statutsOptions" [value]="statut.value">
+          {{ statut.label }}
+        </option>
+      </select>
+
+      <button
+        class="btn-icon"
+        [class.active]="searchTerm || filterStatut || filterType"
+        (click)="clearFilters()"
+        matTooltip="Réinitialiser les filtres">
+        <mat-icon>filter_alt_off</mat-icon>
+      </button>
+    </div>
+
+    <div class="view-toggle">
+      <button
+        class="toggle-btn"
+        [class.active]="viewMode === 'grid'"
+        (click)="viewMode = 'grid'"
+        matTooltip="Vue grille">
+        <mat-icon>grid_view</mat-icon>
+      </button>
+      <button
+        class="toggle-btn"
+        [class.active]="viewMode === 'list'"
+        (click)="viewMode = 'list'"
+        matTooltip="Vue liste">
+        <mat-icon>view_list</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <span>Chargement des projets...</span>
+  </div>
+
+  <!-- Grid View -->
+  <div class="projets-grid" *ngIf="!loading && viewMode === 'grid' && filteredProjets.length > 0">
+    <div class="projet-card" *ngFor="let projet of filteredProjets" (click)="viewProjet(projet)">
+      <div class="card-header">
+        <div class="projet-info">
+          <span class="projet-ref">{{ projet.reference }}</span>
+          <h3 class="projet-title">{{ projet.libelle }}</h3>
+        </div>
+        <button class="menu-btn" [matMenuTriggerFor]="projetMenu" (click)="$event.stopPropagation()">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #projetMenu="matMenu">
+          <button mat-menu-item (click)="viewProjet(projet)">
+            <mat-icon>visibility</mat-icon>
+            <span>Voir détails</span>
+          </button>
+          <button mat-menu-item (click)="openProjetDialog(projet)">
+            <mat-icon>edit</mat-icon>
+            <span>Modifier</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item [matMenuTriggerFor]="statutMenu">
+            <mat-icon>flag</mat-icon>
+            <span>Changer statut</span>
+          </button>
+          <mat-menu #statutMenu="matMenu">
+            <button mat-menu-item *ngFor="let statut of statutsOptions"
+                    (click)="updateStatut(projet, statut.value)">
+              {{ statut.label }}
+            </button>
+          </mat-menu>
+          <mat-divider></mat-divider>
+          <button mat-menu-item class="danger" (click)="confirmDelete(projet)">
+            <mat-icon>delete</mat-icon>
+            <span>Supprimer</span>
+          </button>
+        </mat-menu>
+      </div>
+
+      <p class="projet-desc">{{ projet.description }}</p>
+
+      <div class="projet-meta">
+        <span class="meta-item">
+          <mat-icon>category</mat-icon>
+          {{ typeLabels[projet.type] }}
+        </span>
+        <span class="meta-item">
+          <mat-icon>calendar_today</mat-icon>
+          {{ formatDate(projet.dateDebut) }}
+        </span>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span>Progression</span>
+          <span class="progress-value">{{ projet.progression }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="projet.progression"
+            [style.background]="getProgressColor(projet.progression)">
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span class="status-badge" [class]="getStatutClass(projet.statut)">
+          {{ statutLabels[projet.statut] }}
+        </span>
+        <div class="deadline" [class]="getDaysRemaining(projet.dateFin).class">
+          <mat-icon>schedule</mat-icon>
+          <span *ngIf="getDaysRemaining(projet.dateFin).value > 0">
+            {{ getDaysRemaining(projet.dateFin).value }} {{ getDaysRemaining(projet.dateFin).label }}
+          </span>
+          <span *ngIf="getDaysRemaining(projet.dateFin).value === 0">
+            {{ getDaysRemaining(projet.dateFin).label }}
+          </span>
+        </div>
+      </div>
+
+      <div class="card-team" *ngIf="projet.equipe && projet.equipe.length > 0">
+        <div class="team-avatars">
+          <div class="avatar" *ngFor="let membre of projet.equipe.slice(0, 3)"
+               [matTooltip]="membre.name">
+            {{ membre.name.charAt(0) }}
+          </div>
+          <div class="avatar more" *ngIf="projet.equipe.length > 3">
+            +{{ projet.equipe.length - 3 }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- List View -->
+  <div class="projets-table" *ngIf="!loading && viewMode === 'list' && filteredProjets.length > 0">
+    <div class="table-header">
+      <span class="col-ref">Référence</span>
+      <span class="col-name">Projet</span>
+      <span class="col-type">Type</span>
+      <span class="col-dates">Dates</span>
+      <span class="col-progress">Progression</span>
+      <span class="col-status">Statut</span>
+      <span class="col-actions"></span>
+    </div>
+
+    <div class="table-row" *ngFor="let projet of filteredProjets" (click)="viewProjet(projet)">
+      <span class="col-ref">{{ projet.reference }}</span>
+      <span class="col-name">
+        <strong>{{ projet.libelle }}</strong>
+        <small>{{ projet.description | slice:0:50 }}{{ projet.description.length > 50 ? '...' : '' }}</small>
+      </span>
+      <span class="col-type">{{ typeLabels[projet.type] }}</span>
+      <span class="col-dates">
+        {{ formatDate(projet.dateDebut) }} - {{ formatDate(projet.dateFin) }}
+      </span>
+      <span class="col-progress">
+        <div class="mini-progress">
+          <div class="mini-bar">
+            <div
+              class="mini-fill"
+              [style.width.%]="projet.progression"
+              [style.background]="getProgressColor(projet.progression)">
+            </div>
+          </div>
+          <span>{{ projet.progression }}%</span>
+        </div>
+      </span>
+      <span class="col-status">
+        <span class="status-badge" [class]="getStatutClass(projet.statut)">
+          {{ statutLabels[projet.statut] }}
+        </span>
+      </span>
+      <span class="col-actions" (click)="$event.stopPropagation()">
+        <button class="action-btn" [matMenuTriggerFor]="rowMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #rowMenu="matMenu">
+          <button mat-menu-item (click)="viewProjet(projet)">
+            <mat-icon>visibility</mat-icon>
+            <span>Voir</span>
+          </button>
+          <button mat-menu-item (click)="openProjetDialog(projet)">
+            <mat-icon>edit</mat-icon>
+            <span>Modifier</span>
+          </button>
+          <button mat-menu-item class="danger" (click)="confirmDelete(projet)">
+            <mat-icon>delete</mat-icon>
+            <span>Supprimer</span>
+          </button>
+        </mat-menu>
+      </span>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && filteredProjets.length === 0">
+    <mat-icon>folder_off</mat-icon>
+    <h3>Aucun projet trouvé</h3>
+    <p *ngIf="searchTerm || filterStatut || filterType">
+      Essayez de modifier vos filtres de recherche
+    </p>
+    <p *ngIf="!searchTerm && !filterStatut && !filterType">
+      Commencez par créer votre premier projet
+    </p>
+    <button class="btn-primary" (click)="openProjetDialog()">
+      <mat-icon>add</mat-icon>
+      Créer un projet
+    </button>
+  </div>
+</div>

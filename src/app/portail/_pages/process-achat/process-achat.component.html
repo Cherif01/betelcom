@@ -1,0 +1,855 @@
+<!-- process-achat.component.html -->
+<div class="app-body" [class.mobile]="isMobile">
+  <!-- Header moderne -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <div class="icon-box">
+          <mat-icon>shopping_cart</mat-icon>
+        </div>
+        <div class="header-text">
+          <h1>Demandes</h1>
+          <p>Achat & Requisition</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Desktop buttons -->
+        <ng-container *ngIf="!isMobile">
+          <button class="btn btn-warning" (click)="refreshCurrentTab()" [disabled]="isTabLoading(selectedTabIndex)"
+            matTooltip="Actualiser">
+            <mat-icon [class.spinning]="isTabLoading(selectedTabIndex)">refresh</mat-icon>
+            <span>Actualiser</span>
+          </button>
+          <button class="btn btn-blue" (click)="addDemande('ACHAT')" matTooltip="Créer une demande d'achat">
+            <mat-icon>add</mat-icon>
+            <span>ACHAT</span>
+          </button>
+          <button class="btn btn-red" (click)="addDemande('REQUISITION')">
+            <mat-icon>add</mat-icon>
+            <span>REQUISITION</span>
+          </button>
+        </ng-container>
+
+        <!-- Mobile buttons -->
+        <ng-container *ngIf="isMobile">
+          <button class="btn btn-warning btn-icon" (click)="refreshCurrentTab()"
+            [disabled]="isTabLoading(selectedTabIndex)">
+            <mat-icon [class.spinning]="isTabLoading(selectedTabIndex)">refresh</mat-icon>
+          </button>
+          <button class="btn btn-icon" [matMenuTriggerFor]="addMenu">
+            <mat-icon>add</mat-icon>
+          </button>
+        </ng-container>
+        <mat-menu #addMenu="matMenu">
+          <button mat-menu-item (click)="addDemande('ACHAT')">
+            <mat-icon class="text-primary">shopping_cart</mat-icon>
+            <span>Demande Achat</span>
+          </button>
+          <button mat-menu-item (click)="addDemande('REQUISITION')">
+            <mat-icon class="text-danger">receipt_long</mat-icon>
+            <span>Requisition</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+
+    <div class="search-container">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Rechercher..." />
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Tabs & Table -->
+  <div class="content-card">
+    <mat-tab-group [(selectedIndex)]="selectedTabIndex" (selectedIndexChange)="onTabChange($event)" class="elegant-tabs"
+      animationDuration="300ms">
+
+      <!-- Tab 1: Mes demandes -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="tab-item">
+            <mat-icon>folder</mat-icon>
+            <span>Mes demandes</span>
+            <span class="count-badge" *ngIf="getTabCount(0) > 0">{{ getTabCount(0) }}</span>
+          </div>
+        </ng-template>
+
+        <div class="tab-panel">
+          <div class="empty-container" *ngIf="!isTabLoading(0) && dataSource.data.length === 0">
+            <div class="empty-icon">
+              <mat-icon>folder_open</mat-icon>
+            </div>
+            <h3>Aucune demande</h3>
+            <p>Commencez par créer votre première demande</p>
+          </div>
+
+          <!-- Mobile Card View -->
+          <div class="mobile-cards" *ngIf="dataSource.data.length > 0 && isMobile">
+            <div class="demande-card" *ngFor="let element of dataSource.filteredData"
+              [class.card-processing]="isRowProcessing(element.id)">
+              <div class="card-header">
+                <div class="card-type" [class.type-achat]="element.type_demande === 'ACHAT'"
+                  [class.type-requisition]="element.type_demande === 'REQUISITION'">
+                  <mat-icon>{{ element.type_demande === 'ACHAT' ? 'shopping_cart' : 'receipt_long' }}</mat-icon>
+                  <span>{{ element.type_demande || 'ACHAT' }}</span>
+                </div>
+                <button mat-icon-button [matMenuTriggerFor]="cardMenu" class="card-menu-btn">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #cardMenu="matMenu">
+                  <button mat-menu-item (click)="viewDetails(element)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Voir détails</span>
+                  </button>
+                  <button mat-menu-item (click)="viewEvolution(element)">
+                    <mat-icon>timelapse</mat-icon>
+                    <span>Evolution</span>
+                  </button>
+                  <button mat-menu-item (click)="editRequete(element)" *ngIf="canEdit(element)">
+                    <mat-icon>edit</mat-icon>
+                    <span>Modifier</span>
+                  </button>
+                  <button mat-menu-item (click)="submitFromTable(element)" *ngIf="canSubmitFromTable(element)">
+                    <mat-icon class="text-success">send</mat-icon>
+                    <span class="text-success">Soumettre</span>
+                  </button>
+                  <button mat-menu-item (click)="deleteFunction(element.id)" *ngIf="canDelete(element)">
+                    <mat-icon class="text-danger">delete</mat-icon>
+                    <span class="text-danger">Supprimer</span>
+                  </button>
+                </mat-menu>
+              </div>
+              <div class="card-body">
+                <div class="card-ref">{{ element.reference }}</div>
+                <div class="card-desc">{{ element.description }}</div>
+                <div class="card-meta">
+                  <span class="meta-date">
+                    <mat-icon>schedule</mat-icon>
+                    {{ element.created_at | date:'dd/MM/yy' }}
+                  </span>
+                  <span class="meta-service" *ngIf="getServiceName(element) !== '-'">
+                    <mat-icon>business</mat-icon>
+                    {{ getServiceName(element) }}
+                  </span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="status-badge" [ngClass]="getStatutClass(element)">
+                  <mat-icon>{{ getStatutIcon(element) }}</mat-icon>
+                  {{ getStatutLabel(element) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Table View -->
+          <div class="table-container" [class.loading]="isTabLoading(0)" *ngIf="(dataSource.data.length > 0 || isTabLoading(0)) && !isMobile">
+            <!-- Skeleton loader dans le tableau -->
+            <div class="table-skeleton" *ngIf="isTabLoading(0) && dataSource.data.length === 0">
+              <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+                <div class="skeleton-cell skeleton-id"></div>
+                <div class="skeleton-cell skeleton-ref"></div>
+                <div class="skeleton-cell skeleton-type"></div>
+                <div class="skeleton-cell skeleton-desc"></div>
+                <div class="skeleton-cell skeleton-service"></div>
+                <div class="skeleton-cell skeleton-status"></div>
+                <div class="skeleton-cell skeleton-actions"></div>
+              </div>
+            </div>
+            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTable" *ngIf="dataSource.data.length > 0">
+
+              <ng-container matColumnDef="no">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>tag</mat-icon>
+                    <span>N°</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="id-badge">#{{ element.id }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="ref">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>receipt</mat-icon>
+                    <span>Référence</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="ref-cell">
+                    <span class="ref-badge">{{ element.reference }}</span>
+                    <span class="ref-date">{{ formatDate(element.created_at) }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>category</mat-icon>
+                    <span>Type</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="type-badge" [class.type-achat]="element.type_demande === 'ACHAT'"
+                    [class.type-requisition]="element.type_demande === 'REQUISITION'">
+                    <mat-icon>{{ element.type_demande === 'ACHAT' ? 'shopping_cart' : 'receipt_long' }}</mat-icon>
+                    {{ element.type_demande || 'ACHAT' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>description</mat-icon>
+                    <span>Description</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="desc-text" [matTooltip]="element.description">{{ element.description }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="service">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>business</mat-icon>
+                    <span>Service</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="service-badge" *ngIf="getServiceName(element) !== '-'">
+                    <mat-icon>domain</mat-icon>
+                    {{ getServiceName(element) }}
+                  </span>
+                  <span class="text-muted" *ngIf="getServiceName(element) === '-'">—</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="etat">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>info</mat-icon>
+                    <span>État</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="status-badge"
+                    [ngClass]="element.etat === 'encours' ? 'status-warning' : element.etat === 'rejeter' ? 'status-danger' : 'status-success'">
+                    <mat-icon>{{ element.etat === 'encours' ? 'hourglass_empty' : element.etat === 'rejeter' ? 'cancel'
+                      : 'check_circle' }}</mat-icon>
+                    {{ element.etat || 'En cours' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="statut">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>track_changes</mat-icon>
+                    <span>Statut</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="status-badge" [ngClass]="getStatutClass(element)">
+                    <mat-icon>{{ getStatutIcon(element) }}</mat-icon>
+                    {{ getStatutLabel(element) }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                  <div class="header-cell">
+                    <mat-icon>settings</mat-icon>
+                    <span>Actions</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="action-buttons-inline">
+                    <!-- Bouton Voir la facture -->
+                    <button class="btn-action-icon btn-view" (click)="viewDetails(element)"
+                      matTooltip="Voir la facture">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                    <!-- Bouton Evolution -->
+                    <button class="btn-action-icon btn-evolution" (click)="viewEvolution(element)"
+                      matTooltip="Voir l'évolution">
+                      <mat-icon>timelapse</mat-icon>
+                    </button>
+                    <!-- Bouton Soumettre (si brouillon avec détails) -->
+                    <button class="btn-action-icon btn-submit" *ngIf="canSubmitFromTable(element)"
+                      (click)="submitFromTable(element)" matTooltip="Soumettre la demande">
+                      <mat-icon>send</mat-icon>
+                    </button>
+                    <!-- Bouton Supprimer (si créateur et brouillon) -->
+                    <button class="btn-action-icon btn-delete" *ngIf="canDelete(element)"
+                      (click)="deleteFunction(element.id)" matTooltip="Supprimer">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                    <!-- Bouton Menu avec toutes les actions -->
+                    <button mat-icon-button [matMenuTriggerFor]="menuActions1" class="btn-action-menu"
+                      matTooltip="Plus d'actions">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menuActions1="matMenu" class="action-menu">
+                      <button mat-menu-item (click)="viewDetails(element)">
+                        <mat-icon class="text-info">visibility</mat-icon>
+                        <span>Voir la facture</span>
+                      </button>
+                      <button mat-menu-item (click)="viewEvolution(element)">
+                        <mat-icon>timelapse</mat-icon>
+                        <span>Evolution</span>
+                      </button>
+                      <button mat-menu-item (click)="editRequete(element)" *ngIf="canEdit(element)">
+                        <mat-icon class="text-warning">edit</mat-icon>
+                        <span>Modifier</span>
+                      </button>
+                      <button mat-menu-item (click)="submitFromTable(element)" *ngIf="canSubmitFromTable(element)">
+                        <mat-icon class="text-success">send</mat-icon>
+                        <span>Soumettre</span>
+                      </button>
+                      <mat-divider *ngIf="canDelete(element)"></mat-divider>
+                      <button mat-menu-item (click)="deleteFunction(element.id)" *ngIf="canDelete(element)">
+                        <mat-icon class="text-danger">delete</mat-icon>
+                        <span class="text-danger">Supprimer</span>
+                      </button>
+                    </mat-menu>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"
+                [class.row-processing]="isRowProcessing(row.id)"
+                [class.row-accepting]="getProcessingAction(row.id) === 'accepting'"
+                [class.row-rejecting]="getProcessingAction(row.id) === 'rejecting'"
+                [class.row-sending]="getProcessingAction(row.id) === 'sending'">
+              </tr>
+            </table>
+
+            <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons>
+            </mat-paginator>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Boîte de réception -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="tab-item">
+            <mat-icon>inbox</mat-icon>
+            <span>Boîte de réception</span>
+            <span class="count-badge" [class.empty]="getTabCount(1) === 0">{{ getTabCount(1) }}</span>
+          </div>
+        </ng-template>
+
+        <div class="tab-panel">
+          <div class="empty-container" *ngIf="!isTabLoading(1) && dataSource.data.length === 0">
+            <div class="empty-icon">
+              <mat-icon>inbox</mat-icon>
+            </div>
+            <h3>Boîte vide</h3>
+            <p>Aucune demande en attente</p>
+          </div>
+
+          <!-- Mobile Card View for Inbox -->
+          <div class="mobile-cards" *ngIf="dataSource.data.length > 0 && isMobile">
+            <div class="demande-card inbox-card" *ngFor="let element of dataSource.filteredData"
+              [class.card-processing]="isRowProcessing(element.id)">
+              <div class="card-header">
+                <div class="card-type" [class.type-achat]="element.type_demande === 'ACHAT'"
+                  [class.type-requisition]="element.type_demande === 'REQUISITION'">
+                  <mat-icon>{{ element.type_demande === 'ACHAT' ? 'shopping_cart' : 'receipt_long' }}</mat-icon>
+                  <span>{{ element.type_demande || 'ACHAT' }}</span>
+                </div>
+                <button mat-icon-button [matMenuTriggerFor]="inboxCardMenu" class="card-menu-btn">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #inboxCardMenu="matMenu">
+                  <button mat-menu-item (click)="viewDetails(element)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Voir détails</span>
+                  </button>
+                  <button mat-menu-item (click)="viewEvolution(element)">
+                    <mat-icon>timelapse</mat-icon>
+                    <span>Evolution</span>
+                  </button>
+                  <button mat-menu-item (click)="editRequete(element)" *ngIf="canEditInBoiteReception(element)">
+                    <mat-icon>edit</mat-icon>
+                    <span>Modifier</span>
+                  </button>
+                </mat-menu>
+              </div>
+              <div class="card-body">
+                <div class="card-ref">{{ element.reference }}</div>
+                <div class="card-desc">{{ element.description }}</div>
+                <div class="card-meta">
+                  <span class="meta-date">
+                    <mat-icon>schedule</mat-icon>
+                    {{ element.created_at | date:'dd/MM/yy' }}
+                  </span>
+                  <span class="meta-service" *ngIf="getServiceName(element) !== '-'">
+                    <mat-icon>business</mat-icon>
+                    {{ getServiceName(element) }}
+                  </span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="status-badge" [ngClass]="getStatutClass(element)">
+                  <mat-icon>{{ getStatutIcon(element) }}</mat-icon>
+                  {{ getStatutLabel(element) }}
+                </span>
+                <!-- Action buttons for inbox -->
+                <div class="card-actions" *ngIf="canValidate(element)">
+                  <button class="btn-accept" (click)="accepterDemande(element)"
+                    [disabled]="isRowProcessing(element.id)">
+                    <mat-icon>check</mat-icon>
+                  </button>
+                  <button class="btn-reject" (click)="rejeterDemande(element)" [disabled]="isRowProcessing(element.id)">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Table View for Inbox -->
+          <div class="table-container" [class.loading]="isTabLoading(1)" *ngIf="(dataSource.data.length > 0 || isTabLoading(1)) && !isMobile">
+            <!-- Skeleton loader dans le tableau -->
+            <div class="table-skeleton" *ngIf="isTabLoading(1) && dataSource.data.length === 0">
+              <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+                <div class="skeleton-cell skeleton-id"></div>
+                <div class="skeleton-cell skeleton-ref"></div>
+                <div class="skeleton-cell skeleton-type"></div>
+                <div class="skeleton-cell skeleton-desc"></div>
+                <div class="skeleton-cell skeleton-service"></div>
+                <div class="skeleton-cell skeleton-status"></div>
+                <div class="skeleton-cell skeleton-actions"></div>
+              </div>
+            </div>
+            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTable" *ngIf="dataSource.data.length > 0">
+
+              <ng-container matColumnDef="no">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>tag</mat-icon>
+                    <span>N°</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="id-badge">#{{ element.id }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="ref">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>receipt</mat-icon>
+                    <span>Référence</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="ref-cell">
+                    <span class="ref-badge">{{ element.reference }}</span>
+                    <span class="ref-date">{{ formatDate(element.created_at) }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>category</mat-icon>
+                    <span>Type</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="type-badge" [class.type-achat]="element.type_demande === 'ACHAT'"
+                    [class.type-requisition]="element.type_demande === 'REQUISITION'">
+                    <mat-icon>{{ element.type_demande === 'ACHAT' ? 'shopping_cart' : 'receipt_long' }}</mat-icon>
+                    {{ element.type_demande || 'ACHAT' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>description</mat-icon>
+                    <span>Description</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="desc-text" [matTooltip]="element.description">{{ element.description }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="service">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>business</mat-icon>
+                    <span>Service</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="service-badge" *ngIf="getServiceName(element) !== '-'">
+                    <mat-icon>domain</mat-icon>
+                    {{ getServiceName(element) }}
+                  </span>
+                  <span class="text-muted" *ngIf="getServiceName(element) === '-'">—</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="etat">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>info</mat-icon>
+                    <span>État</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="status-badge"
+                    [ngClass]="element.etat === 'encours' ? 'status-warning' : element.etat === 'rejeter' ? 'status-danger' : 'status-success'">
+                    <mat-icon>{{ element.etat === 'encours' ? 'hourglass_empty' : element.etat === 'rejeter' ? 'cancel'
+                      : 'check_circle' }}</mat-icon>
+                    {{ element.etat || 'En cours' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="statut">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>track_changes</mat-icon>
+                    <span>Statut</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="status-badge" [ngClass]="getStatutClass(element)">
+                    <mat-icon>{{ getStatutIcon(element) }}</mat-icon>
+                    {{ getStatutLabel(element) }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                  <div class="header-cell">
+                    <mat-icon>settings</mat-icon>
+                    <span>Actions</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="action-buttons-inline">
+                    <!-- Bouton Voir la facture (principal) -->
+                    <button class="btn-action-icon btn-view-primary" (click)="viewDetails(element)"
+                      matTooltip="Voir la facture et valider" [disabled]="isRowProcessing(element.id)">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                    <!-- Bouton Evolution -->
+                    <button class="btn-action-icon btn-evolution" (click)="viewEvolution(element)"
+                      matTooltip="Voir l'évolution" [disabled]="isRowProcessing(element.id)">
+                      <mat-icon>timelapse</mat-icon>
+                    </button>
+                    <!-- Bouton Menu avec toutes les actions -->
+                    <button mat-icon-button [matMenuTriggerFor]="menuActions2" class="btn-action-menu"
+                      matTooltip="Plus d'actions" [disabled]="isRowProcessing(element.id)">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menuActions2="matMenu" class="action-menu">
+                      <button mat-menu-item (click)="viewDetails(element)">
+                        <mat-icon class="text-info">visibility</mat-icon>
+                        <span>Voir la facture</span>
+                      </button>
+                      <button mat-menu-item (click)="viewEvolution(element)">
+                        <mat-icon>timelapse</mat-icon>
+                        <span>Evolution</span>
+                      </button>
+                      <button mat-menu-item (click)="editRequete(element)" *ngIf="canEditInBoiteReception(element)">
+                        <mat-icon class="text-warning">edit</mat-icon>
+                        <span>Modifier</span>
+                      </button>
+                      <mat-divider *ngIf="canValidate(element)"></mat-divider>
+                      <button mat-menu-item (click)="accepterDemande(element)" *ngIf="canValidate(element)">
+                        <mat-icon class="text-success">check_circle</mat-icon>
+                        <span class="text-success">Accepter</span>
+                      </button>
+                      <button mat-menu-item (click)="rejeterDemande(element)" *ngIf="canValidate(element)">
+                        <mat-icon class="text-danger">cancel</mat-icon>
+                        <span class="text-danger">Refuser</span>
+                      </button>
+                      <button mat-menu-item (click)="envoyerDemande(element)" *ngIf="canSend(element)">
+                        <mat-icon class="text-info">send</mat-icon>
+                        <span>Envoyer</span>
+                      </button>
+                    </mat-menu>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"
+                [class.row-processing]="isRowProcessing(row.id)"
+                [class.row-accepting]="getProcessingAction(row.id) === 'accepting'"
+                [class.row-rejecting]="getProcessingAction(row.id) === 'rejecting'"
+                [class.row-sending]="getProcessingAction(row.id) === 'sending'">
+              </tr>
+            </table>
+
+            <!-- Overlay pour ligne en cours de traitement -->
+            <div class="processing-overlay" *ngIf="processingRows.size > 0">
+              <div class="processing-message">
+                <mat-spinner diameter="24"></mat-spinner>
+                <span>Traitement en cours...</span>
+              </div>
+            </div>
+
+            <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons>
+            </mat-paginator>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 3: Historique -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <div class="tab-item">
+            <mat-icon>history</mat-icon>
+            <span>Historique</span>
+            <span class="count-badge" [class.empty]="getTabCount(2) === 0">{{ getTabCount(2) }}</span>
+          </div>
+        </ng-template>
+
+        <div class="tab-panel">
+          <div class="empty-container" *ngIf="!isTabLoading(2) && dataSource.data.length === 0">
+            <div class="empty-icon">
+              <mat-icon>history</mat-icon>
+            </div>
+            <h3>Aucun historique</h3>
+            <p>Aucune demande passée à afficher</p>
+          </div>
+
+          <!-- Mobile Card View for Historique -->
+          <div class="mobile-cards" *ngIf="dataSource.data.length > 0 && isMobile">
+            <div class="demande-card historique-card" *ngFor="let element of dataSource.filteredData">
+              <div class="card-header">
+                <div class="card-type" [class.type-achat]="element.type_demande === 'ACHAT'"
+                  [class.type-requisition]="element.type_demande === 'REQUISITION'">
+                  <mat-icon>{{ element.type_demande === 'ACHAT' ? 'shopping_cart' : 'receipt_long' }}</mat-icon>
+                  <span>{{ element.type_demande || 'ACHAT' }}</span>
+                </div>
+                <button mat-icon-button [matMenuTriggerFor]="historiqueCardMenu" class="card-menu-btn">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #historiqueCardMenu="matMenu">
+                  <button mat-menu-item (click)="viewDetails(element)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Voir détails</span>
+                  </button>
+                  <button mat-menu-item (click)="viewEvolution(element)">
+                    <mat-icon>timelapse</mat-icon>
+                    <span>Evolution</span>
+                  </button>
+                </mat-menu>
+              </div>
+              <div class="card-body">
+                <div class="card-ref">{{ element.reference }}</div>
+                <div class="card-desc">{{ element.description }}</div>
+                <div class="card-meta">
+                  <span class="meta-date">
+                    <mat-icon>schedule</mat-icon>
+                    {{ element.created_at | date:'dd/MM/yy' }}
+                  </span>
+                  <span class="meta-service" *ngIf="getServiceName(element) !== '-'">
+                    <mat-icon>business</mat-icon>
+                    {{ getServiceName(element) }}
+                  </span>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="status-badge" [ngClass]="getStatutClass(element)">
+                  <mat-icon>{{ getStatutIcon(element) }}</mat-icon>
+                  {{ getStatutLabel(element) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Table View for Historique -->
+          <div class="table-container" [class.loading]="isTabLoading(2)" *ngIf="(dataSource.data.length > 0 || isTabLoading(2)) && !isMobile">
+            <!-- Skeleton loader dans le tableau -->
+            <div class="table-skeleton" *ngIf="isTabLoading(2) && dataSource.data.length === 0">
+              <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+                <div class="skeleton-cell skeleton-id"></div>
+                <div class="skeleton-cell skeleton-ref"></div>
+                <div class="skeleton-cell skeleton-type"></div>
+                <div class="skeleton-cell skeleton-desc"></div>
+                <div class="skeleton-cell skeleton-service"></div>
+                <div class="skeleton-cell skeleton-status"></div>
+                <div class="skeleton-cell skeleton-actions"></div>
+              </div>
+            </div>
+            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTableHistorique" *ngIf="dataSource.data.length > 0">
+
+              <ng-container matColumnDef="no">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>tag</mat-icon>
+                    <span>N°</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="id-badge">#{{ element.id }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="ref">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>receipt</mat-icon>
+                    <span>Référence</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="ref-cell">
+                    <span class="ref-badge">{{ element.reference }}</span>
+                    <span class="ref-date">{{ formatDate(element.created_at) }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>category</mat-icon>
+                    <span>Type</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="type-badge" [class.type-achat]="element.type_demande === 'ACHAT'"
+                    [class.type-requisition]="element.type_demande === 'REQUISITION'">
+                    <mat-icon>{{ element.type_demande === 'ACHAT' ? 'shopping_cart' : 'receipt_long' }}</mat-icon>
+                    {{ element.type_demande || 'ACHAT' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>description</mat-icon>
+                    <span>Description</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="desc-text" [matTooltip]="element.description">{{ element.description }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="service">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>business</mat-icon>
+                    <span>Service</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="service-badge" *ngIf="getServiceName(element) !== '-'">
+                    <mat-icon>domain</mat-icon>
+                    {{ getServiceName(element) }}
+                  </span>
+                  <span class="text-muted" *ngIf="getServiceName(element) === '-'">—</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="etat">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>info</mat-icon>
+                    <span>État</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="status-badge"
+                    [ngClass]="element.etat === 'encours' ? 'status-warning' : element.etat === 'rejeter' ? 'status-danger' : 'status-success'">
+                    <mat-icon>{{ element.etat === 'encours' ? 'hourglass_empty' : element.etat === 'rejeter' ? 'cancel'
+                      : 'check_circle' }}</mat-icon>
+                    {{ element.etat || 'En cours' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="statut">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <div class="header-cell">
+                    <mat-icon>track_changes</mat-icon>
+                    <span>Statut</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="status-badge" [ngClass]="getStatutClass(element)">
+                    <mat-icon>{{ getStatutIcon(element) }}</mat-icon>
+                    {{ getStatutLabel(element) }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>
+                  <div class="header-cell">
+                    <mat-icon>settings</mat-icon>
+                    <span>Actions</span>
+                  </div>
+                </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="action-buttons-inline">
+                    <!-- Bouton Voir détails -->
+                    <button class="btn-action-icon btn-view" (click)="viewDetails(element)"
+                      matTooltip="Voir les détails">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                    <!-- Bouton Evolution -->
+                    <button class="btn-action-icon btn-evolution" (click)="viewEvolution(element)"
+                      matTooltip="Voir l'évolution">
+                      <mat-icon>timelapse</mat-icon>
+                    </button>
+                    <!-- Bouton Menu avec toutes les actions -->
+                    <button mat-icon-button [matMenuTriggerFor]="menuActions3" class="btn-action-menu"
+                      matTooltip="Plus d'actions">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menuActions3="matMenu" class="action-menu">
+                      <button mat-menu-item (click)="viewDetails(element)">
+                        <mat-icon class="text-info">visibility</mat-icon>
+                        <span>Voir les détails</span>
+                      </button>
+                      <button mat-menu-item (click)="viewEvolution(element)">
+                        <mat-icon>timelapse</mat-icon>
+                        <span>Evolution</span>
+                      </button>
+                    </mat-menu>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row">
+              </tr>
+            </table>
+
+            <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons>
+            </mat-paginator>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
+</div>

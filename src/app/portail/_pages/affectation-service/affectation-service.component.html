@@ -1,0 +1,174 @@
+<div class="affectation-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Affectations</h1>
+      <p class="page-subtitle">
+        <mat-icon>assignment_ind</mat-icon>
+        Gestion des affectations utilisateurs aux services
+      </p>
+    </div>
+    <button class="btn-primary" (click)="addAffectation()">
+      <mat-icon>person_add</mat-icon>
+      Nouvelle affectation
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <mat-icon>groups</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ dataSource.data.length }}</span>
+        <span class="stat-label">Total affectations</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <mat-icon>business</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ getUniqueServicesCount() }}</span>
+        <span class="stat-label">Services actifs</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ getUniqueUsersCount() }}</span>
+        <span class="stat-label">Utilisateurs affectés</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter -->
+  <div class="filters-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher par nom, service..."
+        (keyup)="applyFilter($event)"
+        #searchInput />
+      <button class="clear-btn" *ngIf="searchInput.value" (click)="searchInput.value = ''; applyFilter($event)">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="filter-group">
+      <select [(ngModel)]="filterService" (ngModelChange)="applyServiceFilter()">
+        <option value="">Tous les services</option>
+        <option *ngFor="let service of uniqueServices" [value]="service">
+          {{ service }}
+        </option>
+      </select>
+
+      <button
+        class="btn-icon"
+        [class.active]="filterService"
+        (click)="clearFilters()"
+        matTooltip="Réinitialiser les filtres">
+        <mat-icon>filter_alt_off</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <span>Chargement des affectations...</span>
+  </div>
+
+  <!-- Affectations List -->
+  <div class="affectations-list" *ngIf="!loading && filteredData.length > 0">
+    <div class="list-header">
+      <span class="col-user">Utilisateur</span>
+      <span class="col-service">Service</span>
+      <span class="col-status">Statut</span>
+      <span class="col-actions text-center">Actions</span>
+    </div>
+
+    <div class="affectation-card" *ngFor="let item of paginatedData">
+      <div class="col-user">
+        <div class="user-avatar">
+          {{ getInitials(item.user?.name) }}
+        </div>
+        <div class="user-info">
+          <strong>{{ item.user?.name }}</strong>
+          <span class="user-phone">
+            <mat-icon>phone</mat-icon>
+            {{ item.user?.telephone || 'Non renseigné' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="col-service">
+        <div class="service-badge">
+          <mat-icon>business</mat-icon>
+          <div class="service-info">
+            <span class="service-name">{{ item.service?.libelle }}</span>
+            <span class="service-ref">{{ item.service?.reference }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-status">
+        <span class="status-badge active">
+          <mat-icon>check_circle</mat-icon>
+          Actif
+        </span>
+      </div>
+
+      <div class="col-actions">
+        <button class="action-btn edit" matTooltip="Modifier l'affectation" (click)="editAffectation(item)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button class="action-btn danger" matTooltip="Supprimer l'affectation" (click)="deleteFunction(item.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-section" *ngIf="!loading && filteredData.length > 0">
+    <div class="pagination-info">
+      Affichage {{ paginationStart + 1 }} - {{ paginationEnd }} sur {{ filteredData.length }}
+    </div>
+    <div class="pagination-controls">
+      <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(1)">
+        <mat-icon>first_page</mat-icon>
+      </button>
+      <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <span class="page-info">Page {{ currentPage }} / {{ totalPages }}</span>
+      <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+      <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(totalPages)">
+        <mat-icon>last_page</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && filteredData.length === 0">
+    <mat-icon>assignment_ind</mat-icon>
+    <h3>Aucune affectation trouvée</h3>
+    <p *ngIf="filterService || searchInput.value">
+      Essayez de modifier vos filtres de recherche
+    </p>
+    <p *ngIf="!filterService && !searchInput.value">
+      Commencez par créer votre première affectation
+    </p>
+    <button class="btn-primary" (click)="addAffectation()">
+      <mat-icon>person_add</mat-icon>
+      Créer une affectation
+    </button>
+  </div>
+</div>

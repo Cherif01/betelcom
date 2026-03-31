@@ -1,0 +1,42 @@
+<!-- Fullscreen wrapper for categories selection page -->
+<div class="fullscreen-wrapper" *ngIf="isCategoriesPage">
+  <router-outlet></router-outlet>
+</div>
+
+<!-- Normal layout with sidebar and navbar -->
+<div class="stock-wrapper" [class.sidebar-open]="sidebarOpen" *ngIf="!isCategoriesPage">
+  <!-- Navbar -->
+  <app-stock-navbar
+    [isSidebarOpen]="sidebarOpen"
+    [selectedCategory]="selectedCategory"
+    (toggleSidebar)="toggleSidebar()">
+  </app-stock-navbar>
+
+  <div class="stock-container">
+    <!-- Sidebar -->
+    <app-stock-sidebar
+      [isOpen]="sidebarOpen"
+      [selectedCategory]="selectedCategory"
+      (closeSidebarEvent)="closeSidebar()">
+    </app-stock-sidebar>
+
+    <!-- Main Content -->
+    <main class="stock-main" [class.sidebar-collapsed]="!sidebarOpen">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+
+      <!-- Footer -->
+      <footer class="stock-footer">
+        <p>&copy; 2024 Gestion de Stock - Tous droits réservés</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Mobile Overlay -->
+  <div
+    class="mobile-overlay"
+    [class.visible]="sidebarOpen && isMobile"
+    (click)="closeSidebar()">
+  </div>
+</div>

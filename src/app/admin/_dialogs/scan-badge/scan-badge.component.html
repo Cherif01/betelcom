@@ -1,0 +1,12 @@
+<div class="scanner-column">
+  <h2 class="scanner-title text-uppercase">🔍 Scanner votre badge</h2>
+
+  <div id="reader">Cliquez sur d&#233;marrer pour scanner votre badge</div>
+  <p *ngIf="loading" class="loading-spinner">Chargement du scanner...</p>
+
+  <div class="scanner-buttons">
+    <button class="start-btn" (click)="startScan()">Démarrer</button>
+    <button class="stop-btn" (click)="stopScan()">Arrêter</button>
+    <button class="switch-btn" (click)="switchCamera()">Changer de caméra</button>
+  </div>
+</div>

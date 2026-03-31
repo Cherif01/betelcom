@@ -1,0 +1,101 @@
+<!-- Bouton imprimer -->
+<div class="toolbar no-print m-2">
+  <button mat-flat-button color="primary" (click)="printBulletin()">
+    <mat-icon>print</mat-icon> Imprimer le bulletin
+  </button>
+</div>
+
+<div class="bulletin-a4" id="print-section">
+  <!-- En-tête entreprise -->
+  <div class="header-enterprise">
+    <img [src]="entreprise.logo" alt="Logo entreprise" class="logo" />
+    <div class="entreprise-infos">
+      <h1>{{ entreprise.nom }}</h1>
+      <p>{{ entreprise.adresse }}</p>
+      <p>Tél: {{ entreprise.telephone }} | Email: {{ entreprise.email }}</p>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Infos salarié -->
+  <div class="header-personnel" *ngIf="Employe">
+    <img [src]="Employe.photo" alt="photo" class="photo" />
+    <div class="infos">
+      <h2>{{ Employe.prenom }} {{ Employe.nom }}</h2>
+      <p><strong>Matricule :</strong> {{ Employe.code_employee }}</p>
+      <!-- <p>
+        <strong>Département :</strong>
+        {{
+        Employe.departements?.find(d => d.status_affectation === 1)?.departement?.libelle || 'N/A'
+        }}
+      </p>
+      <p>
+        <strong>Fonction :</strong>
+        {{
+        Employe.fonctions?.find(f => f.status_fonction === 1)?.libelle || 'N/A'
+        }}
+      </p> -->
+      <p><strong>Date d’embauche :</strong> {{ Employe.date_embauche }}</p>
+      <p><strong>Date de naissance :</strong> {{ Employe.date_naissance }}</p>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Revenus -->
+  <h3 class="section-title">Revenus</h3>
+  <table class="table">
+    <tr>
+      <th>Description</th>
+      <th>Montant (GNF)</th>
+    </tr>
+    <tr>
+      <td>Salaire de base</td>
+      <td>{{ Employe.latestContrat?.salaire_base | number }}</td>
+    </tr>
+    <tr *ngFor="let prime of Employe.primes">
+      <td>{{ prime.libelle }}</td>
+      <td>{{ prime.montant | number }}</td>
+    </tr>
+  </table>
+
+  <!-- Cotisations -->
+  <h3 class="section-title">Cotisations & Taxes</h3>
+  <table class="table">
+    <tr>
+      <th>Description</th>
+      <th>Montant (GNF)</th>
+    </tr>
+    <tr>
+      <td>CNSS (5%)</td>
+      <td>- {{ Employe.cnss || 0 | number }}</td>
+    </tr>
+    <tr>
+      <td>Impôt (10%)</td>
+      <td>- {{ Employe.impot || 0 | number }}</td>
+    </tr>
+    <tr>
+      <td>ONFP (3%)</td>
+      <td>- {{ Employe.impot || 0 | number }}</td>
+    </tr>
+    <tr>
+      <td>Côtisation Patronale (10%)</td>
+      <td>- {{ Employe.impot || 0 | number }}</td>
+    </tr>
+  </table>
+
+  <!-- Résumé -->
+  <div class="resume">
+    <p><strong>Salaire brut :</strong> {{ brut | number }} GNF</p>
+    <p><strong>Total cotisations :</strong> - {{ totalCotisations | number }} GNF</p>
+    <h2><strong>Net à payer :</strong> {{ net | number }} GNF</h2>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Pied -->
+  <div class="footer text-right">
+    <!-- <p><strong>Signature</strong> ____________________</p> -->
+  </div>
+</div>

@@ -1,0 +1,481 @@
+// === VARIABLES BETELCOM ===
+$orange: #e8871a;
+$orange-dark: #c46a0a;
+$orange-light: #fff3e0;
+$blue-dark: #1a2b4a;
+$blue-mid: #2d4a7a;
+$gray-line: #cbd5e1;
+$gray-bg: #f8fafc;
+$gray-light: #f1f5f9;
+$text-main: #1e293b;
+$text-muted: #64748b;
+$white: #ffffff;
+
+// === DIALOG CONTAINER ===
+.dialog-container {
+  max-height: 95vh;
+  overflow-y: auto;
+}
+
+// === DIALOG ACTIONS ===
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 20px;
+  background: $gray-bg;
+  border-bottom: 1px solid $gray-line;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+// === WRAPPER ===
+.fiche-wrapper {
+  display: flex;
+  justify-content: center;
+  background: $gray-bg;
+  padding: 20px 16px;
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+}
+
+// === CARTE PRINCIPALE (A4) ===
+.fiche-card {
+  width: 210mm;
+  min-height: auto;
+  max-height: 290mm;
+  background: $white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  border: 3px solid $blue-dark;
+  border-top: 5px solid $blue-dark;
+}
+
+// === HEADER ===
+.fiche-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid $gray-line;
+  background: linear-gradient(135deg, $white 70%, $orange-light 100%);
+}
+
+.logo-zone {
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+
+  .logo-bete {
+    color: $blue-dark;
+  }
+  .logo-com {
+    color: $orange;
+  }
+}
+
+.logo-signal {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin-left: 2px;
+  vertical-align: middle;
+
+  span {
+    display: block;
+    width: 3px;
+    background: $orange;
+    border-radius: 1px;
+    &:nth-child(1) { height: 5px; }
+    &:nth-child(2) { height: 8px; }
+    &:nth-child(3) { height: 11px; }
+  }
+}
+
+.fiche-title-zone {
+  text-align: right;
+}
+
+.fiche-title {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: $blue-dark;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+.title-underline {
+  height: 2px;
+  background: linear-gradient(90deg, $orange, $orange-dark);
+  margin-left: auto;
+  width: 50%;
+}
+
+// === BODY ===
+.fiche-body {
+  padding: 20px 24px;
+}
+
+// === INFO GRID ===
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 24px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: $gray-light;
+  border-radius: 8px;
+  border-left: 3px solid $orange;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.info-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: $text-muted;
+}
+
+.info-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-main;
+
+  &.highlight {
+    color: $blue-dark;
+    font-weight: 700;
+  }
+}
+
+// === SECTION TITLE ===
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: $blue-dark;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid $gray-line;
+}
+
+// === TOTAL BANNER ===
+.total-banner {
+  margin-bottom: 20px;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, $blue-dark 0%, $blue-mid 100%);
+  border-radius: 8px;
+  border-left: 5px solid $orange;
+}
+
+.total-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.total-banner .total-label {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.total-banner .total-value {
+  font-size: 28px;
+  font-weight: 900;
+  color: $orange;
+  letter-spacing: 1px;
+}
+
+// === TABLEAU DES DEMANDES ===
+.demandes-section {
+  margin-bottom: 16px;
+}
+
+.demandes-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+
+  thead {
+    tr {
+      background: $blue-dark;
+    }
+    th {
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+      color: $white;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+
+      &.col-num { width: 30px; text-align: center; }
+      &.col-ref { width: 140px; }
+      &.col-desc { }
+      &.col-montant { width: 100px; text-align: right; }
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid $gray-line;
+
+      &:nth-child(even) {
+        background: $gray-light;
+      }
+
+      &:hover {
+        background: $orange-light;
+      }
+    }
+
+    td {
+      padding: 6px 10px;
+      color: $text-main;
+
+      &.col-num { text-align: center; color: $text-muted; }
+      &.col-ref { font-weight: 600; color: $blue-dark; }
+      &.col-desc {
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      &.col-montant { text-align: right; font-weight: 600; }
+    }
+  }
+
+}
+
+// === DIVIDER ===
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, $orange 0%, $gray-line 50%, transparent 100%);
+  margin: 16px 0;
+}
+
+// === SIGNATURES TABLE ===
+.signatures-section {
+  margin-bottom: 16px;
+}
+
+.signatures-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+
+  thead {
+    tr {
+      background: $blue-dark;
+    }
+    th {
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 700;
+      color: $white;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+
+      &.col-role { width: 25%; }
+      &.col-name { width: 30%; }
+      &.col-date { width: 20%; }
+      &.col-signature { width: 25%; text-align: center; }
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid $gray-line;
+
+      &:nth-child(even) {
+        background: $gray-light;
+      }
+    }
+
+    td {
+      padding: 10px 12px;
+      color: $text-main;
+      vertical-align: middle;
+
+      &.col-role {
+        font-weight: 700;
+        color: $orange-dark;
+        text-transform: uppercase;
+        font-size: 10px;
+        letter-spacing: 0.5px;
+      }
+
+      &.col-name {
+        font-weight: 700;
+        color: $blue-dark;
+        font-size: 12px;
+      }
+
+      &.col-date {
+        color: $text-muted;
+        font-size: 10px;
+      }
+
+      &.col-signature {
+        .sig-zone {
+          height: 35px;
+          border: 1px dashed $gray-line;
+          border-radius: 4px;
+          background: $white;
+        }
+      }
+    }
+  }
+}
+
+// === BENEFICIAIRE ===
+.beneficiaire-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba($orange, 0.1) 0%, rgba($orange, 0.05) 100%);
+  border-radius: 6px;
+  border: 1px solid rgba($orange, 0.3);
+}
+
+.benef-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.benef-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: $orange-dark;
+}
+
+.benef-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: $blue-dark;
+}
+
+.benef-date {
+  font-size: 10px;
+  color: $text-muted;
+}
+
+.benef-sig {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+
+  .sig-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: $text-muted;
+  }
+
+  .sig-zone {
+    height: 35px;
+    border: 1px dashed $gray-line;
+    border-radius: 4px;
+    background: $white;
+  }
+}
+
+// === FOOTER ===
+.fiche-footer {
+  background: $blue-dark;
+  padding: 10px 24px;
+  text-align: center;
+
+  p {
+    font-size: 8px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0;
+    letter-spacing: 0.3px;
+  }
+}
+
+// === NO PRINT ===
+.no-print {
+  @media print {
+    display: none !important;
+  }
+}
+
+// === PRINT ===
+@media print {
+  .dialog-container {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .fiche-wrapper {
+    padding: 0;
+    background: white;
+  }
+
+  .fiche-card {
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none;
+    border: 3px solid $blue-dark !important;
+    border-top: 5px solid $blue-dark !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .total-banner {
+    background: linear-gradient(135deg, $blue-dark 0%, $blue-mid 100%) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .demandes-table {
+    thead tr {
+      background: $blue-dark !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+
+  .signatures-table {
+    thead tr {
+      background: $blue-dark !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+
+  .fiche-footer {
+    background: $blue-dark !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

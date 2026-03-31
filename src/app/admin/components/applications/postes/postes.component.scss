@@ -1,0 +1,21 @@
+.card {
+  ._title {
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  table {
+    th {
+      font-weight: 600;
+      background: #f8f9fa;
+    }
+    td {
+      vertical-align: middle;
+    }
+  }
+
+  mat-chip {
+    font-size: 0.85rem;
+    text-transform: capitalize;
+  }
+}

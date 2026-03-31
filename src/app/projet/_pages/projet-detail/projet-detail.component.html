@@ -1,0 +1,295 @@
+<div class="projet-detail-container" *ngIf="!loading && projet">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <button class="btn-back" (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-content">
+        <span class="projet-ref">{{ projet.reference }}</span>
+        <h1 class="page-title">{{ projet.libelle }}</h1>
+        <div class="projet-meta">
+          <span class="meta-item">
+            <mat-icon>category</mat-icon>
+            {{ typeLabels[projet.type] }}
+          </span>
+          <span class="meta-item">
+            <mat-icon>calendar_today</mat-icon>
+            {{ formatDate(projet.dateDebut) }} - {{ formatDate(projet.dateFin) }}
+          </span>
+          <span class="status-badge" [class]="getStatutClass(projet.statut)">
+            {{ statutProjetLabels[projet.statut] }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" (click)="editProjet()">
+        <mat-icon>edit</mat-icon>
+        Modifier
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Overview -->
+  <div class="progress-overview">
+    <div class="progress-card">
+      <div class="progress-circle" [style.--progress]="projet.progression + '%'" [style.--color]="getProgressColor(projet.progression)">
+        <span class="progress-value">{{ projet.progression }}%</span>
+      </div>
+      <div class="progress-info">
+        <h4>Progression globale</h4>
+        <p>{{ projet.etapes.length || 0 }} étape(s) • {{ taches.length }} tâche(s)</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <mat-icon>checklist</mat-icon>
+        <div class="stat-content">
+          <span class="stat-value">{{ getCompletedEtapes() }}/{{ projet.etapes.length || 0 }}</span>
+          <span class="stat-label">Étapes terminées</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <mat-icon>task_alt</mat-icon>
+        <div class="stat-content">
+          <span class="stat-value">{{ getCompletedTaches() }}/{{ taches.length }}</span>
+          <span class="stat-label">Tâches terminées</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <mat-icon>payments</mat-icon>
+        <div class="stat-content">
+          <span class="stat-value">{{ formatMontant(projet.budget) }}</span>
+          <span class="stat-label">Budget</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description -->
+  <div class="description-section" *ngIf="projet.description">
+    <h3>Description</h3>
+    <p>{{ projet.description }}</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-container">
+    <div class="tabs-header">
+      <button class="tab-btn" [class.active]="activeTab === 0" (click)="activeTab = 0">
+        <mat-icon>account_tree</mat-icon>
+        Étapes & Sous-étapes
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 1" (click)="activeTab = 1">
+        <mat-icon>assignment</mat-icon>
+        Tâches libres
+      </button>
+    </div>
+
+    <!-- Tab: Étapes -->
+    <div class="tab-content" *ngIf="activeTab === 0">
+      <div class="section-header">
+        <h3>Étapes du projet</h3>
+        <button class="btn-add" (click)="addEtape()">
+          <mat-icon>add</mat-icon>
+          Ajouter une étape
+        </button>
+      </div>
+
+      <div class="etapes-list" *ngIf="projet.etapes && projet.etapes.length > 0">
+        <div class="etape-card" *ngFor="let etape of projet.etapes; let i = index">
+          <div class="etape-header">
+            <div class="etape-number">{{ i + 1 }}</div>
+            <div class="etape-info">
+              <h4>{{ etape.libelle }}</h4>
+              <p class="etape-desc" *ngIf="etape.description">{{ etape.description }}</p>
+              <div class="etape-meta">
+                <span class="meta-item" *ngIf="etape.dateDebut">
+                  <mat-icon>event</mat-icon>
+                  {{ formatDate(etape.dateDebut) }}
+                  <span *ngIf="etape.dateFin"> - {{ formatDate(etape.dateFin) }}</span>
+                </span>
+                <span class="status-badge small" [class]="getStatutClass(etape.statut)">
+                  {{ statutTacheLabels[etape.statut] }}
+                </span>
+              </div>
+            </div>
+            <div class="etape-progress">
+              <div class="mini-progress-circle" [style.--progress]="etape.progression + '%'" [style.--color]="getProgressColor(etape.progression)">
+                {{ etape.progression }}%
+              </div>
+            </div>
+            <div class="etape-actions">
+              <button class="action-btn" matTooltip="Ajouter sous-étape" (click)="addSousEtape(etape)">
+                <mat-icon>add_task</mat-icon>
+              </button>
+              <button class="action-btn" [matMenuTriggerFor]="etapeMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #etapeMenu="matMenu">
+                <button mat-menu-item (click)="editEtape(etape)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Modifier</span>
+                </button>
+                <button mat-menu-item class="danger" (click)="deleteEtape(etape)">
+                  <mat-icon>delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </div>
+          </div>
+
+          <!-- Sous-étapes -->
+          <div class="sous-etapes-list" *ngIf="etape.sousEtapes && etape.sousEtapes.length > 0">
+            <div class="sous-etape-item" *ngFor="let sousEtape of etape.sousEtapes"
+                 [class.completed]="sousEtape.statut === 'termine'">
+              <button class="check-btn"
+                      [class.checked]="sousEtape.statut === 'termine'"
+                      (click)="completeSousEtape(etape, sousEtape)"
+                      [disabled]="sousEtape.statut === 'termine'">
+                <mat-icon>{{ sousEtape.statut === 'termine' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              </button>
+              <div class="sous-etape-content">
+                <span class="sous-etape-title">{{ sousEtape.libelle }}</span>
+                <span class="sous-etape-desc" *ngIf="sousEtape.description">{{ sousEtape.description }}</span>
+                <div class="completed-info" *ngIf="sousEtape.completePar">
+                  <mat-icon>verified_user</mat-icon>
+                  Complété par {{ sousEtape.completePar.name }} le {{ formatDateTime(sousEtape.completeLe!) }}
+                </div>
+              </div>
+              <span class="status-badge tiny" [class]="getStatutClass(sousEtape.statut)">
+                {{ statutTacheLabels[sousEtape.statut] }}
+              </span>
+            </div>
+          </div>
+
+          <div class="empty-sous-etapes" *ngIf="!etape.sousEtapes || etape.sousEtapes.length === 0">
+            <mat-icon>checklist</mat-icon>
+            <span>Aucune sous-étape</span>
+            <button class="btn-link" (click)="addSousEtape(etape)">Ajouter une sous-étape</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="!projet.etapes || projet.etapes.length === 0">
+        <mat-icon>account_tree</mat-icon>
+        <h4>Aucune étape définie</h4>
+        <p>Ajoutez des étapes pour structurer votre projet</p>
+        <button class="btn-primary" (click)="addEtape()">
+          <mat-icon>add</mat-icon>
+          Ajouter une étape
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab: Tâches libres -->
+    <div class="tab-content" *ngIf="activeTab === 1">
+      <div class="section-header">
+        <h3>Tâches du projet</h3>
+        <button class="btn-add" (click)="addTache()">
+          <mat-icon>add</mat-icon>
+          Ajouter une tâche
+        </button>
+      </div>
+
+      <div class="taches-list" *ngIf="taches.length > 0">
+        <div class="tache-card" *ngFor="let tache of taches" [class.completed]="tache.statut === 'termine'">
+          <div class="tache-header">
+            <button class="check-btn"
+                    [class.checked]="tache.statut === 'termine'"
+                    (click)="completeTache(tache)"
+                    [disabled]="tache.statut === 'termine'">
+              <mat-icon>{{ tache.statut === 'termine' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            </button>
+            <div class="tache-info">
+              <h4>{{ tache.libelle }}</h4>
+              <p class="tache-desc" *ngIf="tache.description">{{ tache.description }}</p>
+              <div class="tache-meta">
+                <span class="priority-badge" [class]="prioriteColors[tache.priorite]">
+                  {{ prioriteLabels[tache.priorite] }}
+                </span>
+                <span class="meta-item" *ngIf="tache.dateEcheance">
+                  <mat-icon>schedule</mat-icon>
+                  {{ formatDate(tache.dateEcheance) }}
+                </span>
+                <span class="meta-item" *ngIf="tache.assigneA">
+                  <mat-icon>person</mat-icon>
+                  {{ tache.assigneA.name }}
+                </span>
+              </div>
+            </div>
+            <div class="tache-status">
+              <button class="status-dropdown" [matMenuTriggerFor]="statutTacheMenu">
+                <span class="status-badge" [class]="getStatutClass(tache.statut)">
+                  {{ statutTacheLabels[tache.statut] }}
+                </span>
+                <mat-icon>expand_more</mat-icon>
+              </button>
+              <mat-menu #statutTacheMenu="matMenu">
+                <button mat-menu-item (click)="updateTacheStatut(tache, 'a_faire')">À faire</button>
+                <button mat-menu-item (click)="updateTacheStatut(tache, 'en_cours')">En cours</button>
+                <button mat-menu-item (click)="updateTacheStatut(tache, 'en_revue')">En revue</button>
+                <button mat-menu-item (click)="updateTacheStatut(tache, 'termine')">Terminé</button>
+                <button mat-menu-item (click)="updateTacheStatut(tache, 'bloque')">Bloqué</button>
+              </mat-menu>
+            </div>
+            <div class="tache-actions">
+              <button class="action-btn" matTooltip="Ajouter sous-tâche" (click)="addTache(tache.id)">
+                <mat-icon>add_task</mat-icon>
+              </button>
+              <button class="action-btn" [matMenuTriggerFor]="tacheMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #tacheMenu="matMenu">
+                <button mat-menu-item class="danger" (click)="deleteTache(tache)">
+                  <mat-icon>delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </div>
+          </div>
+
+          <!-- Completed info -->
+          <div class="completed-info" *ngIf="tache.completePar">
+            <mat-icon>verified_user</mat-icon>
+            Complété par {{ tache.completePar.name }} le {{ formatDateTime(tache.completeLe!) }}
+          </div>
+
+          <!-- Sous-tâches -->
+          <div class="sous-taches-list" *ngIf="tache.sousTaches && tache.sousTaches.length > 0">
+            <div class="sous-tache-item" *ngFor="let sousTache of tache.sousTaches"
+                 [class.completed]="sousTache.statut === 'termine'">
+              <button class="check-btn small"
+                      [class.checked]="sousTache.statut === 'termine'"
+                      (click)="completeTache(sousTache)"
+                      [disabled]="sousTache.statut === 'termine'">
+                <mat-icon>{{ sousTache.statut === 'termine' ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+              </button>
+              <span class="sous-tache-title">{{ sousTache.libelle }}</span>
+              <span class="status-badge tiny" [class]="getStatutClass(sousTache.statut)">
+                {{ statutTacheLabels[sousTache.statut] }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="taches.length === 0">
+        <mat-icon>assignment</mat-icon>
+        <h4>Aucune tâche</h4>
+        <p>Ajoutez des tâches pour suivre l'avancement du projet</p>
+        <button class="btn-primary" (click)="addTache()">
+          <mat-icon>add</mat-icon>
+          Ajouter une tâche
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-state" *ngIf="loading">
+  <div class="spinner"></div>
+  <span>Chargement du projet...</span>
+</div>

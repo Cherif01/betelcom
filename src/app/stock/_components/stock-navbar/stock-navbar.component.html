@@ -1,0 +1,86 @@
+<nav class="stock-navbar">
+  <div class="navbar-container">
+    <!-- Left Section -->
+    <div class="navbar-left">
+      <!-- Hamburger Menu Button -->
+      <button class="hamburger-btn" (click)="onToggleSidebar()" [class.active]="isSidebarOpen">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <div class="brand">
+        <div class="brand-logo-wrapper">
+          <div class="brand-logo-fallback">
+            <mat-icon>inventory</mat-icon>
+          </div>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Gestion de Stock</span>
+          <span class="brand-subtitle">Inventaire & Suivi</span>
+        </div>
+      </div>
+
+      <!-- Category Badge -->
+      <div class="category-badge" *ngIf="selectedCategory" (click)="changeCategory()" [style.--category-color]="selectedCategory.color">
+        <div class="category-icon">
+          <mat-icon>{{ selectedCategory.icon }}</mat-icon>
+        </div>
+        <span class="category-name">{{ selectedCategory.name }}</span>
+        <mat-icon class="change-icon">swap_horiz</mat-icon>
+      </div>
+    </div>
+
+    <!-- Center Section - Search -->
+    <div class="navbar-center">
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Rechercher un article..." />
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="navbar-right">
+      <!-- User Profile -->
+      <button class="profile-btn" [matMenuTriggerFor]="userMenu">
+        <div class="profile-avatar">
+          <img src="public/logo.png" alt="Avatar"
+            onerror="this.src='https://ui-avatars.com/api/?name=User&background=11998e&color=fff'" />
+          <span class="online-indicator"></span>
+        </div>
+        <div class="profile-info">
+          <span class="profile-name">{{ userName }}</span>
+          <span class="profile-role">{{ userRole }}</span>
+        </div>
+        <mat-icon class="arrow-icon">expand_more</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu" class="custom-menu user-menu">
+        <div class="user-menu-header">
+          <div class="user-avatar-large">
+            <img src="public/logo.png" alt="Avatar"
+              onerror="this.src='https://ui-avatars.com/api/?name=User&background=11998e&color=fff'" />
+          </div>
+          <div class="user-details">
+            <h4>{{ userName }}</h4>
+            <p>{{ userEmail }}</p>
+          </div>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item routerLink="/apps">
+          <mat-icon>apps</mat-icon>
+          <span>Applications</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>settings</mat-icon>
+          <span>Paramètres</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()" class="logout-btn">
+          <mat-icon>logout</mat-icon>
+          <span>Déconnexion</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</nav>

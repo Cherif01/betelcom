@@ -1,0 +1,98 @@
+.training-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .header-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #673ab7;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #6b7280;
+    }
+  }
+
+  .close-btn {
+    color: #6b7280;
+
+    &:hover {
+      color: #374151;
+    }
+  }
+}
+
+mat-dialog-content {
+  padding: 20px !important;
+  overflow-y: auto;
+}
+
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+
+  .half {
+    flex: 1;
+  }
+}
+
+.full {
+  width: 100%;
+}
+
+.half {
+  flex: 1;
+}
+
+mat-dialog-actions {
+  padding: 12px 20px !important;
+  border-top: 1px solid #e5e7eb;
+  gap: 10px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    mat-spinner {
+      margin-right: 4px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

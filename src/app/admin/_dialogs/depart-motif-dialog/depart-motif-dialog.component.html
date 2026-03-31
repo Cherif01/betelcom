@@ -1,0 +1,63 @@
+<div class="depart-motif-dialog">
+  <div class="dialog-header">
+    <div class="warning-icon">
+      <mat-icon>schedule</mat-icon>
+    </div>
+    <h2 mat-dialog-title>Départ anticipé</h2>
+    <p class="subtitle">Il est {{ data.currentTime }} - Heure de fin normale : 17h30</p>
+  </div>
+
+  <mat-dialog-content>
+    <div class="employee-info">
+      <mat-icon>person</mat-icon>
+      <span>{{ data.employeeName }}</span>
+    </div>
+
+    <p class="info-message">
+      Vous quittez avant l'heure normale de fin de journée.
+      Veuillez indiquer le motif de votre départ anticipé.
+    </p>
+
+    <form [formGroup]="form">
+      <mat-form-field appearance="outline" class="w-100 mb-3">
+        <mat-label>Motif du départ</mat-label>
+        <mat-select formControlName="motif">
+          @for (option of motifOptions; track option.value) {
+            <mat-option [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-error *ngIf="form.get('motif')?.hasError('required')">
+          Veuillez sélectionner un motif
+        </mat-error>
+      </mat-form-field>
+
+      @if (isAutreSelected()) {
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Précisez le motif</mat-label>
+          <textarea
+            matInput
+            formControlName="motifDetail"
+            rows="3"
+            placeholder="Décrivez la raison de votre départ..."
+          ></textarea>
+          <mat-error *ngIf="form.get('motifDetail')?.hasError('required')">
+            Veuillez préciser le motif
+          </mat-error>
+        </mat-form-field>
+      }
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button class="cancel-btn" (click)="onCancel()">
+      <mat-icon>close</mat-icon>
+      Annuler
+    </button>
+    <button mat-flat-button color="warn" class="confirm-btn" (click)="onConfirm()">
+      <mat-icon>logout</mat-icon>
+      Confirmer le départ
+    </button>
+  </mat-dialog-actions>
+</div>

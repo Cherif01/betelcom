@@ -1,0 +1,214 @@
+.bulletin-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 10mm;
+  margin: auto;
+  background: white;
+  color: #333;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+
+  /* En-tête entreprise */
+  .header-enterprise {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border-bottom: 3px solid #035397;
+    padding-bottom: 8px;
+
+    .logo {
+      width: 90px;
+      height: auto;
+    }
+
+    .entreprise-infos {
+      text-align: right;
+
+      h1 {
+        margin: 0;
+        color: #035397;
+        font-size: 1.6rem;
+        font-weight: bold;
+      }
+
+      p {
+        margin: 2px 0;
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  /* Infos personnel */
+  .header-personnel {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin: 20px 0;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fafafa;
+
+    .photo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #035397;
+    }
+
+    .infos {
+      h2 {
+        margin: 0;
+        font-size: 1.3rem;
+        color: #035397;
+        font-weight: bold;
+      }
+      p {
+        margin: 3px 0;
+        font-size: 0.95rem;
+      }
+      strong {
+        color: #0000009f;
+      }
+    }
+  }
+
+  /* Titres des sections */
+  .section-title {
+    margin-top: 20px;
+    margin-bottom: 10px;
+    color: #fff;
+    background: #035397;
+    padding: 6px 10px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    border-radius: 4px;
+  }
+
+  /* Tableaux */
+  .table {
+    width: 100%;
+    margin-bottom: 18px;
+    border-collapse: collapse;
+    border: 1px solid #ccc;
+
+    th,
+    td {
+      padding: 8px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #f0f4fa;
+      font-weight: bold;
+      color: #035397;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafafa;
+    }
+
+    tr:hover td {
+      background: #f5faff;
+    }
+  }
+
+  /* Résumé Net à payer */
+  .resume {
+    margin-top: 20px;
+    text-align: right;
+    border: 2px solid #035397;
+    border-radius: 6px;
+    padding: 12px;
+    background: #f9fbff;
+
+    p {
+      margin: 4px 0;
+      font-size: 0.95rem;
+    }
+
+    h2 {
+      margin-top: 8px;
+      color: #2e7d32;
+      font-size: 1.3rem;
+      font-weight: bold;
+    }
+  }
+
+  /* Pied */
+  .footer {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+
+    p {
+      border-top: 1px solid #333;
+      padding-top: 15px;
+      width: 33.33%;
+      text-align: center;
+    }
+  }
+}
+
+/* Toolbar (non imprimée) */
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+/* Styles impression A4 */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  html {
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+
+  .bulletin-a4 {
+    box-shadow: none;
+    border: none;
+    page-break-after: always;
+  }
+}
+
+.bulletin-a4 {
+  position: relative;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 20mm;
+  margin: auto;
+  background: transparent;
+  font-family: "Arial", sans-serif;
+  color: #333;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+
+  /* FILIGRANE */
+  &::before {
+    content: "BETELCOM";
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-30deg);
+    font-size: 9rem;
+    font-weight: bold;
+    color: rgba(3, 83, 151, 0.08); // Bleu clair, transparent
+    white-space: nowrap;
+    z-index: 1000; // reste derrière
+    pointer-events: none; // pas cliquable
+  }
+
+  /* contenu normal au-dessus */
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+}

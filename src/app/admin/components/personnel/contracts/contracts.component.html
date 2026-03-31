@@ -1,0 +1,322 @@
+<div class="app-body">
+  <div class="page-container">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">description</mat-icon>
+        <div>
+          <h1 class="page-title">Gestion des Contrats</h1>
+          <p class="page-subtitle">Suivi des contrats de travail</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="openAddContractDialog()">
+          <mat-icon>add_circle</mat-icon>
+          Nouveau contrat
+        </button>
+        <button mat-stroked-button color="primary" (click)="exportToExcel()">
+          <mat-icon>table_chart</mat-icon>
+          Excel
+        </button>
+        <button mat-stroked-button color="accent" (click)="printList()">
+          <mat-icon>print</mat-icon>
+          Imprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><mat-icon>people</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.total }}</div>
+          <div class="stat-label">Total Employés</div>
+        </div>
+      </div>
+      <div class="stat-card stat-actif">
+        <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.actifs }}</div>
+          <div class="stat-label">Contrats Actifs</div>
+        </div>
+      </div>
+      <div class="stat-card stat-depasse">
+        <div class="stat-icon"><mat-icon>schedule</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.depasses }}</div>
+          <div class="stat-label">Échéance Dépassée</div>
+        </div>
+      </div>
+      <div class="stat-card stat-expire">
+        <div class="stat-icon"><mat-icon>cancel</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.expires }}</div>
+          <div class="stat-label">Contrats Expirés</div>
+        </div>
+      </div>
+      <div class="stat-card stat-sans">
+        <div class="stat-icon"><mat-icon>help_outline</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.sansContrat }}</div>
+          <div class="stat-label">Sans Contrat</div>
+        </div>
+      </div>
+      <div class="stat-card stat-urgent">
+        <div class="stat-icon"><mat-icon>warning</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.expirantBientot }}</div>
+          <div class="stat-label">Expire sous 30j</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLEAU AVEC ONGLETS -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher...</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Nom, type, lieu..." />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+        <div class="results-info">
+          <mat-icon>info</mat-icon>
+          <span *ngIf="activeTab === 0">{{ dataSourceActifs.filteredData.length || 0 }} contrat(s) actif(s)</span>
+          <span *ngIf="activeTab === 1">{{ dataSourceExpires.filteredData.length || 0 }} contrat(s) expiré(s)</span>
+        </div>
+      </div>
+
+      <!-- Onglets -->
+      <mat-tab-group (selectedIndexChange)="onTabChange($event)" class="contracts-tabs">
+        <!-- Onglet Contrats Actifs -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon success">check_circle</mat-icon>
+            <span>Contrats Actifs</span>
+            <span class="tab-badge success">{{ dataSourceActifs.data.length }}</span>
+          </ng-template>
+
+          <div class="table-container">
+            <table mat-table [dataSource]="dataSourceActifs" class="contracts-table">
+              <!-- Employé -->
+              <ng-container matColumnDef="employe">
+                <th mat-header-cell *matHeaderCellDef>Employé</th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="employee-cell">
+                    <img [src]="element.photo" class="employee-avatar" alt="photo" />
+                    <div class="employee-info">
+                      <strong>{{ element.prenom }} {{ element.nom }}</strong>
+                      <small>{{ element.code_employee }}</small>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Département / Fonction -->
+              <ng-container matColumnDef="departement_fonction">
+                <th mat-header-cell *matHeaderCellDef>Département / Fonction</th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="dept-fonction-cell">
+                    <span class="dept-name">{{ element.departements?.[0]?.departement?.libelle || '-' }}</span>
+                    <span class="fonction-name">{{ element.fonctions?.[0]?.fonction?.libelle || '-' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Type -->
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-type">{{ element.latestContrat?.libelle }}</span>
+                </td>
+              </ng-container>
+
+              <!-- Lieu -->
+              <ng-container matColumnDef="lieu_affectation">
+                <th mat-header-cell *matHeaderCellDef>Lieu</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.latestContrat?.lieu_affectation || '-' }}
+                </td>
+              </ng-container>
+
+              <!-- Date début -->
+              <ng-container matColumnDef="date_debut">
+                <th mat-header-cell *matHeaderCellDef>Début</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.latestContrat?.date_debut | date: 'dd/MM/yyyy' }}
+                </td>
+              </ng-container>
+
+              <!-- Date fin -->
+              <ng-container matColumnDef="date_fin">
+                <th mat-header-cell *matHeaderCellDef>Fin</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.latestContrat?.date_fin | date: 'dd/MM/yyyy' }}
+                </td>
+              </ng-container>
+
+              <!-- Échéance -->
+              <ng-container matColumnDef="echeance">
+                <th mat-header-cell *matHeaderCellDef>Échéance</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="echeance-badge" [ngClass]="{
+                    'echeance-ok': element.latestContrat?.jours > 30,
+                    'echeance-warning': element.latestContrat?.jours <= 30
+                  }">
+                    {{ element.latestContrat?.jours }} jours
+                  </span>
+                </td>
+              </ng-container>
+
+              <!-- Actions -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+                <td mat-cell *matCellDef="let element" class="text-center actions-cell">
+                  <button mat-icon-button class="btn-view" matTooltip="Voir la fiche contrat"
+                          (click)="printContractFiche(element)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button class="btn-edit" matTooltip="Modifier le contrat"
+                          (click)="editContract(element)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+            </table>
+
+            <div class="empty-state" *ngIf="dataSourceActifs.data.length === 0">
+              <div class="empty-icon"><mat-icon>check_circle</mat-icon></div>
+              <h3>Aucun contrat actif</h3>
+              <p>Tous les contrats sont expirés ou dépassés</p>
+            </div>
+          </div>
+
+          <mat-paginator #paginatorActifs [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons>
+          </mat-paginator>
+        </mat-tab>
+
+        <!-- Onglet Contrats Expirés/Dépassés -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon danger">cancel</mat-icon>
+            <span>Contrats Expirés</span>
+            <span class="tab-badge danger">{{ dataSourceExpires.data.length }}</span>
+          </ng-template>
+
+          <div class="table-container">
+            <table mat-table [dataSource]="dataSourceExpires" class="contracts-table">
+              <!-- Employé -->
+              <ng-container matColumnDef="employe">
+                <th mat-header-cell *matHeaderCellDef>Employé</th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="employee-cell">
+                    <img [src]="element.photo" class="employee-avatar" alt="photo" />
+                    <div class="employee-info">
+                      <strong>{{ element.prenom }} {{ element.nom }}</strong>
+                      <small>{{ element.code_employee }}</small>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Département / Fonction -->
+              <ng-container matColumnDef="departement_fonction">
+                <th mat-header-cell *matHeaderCellDef>Département / Fonction</th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="dept-fonction-cell">
+                    <span class="dept-name">{{ element.departements?.[0]?.departement?.libelle || '-' }}</span>
+                    <span class="fonction-name">{{ element.fonctions?.[0]?.fonction?.libelle || '-' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Type -->
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-type">{{ element.latestContrat?.libelle }}</span>
+                </td>
+              </ng-container>
+
+              <!-- Lieu -->
+              <ng-container matColumnDef="lieu_affectation">
+                <th mat-header-cell *matHeaderCellDef>Lieu</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.latestContrat?.lieu_affectation || '-' }}
+                </td>
+              </ng-container>
+
+              <!-- Date début -->
+              <ng-container matColumnDef="date_debut">
+                <th mat-header-cell *matHeaderCellDef>Début</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.latestContrat?.date_debut | date: 'dd/MM/yyyy' }}
+                </td>
+              </ng-container>
+
+              <!-- Date fin -->
+              <ng-container matColumnDef="date_fin">
+                <th mat-header-cell *matHeaderCellDef>Fin</th>
+                <td mat-cell *matCellDef="let element">
+                  {{ element.latestContrat?.date_fin | date: 'dd/MM/yyyy' }}
+                </td>
+              </ng-container>
+
+              <!-- Échéance -->
+              <ng-container matColumnDef="echeance">
+                <th mat-header-cell *matHeaderCellDef>Échéance</th>
+                <td mat-cell *matCellDef="let element">
+                  <ng-container *ngIf="isContratDepasse(element)">
+                    <span class="echeance-badge echeance-depasse">
+                      <mat-icon>schedule</mat-icon>
+                      Dépassé de {{ element.latestContrat?.jours * -1 }} j
+                    </span>
+                  </ng-container>
+                  <ng-container *ngIf="element.latestContrat?.status_contrat !== 1">
+                    <span class="echeance-badge echeance-danger">
+                      Expiré
+                    </span>
+                  </ng-container>
+                </td>
+              </ng-container>
+
+              <!-- Actions -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+                <td mat-cell *matCellDef="let element" class="text-center actions-cell">
+                  <button mat-icon-button class="btn-view" matTooltip="Voir la fiche contrat"
+                          (click)="printContractFiche(element)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button class="btn-edit" matTooltip="Modifier le contrat"
+                          (click)="editContract(element)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button class="btn-renew-urgent" matTooltip="Renouveler le contrat"
+                          (click)="openAddContractDialog(element)">
+                    <mat-icon>autorenew</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+            </table>
+
+            <div class="empty-state" *ngIf="dataSourceExpires.data.length === 0">
+              <div class="empty-icon"><mat-icon>celebration</mat-icon></div>
+              <h3>Aucun contrat expiré</h3>
+              <p>Tous les contrats sont à jour</p>
+            </div>
+          </div>
+
+          <mat-paginator #paginatorExpires [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons>
+          </mat-paginator>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  </div>
+</div>

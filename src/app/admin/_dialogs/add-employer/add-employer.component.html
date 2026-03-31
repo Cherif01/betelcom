@@ -1,0 +1,246 @@
+<div class="employee-dialog" @fadeSlide>
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>{{ isEditMode ? 'edit' : 'person_add' }}</mat-icon>
+    </div>
+    <div class="header-titles">
+      <h2>{{ isEditMode ? 'Modifier l\'Employé' : 'Nouvel Employé' }}</h2>
+      <p>{{ isEditMode ? 'Mettre à jour les informations' : 'Enregistrer un nouveau collaborateur' }}</p>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Content -->
+  <div class="dialog-body" @staggerIn>
+    <form [formGroup]="employeForm" class="form-layout">
+      <!-- Left Column: Photo + Coordonnées -->
+      <div class="left-column">
+        <!-- Photo Section -->
+        <div class="photo-section">
+          <div class="photo-container" @photoAnimation>
+            <div class="photo-wrapper" *ngIf="photoPreview">
+              <img [src]="photoPreview" alt="Photo employé" class="photo-preview">
+              <button type="button" class="remove-photo-btn" (click)="removePhoto()" matTooltip="Supprimer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <div class="photo-placeholder" *ngIf="!photoPreview">
+              <div class="initials-avatar">{{ getInitials() }}</div>
+            </div>
+          </div>
+          <input type="file" accept="image/*" #fileInput hidden (change)="onFileSelected($event)">
+          <button type="button" class="upload-btn" (click)="fileInput.click()">
+            <mat-icon>add_a_photo</mat-icon>
+            <span>{{ photoPreview ? 'Changer' : 'Ajouter photo' }}</span>
+          </button>
+        </div>
+
+        <!-- Section: Coordonnées -->
+        <div class="form-section coordonnees-section">
+          <div class="section-header">
+            <mat-icon>contact_phone</mat-icon>
+            <span>Coordonnées</span>
+          </div>
+          <div class="section-content">
+            <div class="form-field">
+              <label>Téléphone</label>
+              <div class="input-wrapper">
+                <mat-icon>phone</mat-icon>
+                <input type="tel" formControlName="telephone" placeholder="+224 6XX XXX XXX">
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Email</label>
+              <div class="input-wrapper">
+                <mat-icon>email</mat-icon>
+                <input type="email" formControlName="email" placeholder="email@exemple.com">
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Nationalité</label>
+              <div class="input-wrapper">
+                <mat-icon>flag</mat-icon>
+                <input type="text" formControlName="nationality" placeholder="Nationalité">
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Pays</label>
+              <div class="input-wrapper">
+                <mat-icon>public</mat-icon>
+                <input type="text" formControlName="pays" placeholder="Pays">
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Ville</label>
+              <div class="input-wrapper">
+                <mat-icon>location_city</mat-icon>
+                <input type="text" formControlName="ville" placeholder="Ville">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Identité & Situation Professionnelle -->
+      <div class="right-column">
+        <!-- Section: Identité -->
+        <div class="form-section">
+          <div class="section-header">
+            <mat-icon>badge</mat-icon>
+            <span>Identité</span>
+          </div>
+          <div class="section-content">
+            <div class="form-row">
+              <div class="form-field">
+                <label>Code employé</label>
+                <div class="input-wrapper">
+                  <mat-icon>tag</mat-icon>
+                  <input type="text" formControlName="code_employee" placeholder="Auto-généré si vide">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Genre <span class="required">*</span></label>
+                <div class="genre-selector">
+                  <button type="button" *ngFor="let g of genres" class="genre-btn"
+                    [class.active]="employeForm.get('genre')?.value === g.value"
+                    (click)="employeForm.patchValue({genre: g.value})">
+                    <mat-icon>{{ g.icon }}</mat-icon>
+                    <span>{{ g.label }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Prénom <span class="required">*</span></label>
+                <div class="input-wrapper">
+                  <mat-icon>person_outline</mat-icon>
+                  <input type="text" formControlName="prenom" placeholder="Prénom">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Nom <span class="required">*</span></label>
+                <div class="input-wrapper">
+                  <mat-icon>person</mat-icon>
+                  <input type="text" formControlName="nom" placeholder="Nom de famille">
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Date de naissance</label>
+                <div class="input-wrapper">
+                  <mat-icon>cake</mat-icon>
+                  <input type="date" formControlName="date_naissance">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Situation matrimoniale</label>
+                <div class="input-wrapper select-wrapper">
+                  <mat-icon>favorite</mat-icon>
+                  <select formControlName="situation_matrimoniale">
+                    <option value="">Sélectionner...</option>
+                    <option *ngFor="let s of situationsMatrimoniales" [value]="s.value">{{ s.label }}</option>
+                  </select>
+                  <mat-icon class="select-arrow">expand_more</mat-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Situation Professionnelle -->
+        <div class="form-section">
+          <div class="section-header">
+            <mat-icon>work</mat-icon>
+            <span>Situation Professionnelle</span>
+          </div>
+          <div class="section-content">
+            <div class="form-row">
+              <div class="form-field">
+                <label>Département</label>
+                <div class="input-wrapper select-wrapper">
+                  <mat-icon>corporate_fare</mat-icon>
+                  <select formControlName="departement_id">
+                    <option value="">Sélectionner...</option>
+                    <option *ngFor="let dep of listeDepartement" [value]="dep.id">{{ dep.libelle }}</option>
+                  </select>
+                  <mat-icon class="select-arrow">expand_more</mat-icon>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Fonction</label>
+                <div class="input-wrapper select-wrapper">
+                  <mat-icon>badge</mat-icon>
+                  <select formControlName="fonction_id">
+                    <option value="">Sélectionner...</option>
+                    <option *ngFor="let f of listeFonction" [value]="f.id">{{ f.libelle }}</option>
+                  </select>
+                  <mat-icon class="select-arrow">expand_more</mat-icon>
+                </div>
+              </div>
+            </div>
+            <!-- Statut d'emploi et État: uniquement en mode création -->
+            <div class="form-row" *ngIf="!isEditMode">
+              <div class="form-field">
+                <label>Statut d'emploi</label>
+                <div class="input-wrapper select-wrapper">
+                  <mat-icon>label</mat-icon>
+                  <select formControlName="status_emplois_id">
+                    <option value="">Sélectionner...</option>
+                    <option *ngFor="let s of listeStatut" [value]="s.id">{{ s.libelle }}</option>
+                  </select>
+                  <mat-icon class="select-arrow">expand_more</mat-icon>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>État</label>
+                <div class="input-wrapper select-wrapper">
+                  <mat-icon>toggle_on</mat-icon>
+                  <select formControlName="etat">
+                    <option *ngFor="let e of etats" [value]="e.value">{{ e.label }}</option>
+                  </select>
+                  <mat-icon class="select-arrow">expand_more</mat-icon>
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Date d'embauche</label>
+                <div class="input-wrapper">
+                  <mat-icon>event</mat-icon>
+                  <input type="date" formControlName="date_embauche">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Mobilité / Aptitude</label>
+                <div class="input-wrapper select-wrapper">
+                  <mat-icon>accessibility_new</mat-icon>
+                  <select formControlName="mobility">
+                    <option value="">Sélectionner...</option>
+                    <option *ngFor="let m of mobilites" [value]="m.value">{{ m.label }}</option>
+                  </select>
+                  <mat-icon class="select-arrow">expand_more</mat-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Actions -->
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button class="btn-cancel" (click)="close()">
+      Annuler
+    </button>
+    <button class="btn-save" [disabled]="employeForm.invalid || submitting" (click)="saveEmploye()">
+      <mat-icon>{{ submitting ? 'hourglass_empty' : (isEditMode ? 'save' : 'person_add') }}</mat-icon>
+      <span>{{ submitting ? 'Enregistrement...' : (isEditMode ? 'Enregistrer les modifications' : 'Enregistrer l\'employé') }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>

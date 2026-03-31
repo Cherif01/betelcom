@@ -1,0 +1,831 @@
+<div class="fiche-employer-page">
+  <!-- Loader -->
+  <div *ngIf="loading" class="loader">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- Access Denied -->
+  <div *ngIf="!loading && !canAccess" class="access-denied">
+    <mat-icon>lock</mat-icon>
+    <h2>Acces Restreint</h2>
+    <p>Cette page est reservee au DG et DGA.</p>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon> Retour
+    </button>
+  </div>
+
+  <!-- Employee Not Found -->
+  <div *ngIf="!loading && canAccess && !employee" class="not-found">
+    <mat-icon>person_off</mat-icon>
+    <h2>Employe non trouve</h2>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon> Retour
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && canAccess && employee" class="page-container">
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button mat-icon-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-info">
+        <h1>{{ employee.prenom }} {{ employee.nom }}</h1>
+        <span>{{ employee.code_employee }}</span>
+      </div>
+      <button mat-icon-button (click)="toggleMobileMenu()">
+        <mat-icon>{{ mobileMenuOpen ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" [class.open]="mobileMenuOpen" (click)="mobileMenuOpen = false"></div>
+
+    <!-- Mobile Menu -->
+    <nav class="mobile-menu" [class.open]="mobileMenuOpen">
+      <a *ngFor="let item of menuSections"
+         class="mobile-menu-item"
+         [class.active]="activeSection === item.id"
+         (click)="setSection(item.id)">
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+        <span class="badge" *ngIf="getBadgeCount(item.id) > 0">{{ getBadgeCount(item.id) }}</span>
+      </a>
+    </nav>
+
+    <!-- Content Area -->
+    <main class="content-area">
+
+      <!-- ========== APERCU ========== -->
+      <section *ngIf="activeSection === 'overview'" class="section">
+        <div class="section-title">
+          <mat-icon>dashboard</mat-icon>
+          <h2>Vue d'ensemble</h2>
+        </div>
+
+        <!-- Profile Card -->
+        <div class="profile-card">
+          <img [src]="employee.photo || avatarDefault" alt="Photo" class="avatar" (error)="employee.photo = null" />
+          <div class="profile-details">
+            <h3>{{ employee.prenom }} {{ employee.nom }}</h3>
+            <p class="job">{{ employee.fonction?.libelle || 'Non affecte' }}</p>
+            <p class="dept">{{ employee.departement?.libelle || 'Non affecte' }}</p>
+            <span class="status-badge" [class.active]="employee.etat === 'En service' || employee.etat === 'Actif'">
+              {{ employee.etat || 'N/A' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <mat-icon>badge</mat-icon>
+            <div class="stat-info">
+              <span class="value">{{ employee.code_employee }}</span>
+              <span class="label">Matricule</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <mat-icon>workspace_premium</mat-icon>
+            <div class="stat-info">
+              <span class="value">{{ getAnciennete().years }} ans {{ getAnciennete().months }} mois</span>
+              <span class="label">Anciennete</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <mat-icon>payments</mat-icon>
+            <div class="stat-info">
+              <span class="value">{{ (employee.contrat?.salaire_base || 0) | number }} GNF</span>
+              <span class="label">Salaire Base</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <mat-icon>assignment</mat-icon>
+            <div class="stat-info">
+              <span class="value">{{ employee.contrat?.libelle || 'N/A' }}</span>
+              <span class="label">Type Contrat</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+          <div class="qs-item" (click)="setSection('pointages')">
+            <span class="number">{{ pointages.length }}</span>
+            <span class="label">Pointages</span>
+          </div>
+          <div class="qs-item" (click)="setSection('conges')">
+            <span class="number">{{ conges.length }}</span>
+            <span class="label">Conges</span>
+          </div>
+          <div class="qs-item" (click)="setSection('paies')">
+            <span class="number">{{ paies.length }}</span>
+            <span class="label">Bulletins</span>
+          </div>
+          <div class="qs-item" (click)="setSection('missions')">
+            <span class="number">{{ missions.length }}</span>
+            <span class="label">Missions</span>
+          </div>
+          <div class="qs-item warning" (click)="setSection('sanctions')">
+            <span class="number">{{ sanctions.length }}</span>
+            <span class="label">Sanctions</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== INFORMATIONS PERSONNELLES (Format A4) ========== -->
+      <section *ngIf="activeSection === 'info'" class="section">
+        <div class="section-title">
+          <mat-icon>person</mat-icon>
+          <h2>Fiche d'Identification</h2>
+          <button mat-icon-button class="print-btn" (click)="printContract()">
+            <mat-icon>print</mat-icon>
+          </button>
+        </div>
+
+        <div class="a4-document">
+          <div class="doc-header">
+            <div class="company-info">
+              <h3>REPUBLIQUE DE GUINEE</h3>
+              <p>Travail - Justice - Solidarite</p>
+            </div>
+            <div class="doc-title">
+              <h2>FICHE D'IDENTIFICATION</h2>
+              <span>DU PERSONNEL</span>
+            </div>
+          </div>
+
+          <div class="fiche-body">
+            <!-- Photo + Infos principales -->
+            <div class="fiche-header-row">
+              <div class="photo-section">
+                <img [src]="employee.photo || avatarDefault" alt="Photo" (error)="employee.photo = null" />
+                <div class="matricule-badge">{{ employee.code_employee }}</div>
+              </div>
+              <div class="main-info">
+                <h2>{{ employee.prenom }} {{ employee.nom }}</h2>
+                <div class="fonction-dept">
+                  <span class="fonction">{{ employee.fonction?.libelle || 'Non affecte' }}</span>
+                  <span class="dept">{{ employee.departement?.libelle }}</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-pill" [class.active]="employee.etat === 'En service' || employee.etat === 'Actif'">
+                    {{ employee.etat || 'N/A' }}
+                  </span>
+                  <span class="anciennete">
+                    <mat-icon>schedule</mat-icon>
+                    {{ getAnciennete().years }} an(s) {{ getAnciennete().months }} mois d'anciennete
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Informations detaillees -->
+            <div class="info-sections">
+              <div class="info-section">
+                <h4><mat-icon>person</mat-icon> ETAT CIVIL</h4>
+                <table class="info-table">
+                  <tr><td>Nom complet</td><td>{{ employee.prenom }} {{ employee.nom }}</td></tr>
+                  <tr><td>Genre</td><td>{{ employee.genre === 'M' ? 'Masculin' : employee.genre === 'F' ? 'Feminin' : 'N/A' }}</td></tr>
+                  <tr><td>Date de naissance</td><td>{{ employee.date_naissance | date:'dd/MM/yyyy' }}</td></tr>
+                  <tr><td>Lieu de naissance</td><td>{{ employee.lieu_naissance || 'N/A' }}</td></tr>
+                  <tr><td>Nationalite</td><td>{{ employee.nationality || 'Guineenne' }}</td></tr>
+                  <tr><td>Situation matrimoniale</td><td>{{ employee.situation_matrimoniale || 'N/A' }}</td></tr>
+                  <tr><td>Nombre d'enfants</td><td>{{ employee.nombre_enfants || 0 }}</td></tr>
+                </table>
+              </div>
+
+              <div class="info-section">
+                <h4><mat-icon>contact_phone</mat-icon> COORDONNEES</h4>
+                <table class="info-table">
+                  <tr><td>Telephone</td><td>{{ employee.telephone || 'N/A' }}</td></tr>
+                  <tr><td>Email</td><td>{{ employee.email || 'N/A' }}</td></tr>
+                  <tr><td>Adresse</td><td>{{ employee.adresse || 'N/A' }}</td></tr>
+                  <tr><td>Ville</td><td>{{ employee.ville || 'N/A' }}</td></tr>
+                  <tr><td>Personne a contacter</td><td>{{ employee.contact_urgence || 'N/A' }}</td></tr>
+                  <tr><td>Tel. urgence</td><td>{{ employee.tel_urgence || 'N/A' }}</td></tr>
+                </table>
+              </div>
+
+              <div class="info-section">
+                <h4><mat-icon>work</mat-icon> SITUATION PROFESSIONNELLE</h4>
+                <table class="info-table">
+                  <tr><td>Matricule</td><td><strong>{{ employee.code_employee }}</strong></td></tr>
+                  <tr><td>Departement</td><td>{{ employee.departement?.libelle || 'Non affecte' }}</td></tr>
+                  <tr><td>Fonction</td><td>{{ employee.fonction?.libelle || 'Non affecte' }}</td></tr>
+                  <tr><td>Date d'embauche</td><td>{{ employee.date_embauche | date:'dd/MM/yyyy' }}</td></tr>
+                  <tr><td>Type de contrat</td><td>{{ employee.contrat?.status_emplois?.libelle || 'N/A' }}</td></tr>
+                  <tr><td>Salaire de base</td><td><strong>{{ (employee.contrat?.salaire_base || 0) | number }} GNF</strong></td></tr>
+                  <tr><td>Lieu d'affectation</td><td>{{ employee.contrat?.lieu_affectation || 'N/A' }}</td></tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="doc-footer">
+              <p>Document genere le {{ today | date:'dd/MM/yyyy a HH:mm' }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== FICHE DE POSTE ========== -->
+      <section *ngIf="activeSection === 'fiche-poste'" class="section">
+        <div class="section-title">
+          <mat-icon>work</mat-icon>
+          <h2>Fiche de Poste</h2>
+          <button mat-icon-button class="print-btn" (click)="printContract()">
+            <mat-icon>print</mat-icon>
+          </button>
+        </div>
+
+        <div class="a4-document fiche-poste">
+          <div class="doc-header">
+            <div class="company-info">
+              <h3>FICHE DE POSTE</h3>
+              <p>Description du poste et des responsabilites</p>
+            </div>
+          </div>
+
+          <div class="fiche-body">
+            <div class="poste-header">
+              <div class="poste-title">
+                <h2>{{ employee.fonction?.libelle || 'Poste non defini' }}</h2>
+                <span class="dept-badge">{{ employee.departement?.libelle }}</span>
+              </div>
+              <div class="titulaire">
+                <span>Titulaire actuel:</span>
+                <strong>{{ employee.prenom }} {{ employee.nom }}</strong>
+              </div>
+            </div>
+
+            <div class="poste-sections">
+              <div class="poste-section">
+                <h4>1. IDENTIFICATION DU POSTE</h4>
+                <table class="info-table">
+                  <tr><td>Intitule du poste</td><td>{{ employee.fonction?.libelle || 'N/A' }}</td></tr>
+                  <tr><td>Direction/Service</td><td>{{ employee.departement?.libelle || 'N/A' }}</td></tr>
+                  <tr><td>Superieur hierarchique</td><td>{{ employee.superieur || 'Direction Generale' }}</td></tr>
+                  <tr><td>Lieu de travail</td><td>{{ employee.contrat?.lieu_affectation || 'Siege social' }}</td></tr>
+                  <tr><td>Type de contrat</td><td>{{ employee.contrat?.status_emplois?.libelle || 'N/A' }}</td></tr>
+                </table>
+              </div>
+
+              <div class="poste-section">
+                <h4>2. MISSION PRINCIPALE</h4>
+                <div class="mission-box">
+                  <p>{{ employee.fonction?.description || 'Assurer les responsabilites liees au poste de ' + (employee.fonction?.libelle || 'la fonction') + ' au sein du departement ' + (employee.departement?.libelle || 'de l\'entreprise') + ', en contribuant a l\'atteinte des objectifs de l\'organisation.' }}</p>
+                </div>
+              </div>
+
+              <div class="poste-section">
+                <h4>3. ACTIVITES ET RESPONSABILITES</h4>
+                <ul class="responsabilites-list">
+                  <li>Executer les taches assignees dans le respect des procedures etablies</li>
+                  <li>Collaborer avec les membres de l'equipe pour atteindre les objectifs</li>
+                  <li>Rendre compte regulierement a la hierarchie de l'avancement des travaux</li>
+                  <li>Participer aux reunions de service et de coordination</li>
+                  <li>Contribuer a l'amelioration continue des processus</li>
+                  <li>Respecter les regles de securite et d'hygiene au travail</li>
+                </ul>
+              </div>
+
+              <div class="poste-section">
+                <h4>4. COMPETENCES REQUISES</h4>
+                <div class="competences-grid">
+                  <div class="competence-box">
+                    <h5>Savoir</h5>
+                    <ul>
+                      <li>Connaissance du secteur d'activite</li>
+                      <li>Maitrise des outils informatiques</li>
+                      <li>Connaissance des procedures internes</li>
+                    </ul>
+                  </div>
+                  <div class="competence-box">
+                    <h5>Savoir-faire</h5>
+                    <ul>
+                      <li>Capacite d'organisation</li>
+                      <li>Gestion des priorites</li>
+                      <li>Communication efficace</li>
+                    </ul>
+                  </div>
+                  <div class="competence-box">
+                    <h5>Savoir-etre</h5>
+                    <ul>
+                      <li>Sens du travail en equipe</li>
+                      <li>Rigueur et ponctualite</li>
+                      <li>Adaptabilite</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="poste-section">
+                <h4>5. CONDITIONS DE TRAVAIL</h4>
+                <table class="info-table">
+                  <tr><td>Horaires</td><td>Du lundi au vendredi, 8h00 - 17h00</td></tr>
+                  <tr><td>Remuneration</td><td>{{ (employee.contrat?.salaire_base || 0) | number }} GNF / mois</td></tr>
+                  <tr><td>Avantages</td><td>Selon politique de l'entreprise</td></tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="signatures-section">
+              <div class="signature-box">
+                <p>Le Titulaire du poste</p>
+                <div class="signature-line"></div>
+                <span>{{ employee.prenom }} {{ employee.nom }}</span>
+              </div>
+              <div class="signature-box">
+                <p>La Direction</p>
+                <div class="signature-line"></div>
+                <span>Direction Generale</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CONTRAT DE TRAVAIL ========== -->
+      <section *ngIf="activeSection === 'contrat'" class="section">
+        <div class="section-title">
+          <mat-icon>description</mat-icon>
+          <h2>Contrat de Travail</h2>
+          <button mat-icon-button class="print-btn" (click)="printContract()">
+            <mat-icon>print</mat-icon>
+          </button>
+        </div>
+
+        <div *ngIf="!employee.contrat" class="empty-state">
+          <mat-icon>assignment_late</mat-icon>
+          <p>Aucun contrat actif</p>
+        </div>
+
+        <div *ngIf="employee.contrat" class="a4-document contrat-document">
+          <div class="doc-header contrat-header">
+            <div class="company-info">
+              <h3>REPUBLIQUE DE GUINEE</h3>
+              <p>Travail - Justice - Solidarite</p>
+            </div>
+            <div class="doc-title">
+              <h2>{{ getContractTypeLabel() | uppercase }}</h2>
+              <span>N° {{ employee.contrat.id }}/{{ employee.contrat.date_debut | date:'yyyy' }}</span>
+            </div>
+          </div>
+
+          <div class="contrat-body">
+            <div class="contrat-intro">
+              <p><strong>ENTRE LES SOUSSIGNES :</strong></p>
+              <p class="partie">
+                La societe, representee par son Directeur General, ci-apres denommee <strong>"L'EMPLOYEUR"</strong>, d'une part,
+              </p>
+              <p><strong>ET</strong></p>
+              <p class="partie">
+                <strong>{{ employee.prenom }} {{ employee.nom }}</strong>, ne(e) le {{ employee.date_naissance | date:'dd/MM/yyyy' }},
+                de nationalite {{ employee.nationality || 'guineenne' }}, demeurant a {{ employee.adresse || 'Conakry' }},
+                ci-apres denomme(e) <strong>"L'EMPLOYE(E)"</strong>, d'autre part.
+              </p>
+              <p class="convention"><strong>IL A ETE CONVENU ET ARRETE CE QUI SUIT :</strong></p>
+            </div>
+
+            <div class="contrat-articles">
+              <div class="article">
+                <h4>ARTICLE 1 : OBJET DU CONTRAT</h4>
+                <p>L'Employeur engage l'Employe(e) en qualite de <strong>{{ employee.fonction?.libelle || 'Agent' }}</strong>
+                au sein du departement <strong>{{ employee.departement?.libelle || 'de l\'entreprise' }}</strong>.</p>
+                <p>L'Employe(e) accepte cet engagement et s'engage a exercer ses fonctions avec diligence et loyaute.</p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 2 : DUREE DU CONTRAT</h4>
+                <p>Le present contrat est conclu pour une duree de <strong>{{ getContractDuration() }}</strong>,
+                prenant effet a compter du <strong>{{ formatDateLong(employee.contrat.date_debut) }}</strong>
+                et se terminant le <strong>{{ formatDateLong(employee.contrat.date_fin) }}</strong>.</p>
+                <p *ngIf="employee.contrat.status_emplois?.libelle?.includes('CDI')">
+                  S'agissant d'un contrat a duree indeterminee, il pourra etre resilie par l'une ou l'autre des parties
+                  sous reserve du respect des delais de preavis prevus par la legislation en vigueur.
+                </p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 3 : PERIODE D'ESSAI</h4>
+                <p>Le present contrat est soumis a une periode d'essai de <strong>trois (3) mois</strong>,
+                durant laquelle chacune des parties pourra y mettre fin sans preavis ni indemnite.</p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 4 : LIEU DE TRAVAIL</h4>
+                <p>L'Employe(e) exercera ses fonctions a <strong>{{ employee.contrat.lieu_affectation || 'Conakry' }}</strong>.</p>
+                <p>Toutefois, l'Employeur se reserve le droit de modifier le lieu de travail en fonction des necessites
+                de service, sous reserve d'en informer prealablement l'Employe(e).</p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 5 : REMUNERATION</h4>
+                <p>En contrepartie de ses services, l'Employe(e) percevra une remuneration mensuelle brute de :</p>
+                <div class="salaire-box">
+                  <span class="montant">{{ employee.contrat.salaire_base | number }} GNF</span>
+                  <span class="lettres">({{ employee.contrat.salaire_base | number }} Francs Guineens)</span>
+                </div>
+                <p>Cette remuneration sera versee a la fin de chaque mois, apres deduction des cotisations
+                sociales et fiscales prevues par la legislation en vigueur.</p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 6 : HORAIRES DE TRAVAIL</h4>
+                <p>L'Employe(e) est soumis(e) a la duree legale du travail en vigueur en Republique de Guinee,
+                soit <strong>quarante (40) heures</strong> par semaine.</p>
+                <p>Les horaires de travail sont fixes du lundi au vendredi, de 8h00 a 12h00 et de 14h00 a 17h00.</p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 7 : CONGES PAYES</h4>
+                <p>L'Employe(e) beneficiera d'un conge annuel paye de <strong>trente (30) jours ouvrables</strong>
+                par annee de travail effectif, conformement a la legislation du travail.</p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 8 : OBLIGATIONS DE L'EMPLOYE(E)</h4>
+                <p>L'Employe(e) s'engage a :</p>
+                <ul>
+                  <li>Executer son travail avec soin, diligence et loyaute ;</li>
+                  <li>Respecter le reglement interieur de l'entreprise ;</li>
+                  <li>Observer une discretion absolue sur les informations confidentielles ;</li>
+                  <li>Se conformer aux instructions de sa hierarchie.</li>
+                </ul>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 9 : RUPTURE DU CONTRAT</h4>
+                <p>Le present contrat pourra etre rompu dans les conditions prevues par le Code du Travail guineen,
+                notamment pour faute grave, force majeure ou d'un commun accord entre les parties.</p>
+                <p>En cas de demission ou de licenciement, un preavis de <strong>un (1) mois</strong> devra etre respecte.</p>
+              </div>
+
+              <div class="article">
+                <h4>ARTICLE 10 : DISPOSITIONS FINALES</h4>
+                <p>Le present contrat est regi par les dispositions du Code du Travail de la Republique de Guinee
+                et les conventions collectives applicables.</p>
+                <p>Tout litige relatif a l'execution ou a l'interpretation du present contrat sera soumis
+                aux juridictions competentes de Conakry.</p>
+              </div>
+            </div>
+
+            <div class="contrat-footer">
+              <p class="fait-a">Fait a Conakry, le {{ formatDateLong(employee.contrat.date_debut) }}</p>
+              <p class="exemplaires">En deux (2) exemplaires originaux</p>
+
+              <div class="signatures">
+                <div class="signature-block">
+                  <p><strong>L'EMPLOYEUR</strong></p>
+                  <p>Le Directeur General</p>
+                  <div class="signature-space"></div>
+                  <p class="mention">Lu et approuve</p>
+                </div>
+                <div class="signature-block">
+                  <p><strong>L'EMPLOYE(E)</strong></p>
+                  <p>{{ employee.prenom }} {{ employee.nom }}</p>
+                  <div class="signature-space"></div>
+                  <p class="mention">Lu et approuve</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== POINTAGES ========== -->
+      <section *ngIf="activeSection === 'pointages'" class="section">
+        <div class="section-title">
+          <mat-icon>access_time</mat-icon>
+          <h2>Analyse des Presences</h2>
+          <span class="count">{{ pointages.length }}</span>
+        </div>
+
+        <div *ngIf="pointages.length === 0" class="empty-state">
+          <mat-icon>access_time</mat-icon>
+          <p>Aucun pointage enregistre</p>
+        </div>
+
+        <div *ngIf="pointages.length > 0" class="presence-analytics">
+          <!-- Stats Cards -->
+          <div class="analytics-stats">
+            <div class="analytics-card primary">
+              <mat-icon>check_circle</mat-icon>
+              <div class="card-content">
+                <span class="value">{{ presenceStats.presenceRate }}%</span>
+                <span class="label">Taux de Presence</span>
+              </div>
+            </div>
+            <div class="analytics-card success">
+              <mat-icon>event_available</mat-icon>
+              <div class="card-content">
+                <span class="value">{{ presenceStats.presentDays }}</span>
+                <span class="label">Jours presents</span>
+              </div>
+            </div>
+            <div class="analytics-card warning">
+              <mat-icon>schedule</mat-icon>
+              <div class="card-content">
+                <span class="value">{{ presenceStats.lateDays }}</span>
+                <span class="label">Retards</span>
+              </div>
+            </div>
+            <div class="analytics-card info">
+              <mat-icon>timelapse</mat-icon>
+              <div class="card-content">
+                <span class="value">{{ presenceStats.averageHours }}h</span>
+                <span class="label">Moyenne/jour</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="charts-grid">
+            <!-- Evolution Line Chart -->
+            <div class="chart-card full-width">
+              <div class="chart-header">
+                <h4><mat-icon>trending_up</mat-icon> Evolution des Heures Travaillees</h4>
+                <span class="chart-subtitle">30 derniers jours</span>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  *ngIf="presenceEvolutionData.length > 0"
+                  [type]="lineChartType"
+                  [data]="presenceEvolutionData"
+                  [columns]="['Date', 'Heures travaillees', 'Objectif 8h']"
+                  [options]="lineChartOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+
+            <!-- Pie Chart - Distribution -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4><mat-icon>pie_chart</mat-icon> Repartition Presences</h4>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  *ngIf="presenceDistributionData.length > 0"
+                  [type]="pieChartType"
+                  [data]="presenceDistributionData"
+                  [columns]="['Statut', 'Nombre']"
+                  [options]="pieChartOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+              <div class="chart-legend">
+                <span class="legend-item success"><span class="dot"></span> Ponctuel</span>
+                <span class="legend-item warning"><span class="dot"></span> En retard</span>
+                <span class="legend-item danger"><span class="dot"></span> Absent</span>
+              </div>
+            </div>
+
+            <!-- Bar Chart - Weekly -->
+            <div class="chart-card">
+              <div class="chart-header">
+                <h4><mat-icon>bar_chart</mat-icon> Presences par Jour</h4>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  *ngIf="weeklyPresenceData.length > 0"
+                  [type]="barChartType"
+                  [data]="weeklyPresenceData"
+                  [columns]="['Jour', 'Pointages']"
+                  [options]="barChartOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+
+            <!-- Area Chart - Monthly Trend -->
+            <div class="chart-card full-width">
+              <div class="chart-header">
+                <h4><mat-icon>insights</mat-icon> Tendance Mensuelle</h4>
+                <span class="chart-subtitle">Heures reelles vs attendues</span>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  *ngIf="monthlyTrendData.length > 0"
+                  [type]="areaChartType"
+                  [data]="monthlyTrendData"
+                  [columns]="['Mois', 'Heures reelles', 'Heures attendues']"
+                  [options]="areaChartOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data List -->
+          <div class="data-section">
+            <div class="data-header">
+              <h4><mat-icon>list</mat-icon> Historique Detaille</h4>
+            </div>
+            <div class="data-list">
+              <div class="list-item" *ngFor="let p of pointages | slice:0:30">
+                <div class="item-date">
+                  <strong>{{ p.date_pointage | date:'dd/MM' }}</strong>
+                  <span>{{ p.date_pointage | date:'yyyy' }}</span>
+                </div>
+                <div class="item-details">
+                  <div class="time-row">
+                    <span><mat-icon>login</mat-icon> {{ p.heure_entree || '--:--' }}</span>
+                    <span><mat-icon>logout</mat-icon> {{ p.heure_sortie || '--:--' }}</span>
+                  </div>
+                </div>
+                <span class="item-status" [ngClass]="p.heure_entree ? 'success' : 'danger'">
+                  {{ p.heure_entree ? 'Present' : 'Absent' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CONGES ========== -->
+      <section *ngIf="activeSection === 'conges'" class="section">
+        <div class="section-title">
+          <mat-icon>beach_access</mat-icon>
+          <h2>Historique Conges</h2>
+          <span class="count">{{ conges.length }}</span>
+        </div>
+
+        <div *ngIf="conges.length === 0" class="empty-state">
+          <mat-icon>beach_access</mat-icon>
+          <p>Aucun conge enregistre</p>
+        </div>
+
+        <div *ngIf="conges.length > 0" class="data-list">
+          <div class="list-item" *ngFor="let c of conges">
+            <div class="item-date">
+              <strong>{{ c.date_debut | date:'dd/MM' }}</strong>
+              <span>{{ c.date_debut | date:'yyyy' }}</span>
+            </div>
+            <div class="item-details">
+              <strong>{{ c.type_holiday }}</strong>
+              <span>{{ c.jours }} jour(s) - jusqu'au {{ c.date_fin | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <span class="item-status" [ngClass]="getStatusClass(c.status_holiday)">
+              {{ c.status_holiday }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SALAIRES ========== -->
+      <section *ngIf="activeSection === 'paies'" class="section">
+        <div class="section-title">
+          <mat-icon>payments</mat-icon>
+          <h2>Bulletins de Paie</h2>
+          <span class="count">{{ paies.length }}</span>
+        </div>
+
+        <div *ngIf="paies.length === 0" class="empty-state">
+          <mat-icon>payments</mat-icon>
+          <p>Aucun bulletin de paie</p>
+        </div>
+
+        <div *ngIf="paies.length > 0" class="data-list">
+          <div class="list-item" *ngFor="let p of paies">
+            <div class="item-date">
+              <strong>{{ p.init_bulletin?.month }}</strong>
+              <span>{{ p.init_bulletin?.year }}</span>
+            </div>
+            <div class="item-details">
+              <strong>{{ p.salaire_net | number }} GNF</strong>
+              <span>Base: {{ p.contrat?.salaire_base | number }} GNF</span>
+            </div>
+            <span class="item-status" [ngClass]="p.salaire_restant > 0 ? 'warning' : 'success'">
+              {{ p.salaire_restant > 0 ? 'Partiel' : 'Solde' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== MISSIONS ========== -->
+      <section *ngIf="activeSection === 'missions'" class="section">
+        <div class="section-title">
+          <mat-icon>flight_takeoff</mat-icon>
+          <h2>Missions</h2>
+          <span class="count">{{ missions.length }}</span>
+        </div>
+
+        <div *ngIf="missions.length === 0" class="empty-state">
+          <mat-icon>flight_takeoff</mat-icon>
+          <p>Aucune mission enregistree</p>
+        </div>
+
+        <div *ngIf="missions.length > 0" class="data-list">
+          <div class="list-item" *ngFor="let m of missions">
+            <div class="item-date">
+              <strong>{{ m.date_debut | date:'dd/MM' }}</strong>
+              <span>{{ m.date_debut | date:'yyyy' }}</span>
+            </div>
+            <div class="item-details">
+              <strong>{{ m.titre || m.libelle }}</strong>
+              <span>{{ m.destination || m.lieu || 'N/A' }}</span>
+            </div>
+            <span class="item-status" [ngClass]="getStatusClass(m.statut || m.status)">
+              {{ m.statut || m.status || 'N/A' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== FORMATIONS ========== -->
+      <section *ngIf="activeSection === 'formations'" class="section">
+        <div class="section-title">
+          <mat-icon>school</mat-icon>
+          <h2>Formations</h2>
+          <span class="count">{{ formations.length }}</span>
+        </div>
+
+        <div *ngIf="formations.length === 0" class="empty-state">
+          <mat-icon>school</mat-icon>
+          <p>Aucune formation enregistree</p>
+        </div>
+
+        <div *ngIf="formations.length > 0" class="data-list">
+          <div class="list-item" *ngFor="let f of formations">
+            <div class="item-date">
+              <strong>{{ f.date_debut | date:'dd/MM' }}</strong>
+              <span>{{ f.date_debut | date:'yyyy' }}</span>
+            </div>
+            <div class="item-details">
+              <strong>{{ f.titre }}</strong>
+              <span>{{ f.lieu || 'N/A' }}</span>
+            </div>
+            <span class="item-status" [ngClass]="getStatusClass(f.statut)">
+              {{ f.statut || 'N/A' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== SANCTIONS ========== -->
+      <section *ngIf="activeSection === 'sanctions'" class="section">
+        <div class="section-title">
+          <mat-icon>gavel</mat-icon>
+          <h2>Sanctions</h2>
+          <span class="count warning">{{ sanctions.length }}</span>
+        </div>
+
+        <div *ngIf="sanctions.length === 0" class="empty-state success">
+          <mat-icon>verified</mat-icon>
+          <p>Aucune sanction - Dossier exemplaire</p>
+        </div>
+
+        <div *ngIf="sanctions.length > 0" class="data-list">
+          <div class="list-item danger" *ngFor="let s of sanctions">
+            <div class="item-date">
+              <strong>{{ s.date_debut | date:'dd/MM' }}</strong>
+              <span>{{ s.date_debut | date:'yyyy' }}</span>
+            </div>
+            <div class="item-details">
+              <strong>{{ s.type_sanction?.libelle || 'Sanction' }}</strong>
+              <span>{{ s.motif }}</span>
+            </div>
+            <span class="item-status" [ngClass]="s.status_sanction === 1 ? 'danger' : 'success'">
+              {{ s.status_sanction === 1 ? 'Active' : 'Terminee' }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Desktop Sidebar (Right) -->
+    <aside class="sidebar">
+      <div class="sidebar-profile">
+        <img [src]="employee.photo || avatarDefault" alt="Photo" (error)="employee.photo = null" />
+        <h3>{{ employee.prenom }} {{ employee.nom }}</h3>
+        <span class="code">{{ employee.code_employee }}</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a *ngFor="let item of menuSections"
+           class="nav-item"
+           [class.active]="activeSection === item.id"
+           (click)="setSection(item.id)">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          <span class="badge" *ngIf="getBadgeCount(item.id) > 0"
+                [class.warning]="item.id === 'sanctions'">
+            {{ getBadgeCount(item.id) }}
+          </span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button mat-button (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon> Retour
+        </button>
+      </div>
+    </aside>
+
+  </div>
+</div>

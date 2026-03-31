@@ -1,0 +1,128 @@
+<div class="app-body analytics container-fluid">
+  <h2 class="mb-4 fw-bold text-primary">📊 Analytics RH</h2>
+
+  <!-- KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm border-0">
+        <div class="card-body text-center">
+          <h3 class="fw-bold text-primary mb-1">{{ total }}</h3>
+          <p class="text-muted mb-0">Total Employés</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm border-0">
+        <div class="card-body text-center">
+          <h3 class="fw-bold text-success mb-1">{{ presents }}</h3>
+          <p class="text-muted mb-0">Présents</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm border-0">
+        <div class="card-body text-center">
+          <h3 class="fw-bold text-warning mb-1">{{ enConge }}</h3>
+          <p class="text-muted mb-0">En congé</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card kpi-card shadow-sm border-0">
+        <div class="card-body text-center">
+          <h3 class="fw-bold text-danger mb-1">{{ absents }}</h3>
+          <p class="text-muted mb-0">Absents</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Grid -->
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header fw-bold">Évolution Effectifs</div>
+        <div class="card-body">
+          <div id="headcountLine" style="height:300px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header fw-bold">Répartition Départements</div>
+        <div class="card-body">
+          <div id="deptBar" style="height:300px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header fw-bold">Types de Contrats</div>
+        <div class="card-body">
+          <div id="contractDonut" style="height:300px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header fw-bold">Présences / Absences</div>
+        <div class="card-body">
+          <div id="attendanceStacked" style="height:300px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header fw-bold">Évolution Paie</div>
+        <div class="card-body">
+          <div id="payrollArea" style="height:300px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-header fw-bold">Genre</div>
+        <div class="card-body">
+          <div id="genderPie" style="height:300px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card shadow-sm border-0">
+        <div class="card-header fw-bold">Congés par Département</div>
+        <div class="card-body">
+          <div id="leaveBar" style="height:300px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activités -->
+  <div class="card mt-4 shadow-sm border-0">
+    <div class="card-header fw-bold bg-light">📝 Dernières activités RH</div>
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle m-0">
+        <thead class="table-light">
+          <tr>
+            <th>Date</th>
+            <th>Employé</th>
+            <th>Type</th>
+            <th>Détails</th>
+            <th>Département</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let act of activities">
+            <td>{{ act.date }}</td>
+            <td class="fw-bold">{{ act.employe }}</td>
+            <td>
+              <span class="badge bg-info">{{ act.type }}</span>
+            </td>
+            <td>{{ act.details }}</td>
+            <td>{{ act.departement }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

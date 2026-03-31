@@ -1,0 +1,243 @@
+<div class="transaction-dialog">
+  <!-- DIALOG HEADER -->
+  <div class="dialog-header">
+    <div class="header-title">
+      <mat-icon>receipt_long</mat-icon>
+      <h2>Fiche de Transaction</h2>
+    </div>
+    <div class="header-actions no-print">
+      <button mat-stroked-button color="primary" (click)="imprimer()">
+        <mat-icon>print</mat-icon>
+        Imprimer
+      </button>
+      <button mat-icon-button (click)="close()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT SCROLLABLE -->
+  <div class="dialog-content">
+    <div class="transaction-sheet" id="transaction-sheet-content">
+
+      <!-- HEADER ENTREPRISE -->
+      <div class="sheet-header">
+        <div class="company-info">
+          <div class="company-logo">
+            <!-- SVG Logo Fallback - Icône Finance/Paiement -->
+            <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+                  <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+                </linearGradient>
+              </defs>
+              <rect width="80" height="80" rx="16" fill="url(#logoGrad)" />
+              <g fill="white">
+                <!-- Icône billet/argent -->
+                <rect x="15" y="28" width="50" height="30" rx="4" fill="none" stroke="white" stroke-width="2.5" />
+                <circle cx="40" cy="43" r="10" fill="none" stroke="white" stroke-width="2" />
+                <text x="40" y="48" text-anchor="middle" font-size="14" font-weight="bold" fill="white">$</text>
+                <rect x="18" y="32" width="6" height="22" rx="1" fill="white" opacity="0.3" />
+                <rect x="56" y="32" width="6" height="22" rx="1" fill="white" opacity="0.3" />
+              </g>
+            </svg>
+          </div>
+          <div class="company-details">
+            <h1>{{ entreprise.nom }}</h1>
+            <p class="slogan">{{ entreprise.slogan }}</p>
+            <p class="contacts">
+              {{ entreprise.adresse }} | {{ entreprise.telephone }} | {{ entreprise.email }}
+            </p>
+          </div>
+        </div>
+        <div class="doc-info">
+          <div class="doc-title">FICHE DE TRANSACTION</div>
+          <div class="doc-ref">{{ payment?.reference || 'N/A' }}</div>
+          <div class="doc-date">
+            Date: {{ payment.created_at }}
+          </div>
+          <div class="status-badge" [ngClass]="getPaymentStatusClass()">
+            {{ getPaymentStatusLabel() }}
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO PAIEMENT -->
+      <div class="payment-info-grid">
+        <div class="info-card">
+          <div class="info-label">Description</div>
+          <div class="info-value">{{ payment?.description || 'N/A' }}</div>
+        </div>
+        <div class="info-card">
+          <div class="info-label">Initié par</div>
+          <div class="info-value">{{ payment?.createdBy?.name || 'N/A' }}</div>
+        </div>
+        <div class="info-card highlight">
+          <div class="info-label">Montant Total</div>
+          <div class="info-value">{{ formatMontant(payment?.montant) }}</div>
+        </div>
+      </div>
+
+      <!-- LISTE DES DEMANDES -->
+      <div class="demandes-container">
+        <h3 class="section-title">
+          <mat-icon>list_alt</mat-icon>
+          Demandes incluses ({{ demandes.length }})
+        </h3>
+
+        <!-- CHAQUE DEMANDE -->
+        <div class="demande-section" *ngFor="let demande of demandes; let i = index">
+          <div class="demande-header">
+            <div class="demande-info">
+              <span class="demande-index">{{ i + 1 }}</span>
+              <span class="demande-ref">{{ demande.reference }}</span>
+              <span class="demande-type">
+                <mat-icon>{{ getTypeIcon(demande.type_demande) }}</mat-icon>
+                {{ demande.type_demande }}
+              </span>
+            </div>
+            <div class="demande-meta">
+              <span class="demande-by">{{ demande.createdBy?.name }}</span>
+              <span class="demande-date">{{ demande.created_at }}</span>
+            </div>
+          </div>
+
+          <div class="demande-description" *ngIf="demande.description">
+            {{ demande.description }}
+          </div>
+
+          <!-- TABLEAU DES DETAILS -->
+          <table class="details-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Désignation</th>
+                <th>Qté</th>
+                <th>Unité</th>
+                <th>P.U</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of demande.details; let j = index">
+                <td>{{ j + 1 }}</td>
+                <td>{{ item.designation }}</td>
+                <td>{{ item.nombre }}</td>
+                <td>{{ item.unite || '-' }}</td>
+                <td>{{ formatMontant(item.unit_price) }}</td>
+                <td>{{ formatMontant(item.prix_total || (item.unit_price * item.nombre)) }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="demande-total">
+            Sous-total: <span>{{ formatMontant(calculateDemandeTotal(demande)) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOTAL GENERAL -->
+      <div class="grand-total-section">
+        <div class="grand-total-label">
+          <mat-icon>payments</mat-icon>
+          MONTANT TOTAL À PAYER
+        </div>
+        <div class="grand-total-value">
+          {{ formatMontant(payment?.montant || calculateGrandTotal()) }}
+        </div>
+      </div>
+
+      <!-- CHEQUE -->
+      <div class="cheque-section" *ngIf="payment?.cheque">
+        <div class="cheque-header">
+          <mat-icon>image</mat-icon>
+          Chèque / Justificatif de paiement
+        </div>
+        <div class="cheque-content">
+          <img [src]="payment.cheque" alt="Chèque" class="cheque-image" onerror="this.style.display='none'">
+        </div>
+      </div>
+
+      <!-- SIGNATURES / VALIDATIONS -->
+      <div class="signatures-section">
+        <h3 class="signatures-title">
+          <mat-icon>verified_user</mat-icon>
+          Validations & Signatures
+        </h3>
+
+        <div class="signatures-grid">
+          <!-- Gestion de Contrôle -->
+          <div class="signature-card" [class.validated]="payment?.status >= 1">
+            <div class="signature-service">GESTION DE CONTRÔLE</div>
+            <div class="signature-name" *ngIf="getValidatorByService('GESTION DE CONTROLE')">
+              {{ getValidatorByService('GESTION DE CONTROLE')?.name }}
+            </div>
+            <div class="signature-box">
+              <img *ngIf="getValidatorByService('GESTION DE CONTROLE')?.signature"
+                [src]="getValidatorByService('GESTION DE CONTROLE')?.signature" alt="Signature" class="signature-image">
+              <div *ngIf="!getValidatorByService('GESTION DE CONTROLE')?.signature" class="signature-placeholder"></div>
+            </div>
+            <div class="signature-status" [class.pending]="payment?.status < 1">
+              <mat-icon *ngIf="payment?.status >= 1">check_circle</mat-icon>
+              <mat-icon *ngIf="payment?.status < 1">schedule</mat-icon>
+              {{ payment?.status >= 1 ? 'Validé' : 'En attente' }}
+            </div>
+          </div>
+
+          <!-- Direction Technique -->
+          <div class="signature-card" [class.validated]="payment?.status >= 2">
+            <div class="signature-service">DIRECTION TECHNIQUE</div>
+            <div class="signature-name" *ngIf="getValidatorByService('DIRECTEUR TECHNIQUE')">
+              {{ getValidatorByService('DIRECTEUR TECHNIQUE')?.name }}
+            </div>
+            <div class="signature-box">
+              <img *ngIf="getValidatorByService('DIRECTEUR TECHNIQUE')?.signature"
+                [src]="getValidatorByService('DIRECTEUR TECHNIQUE')?.signature" alt="Signature" class="signature-image">
+              <div *ngIf="!getValidatorByService('DIRECTEUR TECHNIQUE')?.signature" class="signature-placeholder"></div>
+            </div>
+            <div class="signature-status" [class.pending]="payment?.status < 2">
+              <mat-icon *ngIf="payment?.status >= 2">check_circle</mat-icon>
+              <mat-icon *ngIf="payment?.status < 2">schedule</mat-icon>
+              {{ payment?.status >= 2 ? 'Validé' : 'En attente' }}
+            </div>
+          </div>
+
+          <!-- DGA/DG -->
+          <div class="signature-card" [class.validated]="payment?.status >= 3">
+            <div class="signature-service">DGA / DIRECTION GÉNÉRALE</div>
+            <div class="signature-name" *ngIf="getValidatorByService('DGA')">
+              {{ getValidatorByService('DGA')?.name }}
+            </div>
+            <div class="signature-box">
+              <img *ngIf="getValidatorByService('DGA')?.signature" [src]="getValidatorByService('DGA')?.signature"
+                alt="Signature" class="signature-image">
+              <div *ngIf="!getValidatorByService('DGA')?.signature" class="signature-placeholder"></div>
+            </div>
+            <div class="signature-status" [class.pending]="payment?.status < 3">
+              <mat-icon *ngIf="payment?.status >= 3">check_circle</mat-icon>
+              <mat-icon *ngIf="payment?.status < 3">schedule</mat-icon>
+              {{ payment?.status >= 3 ? 'Approuvé' : 'En attente' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="sheet-footer">
+        <p>Document généré le {{ dateAujourdhui | date:'dd/MM/yyyy à HH:mm' }}</p>
+        <p>{{ entreprise.nom }} - {{ entreprise.rccm }}</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DIALOG ACTIONS -->
+  <div class="dialog-actions no-print">
+    <button mat-stroked-button (click)="close()">Fermer</button>
+    <button mat-raised-button color="primary" (click)="imprimer()">
+      <mat-icon>print</mat-icon>
+      Imprimer la fiche
+    </button>
+  </div>
+</div>

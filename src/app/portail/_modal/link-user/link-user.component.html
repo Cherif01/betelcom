@@ -1,0 +1,65 @@
+<div class="dialog-container">
+  <!-- Header -->
+  <div class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>{{ isEditMode ? 'edit' : 'person_add' }}</mat-icon>
+    </div>
+    <div class="header-text">
+      <h2>{{ isEditMode ? 'Modifier l\'affectation' : 'Nouvelle affectation' }}</h2>
+      <p>{{ isEditMode ? 'Modifier le service assigné à l\'utilisateur' : 'Assigner un utilisateur à un service' }}</p>
+    </div>
+    <button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="loading">
+    <mat-spinner diameter="32"></mat-spinner>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- Form -->
+  <form [formGroup]="affectationForm" class="dialog-form" *ngIf="!loading">
+    <!-- Utilisateur -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Utilisateur</mat-label>
+      <mat-select formControlName="user_id">
+        <mat-option *ngFor="let u of UserListe" [value]="u.id">
+          {{ u.name }}
+        </mat-option>
+      </mat-select>
+      <mat-icon matPrefix>person</mat-icon>
+      <mat-error *ngIf="affectationForm.get('user_id')?.hasError('required')">
+        L'utilisateur est obligatoire
+      </mat-error>
+      <mat-hint *ngIf="isEditMode">L'utilisateur ne peut pas être modifié</mat-hint>
+    </mat-form-field>
+
+    <!-- Service -->
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Service</mat-label>
+      <mat-select formControlName="service_id">
+        <mat-option *ngFor="let s of _Service" [value]="s.id">
+          {{ s.libelle }}
+        </mat-option>
+      </mat-select>
+      <mat-icon matPrefix>business</mat-icon>
+      <mat-error *ngIf="affectationForm.get('service_id')?.hasError('required')">
+        Le service est obligatoire
+      </mat-error>
+    </mat-form-field>
+  </form>
+
+  <!-- Actions -->
+  <div class="dialog-actions" *ngIf="!loading">
+    <button class="btn-cancel" (click)="close()" [disabled]="saving">
+      Annuler
+    </button>
+    <button class="btn-submit" (click)="submit()" [disabled]="affectationForm.invalid || saving">
+      <mat-spinner diameter="18" *ngIf="saving"></mat-spinner>
+      <mat-icon *ngIf="!saving">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+      {{ saving ? 'Enregistrement...' : (isEditMode ? 'Modifier' : 'Créer') }}
+    </button>
+  </div>
+</div>

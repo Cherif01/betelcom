@@ -1,0 +1,47 @@
+.dialog-wrapper {
+  width: 100%;
+  max-width: 480px;
+  padding: 20px;
+
+  .title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    color: #001e6c;
+  }
+
+  .subtitle {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #666;
+  }
+
+  .form {
+    margin-top: 20px;
+    display: grid;
+    gap: 16px;
+  }
+
+  .actions {
+    margin-top: 25px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+
+    button {
+      border-radius: 8px;
+      padding: 6px 18px;
+    }
+  }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .dialog-wrapper {
+    padding: 10px;
+
+    .title {
+      font-size: 20px;
+    }
+  }
+}

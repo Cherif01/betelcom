@@ -1,0 +1,538 @@
+/* ============================================
+   LOGIN - Orange & Blue Bubbles Theme
+   Responsive: Mobile / Tablet / Desktop
+   ============================================ */
+
+$orange: #ff7043;
+$orange-dark: #e64a19;
+$orange-light: rgba(255, 112, 67, 0.25);
+$blue: #42a5f5;
+$blue-dark: #1565c0;
+$blue-light: rgba(66, 165, 245, 0.25);
+
+// --- Container ---
+.login-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #d6dce6;
+  overflow: hidden;
+  font-family: "Segoe UI", sans-serif;
+  padding: 16px;
+}
+
+// --- Bulles animees ---
+.bubbles-bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: floatUp linear infinite;
+}
+
+// Bulles orange
+.bubble-1 {
+  width: 80px;
+  height: 80px;
+  background: $orange-light;
+  left: 10%;
+  bottom: -100px;
+  animation-duration: 12s;
+  animation-delay: 0s;
+}
+
+.bubble-2 {
+  width: 50px;
+  height: 50px;
+  background: $blue-light;
+  left: 25%;
+  bottom: -100px;
+  animation-duration: 10s;
+  animation-delay: 2s;
+}
+
+.bubble-3 {
+  width: 120px;
+  height: 120px;
+  background: $orange-light;
+  left: 45%;
+  bottom: -150px;
+  animation-duration: 15s;
+  animation-delay: 1s;
+}
+
+.bubble-4 {
+  width: 60px;
+  height: 60px;
+  background: $blue-light;
+  left: 65%;
+  bottom: -100px;
+  animation-duration: 11s;
+  animation-delay: 3s;
+}
+
+.bubble-5 {
+  width: 90px;
+  height: 90px;
+  background: $orange-light;
+  left: 80%;
+  bottom: -120px;
+  animation-duration: 13s;
+  animation-delay: 0.5s;
+}
+
+.bubble-6 {
+  width: 40px;
+  height: 40px;
+  background: $blue-light;
+  left: 5%;
+  bottom: -80px;
+  animation-duration: 9s;
+  animation-delay: 4s;
+}
+
+.bubble-7 {
+  width: 100px;
+  height: 100px;
+  background: rgba(255, 112, 67, 0.15);
+  left: 35%;
+  bottom: -130px;
+  animation-duration: 14s;
+  animation-delay: 2.5s;
+}
+
+.bubble-8 {
+  width: 55px;
+  height: 55px;
+  background: rgba(66, 165, 245, 0.2);
+  left: 55%;
+  bottom: -90px;
+  animation-duration: 10s;
+  animation-delay: 1.5s;
+}
+
+.bubble-9 {
+  width: 70px;
+  height: 70px;
+  background: $orange-light;
+  left: 90%;
+  bottom: -110px;
+  animation-duration: 12s;
+  animation-delay: 3.5s;
+}
+
+.bubble-10 {
+  width: 45px;
+  height: 45px;
+  background: $blue-light;
+  left: 15%;
+  bottom: -90px;
+  animation-duration: 11s;
+  animation-delay: 5s;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-110vh) scale(1.2);
+    opacity: 0;
+  }
+}
+
+// --- Carte login ---
+.login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  padding: 40px 35px;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: fadeIn 0.8s ease forwards;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// --- Logo ---
+.logo {
+  height: 85px;
+  width: 85px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid $orange;
+  padding: 5px;
+  background: #fff;
+  box-shadow: 0 4px 15px rgba(255, 112, 67, 0.25);
+  transition: transform 0.3s ease;
+}
+
+.logo:hover {
+  transform: rotate(8deg) scale(1.05);
+}
+
+// --- Titre ---
+.title {
+  margin-top: 15px;
+  font-weight: 700;
+  font-size: 1.8rem;
+  color: #333;
+}
+
+.subtitle {
+  font-size: 0.95rem;
+  color: #666;
+  margin-top: 5px;
+
+  .highlight {
+    font-weight: 600;
+    color: $orange;
+  }
+}
+
+// --- Formulaire ---
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// --- Form fields ---
+::ng-deep .mat-mdc-form-field {
+  width: 100%;
+
+  .mat-mdc-text-field-wrapper {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding-left: 8px;
+    padding-right: 4px;
+  }
+
+  .mat-mdc-form-field-flex {
+    align-items: center;
+    height: 56px;
+  }
+
+  .mdc-notched-outline {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: #e0e0e0;
+    }
+  }
+
+  input.mat-mdc-input-element {
+    font-size: 15px;
+    letter-spacing: 0.3px;
+  }
+
+  // Prefix icon
+  .mat-mdc-form-field-icon-prefix {
+    padding: 0 8px 0 0;
+    display: flex;
+    align-items: center;
+
+    .input-icon {
+      color: #888;
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  // Suffix button
+  .mat-mdc-form-field-icon-suffix {
+    padding: 0;
+    display: flex;
+    align-items: center;
+
+    .mat-mdc-icon-button {
+      width: 40px;
+      height: 40px;
+      color: #666;
+
+      &:hover {
+        color: $orange;
+        background: rgba($orange, 0.08);
+      }
+
+      .mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+}
+
+// --- Form fields focus state ---
+::ng-deep .mat-mdc-form-field.mat-focused {
+  .mat-mdc-text-field-wrapper {
+    background: #fff;
+  }
+
+  .mat-mdc-floating-label {
+    color: $orange !important;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: $orange !important;
+    border-width: 2px;
+  }
+
+  .mat-mdc-form-field-icon-prefix .input-icon {
+    color: $orange;
+  }
+}
+
+// --- Error state ---
+::ng-deep .mat-mdc-form-field.ng-invalid.ng-touched {
+  animation: shake 0.3s ease;
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: #f44336 !important;
+  }
+
+  .mat-mdc-form-field-icon-prefix .input-icon {
+    color: #f44336;
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+// --- Bouton ---
+.btn-login {
+  width: 100%;
+  height: 52px;
+  margin-top: 8px;
+  padding: 0 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  background: $orange;
+  color: #fff;
+  border-radius: 12px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  .btn-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+  }
+
+  span {
+    line-height: 1;
+  }
+
+  ::ng-deep .mat-mdc-progress-spinner {
+    --mdc-circular-progress-active-indicator-color: #fff;
+
+    svg {
+      width: 22px !important;
+      height: 22px !important;
+    }
+  }
+
+  &:hover:not([disabled]) {
+    background: $orange-dark;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 112, 67, 0.4);
+  }
+
+  &:active:not([disabled]) {
+    transform: translateY(0);
+    box-shadow: 0 4px 15px rgba(255, 112, 67, 0.3);
+  }
+
+  &[disabled] {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+// --- Footer ---
+.login-footer {
+  margin-top: 10px;
+
+  .link {
+    text-decoration: none;
+    font-weight: 600;
+    color: $blue;
+    transition: color 0.2s;
+
+    &:hover {
+      color: $blue-dark;
+      text-decoration: underline;
+    }
+  }
+}
+
+// ===========================
+// RESPONSIVE - Tablette
+// ===========================
+@media (max-width: 768px) {
+  .login-container {
+    padding: 20px 16px;
+  }
+
+  .login-card {
+    max-width: 380px;
+    padding: 32px 28px;
+    border-radius: 16px;
+  }
+
+  .logo {
+    height: 75px;
+    width: 75px;
+  }
+
+  .title {
+    font-size: 1.6rem;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+  }
+
+  .btn-login {
+    font-size: 0.95rem;
+    padding: 11px;
+  }
+
+  // Reduire les bulles sur tablette
+  .bubble-3 {
+    width: 80px;
+    height: 80px;
+  }
+  .bubble-5 {
+    width: 60px;
+    height: 60px;
+  }
+  .bubble-7 {
+    width: 70px;
+    height: 70px;
+  }
+}
+
+// ===========================
+// RESPONSIVE - Mobile
+// ===========================
+@media (max-width: 480px) {
+  .login-container {
+    padding: 12px;
+    align-items: flex-start;
+    padding-top: 10vh;
+  }
+
+  .login-card {
+    max-width: 100%;
+    padding: 28px 20px;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  }
+
+  .logo {
+    height: 65px;
+    width: 65px;
+    border-width: 2px;
+  }
+
+  .title {
+    font-size: 1.4rem;
+    margin-top: 10px;
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+  }
+
+  .btn-login {
+    font-size: 0.9rem;
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  // Reduire encore les bulles sur mobile
+  .bubble {
+    transform: scale(0.6);
+  }
+  .bubble-3,
+  .bubble-7 {
+    display: none; // cacher les grosses bulles
+  }
+}
+
+// ===========================
+// RESPONSIVE - Petits mobiles
+// ===========================
+@media (max-width: 360px) {
+  .login-container {
+    padding: 8px;
+    padding-top: 6vh;
+  }
+
+  .login-card {
+    padding: 24px 16px;
+  }
+
+  .logo {
+    height: 55px;
+    width: 55px;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+}

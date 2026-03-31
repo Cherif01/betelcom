@@ -1,0 +1,104 @@
+<div class="participant-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">person_add</mat-icon>
+      <div>
+        <h2>Ajouter un participant</h2>
+        <p class="formation-title">{{ data.formation.libelle }}</p>
+      </div>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Content -->
+  <mat-dialog-content>
+    <!-- Search -->
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input type="text"
+             [formControl]="searchControl"
+             placeholder="Rechercher un employé..."
+             class="search-input">
+      <button *ngIf="searchControl.value" mat-icon-button class="clear-search" (click)="searchControl.setValue('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Selected employee preview -->
+    <div class="selected-preview" *ngIf="selectedEmployee">
+      <div class="preview-avatar">
+        <img *ngIf="selectedEmployee.photo" [src]="selectedEmployee.photo" [alt]="selectedEmployee.prenom">
+        <span *ngIf="!selectedEmployee.photo">{{ getInitials(selectedEmployee) }}</span>
+      </div>
+      <div class="preview-info">
+        <strong>{{ selectedEmployee.prenom }} {{ selectedEmployee.nom }}</strong>
+        <span>{{ selectedEmployee.code_employee }}</span>
+      </div>
+      <mat-icon class="check-icon">check_circle</mat-icon>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-container" *ngIf="loadingEmployees">
+      <mat-spinner diameter="32"></mat-spinner>
+      <span>Chargement des employés...</span>
+    </div>
+
+    <!-- Employees list -->
+    <div class="employees-list" *ngIf="!loadingEmployees">
+      <div class="employees-count">
+        <mat-icon>people</mat-icon>
+        <span>{{ filteredEmployees.length }} employé(s) disponible(s)</span>
+      </div>
+
+      <div class="employee-item"
+           *ngFor="let emp of filteredEmployees"
+           [class.selected]="isSelected(emp)"
+           (click)="selectEmployee(emp)">
+        <div class="emp-avatar">
+          <img *ngIf="emp.photo" [src]="emp.photo" [alt]="emp.prenom">
+          <span *ngIf="!emp.photo">{{ getInitials(emp) }}</span>
+        </div>
+        <div class="emp-info">
+          <strong>{{ emp.prenom }} {{ emp.nom }}</strong>
+          <span class="emp-meta">
+            {{ emp.code_employee }}
+            <span *ngIf="emp.fonction"> - {{ emp.fonction.libelle }}</span>
+          </span>
+        </div>
+        <mat-icon class="selected-icon" *ngIf="isSelected(emp)">check_circle</mat-icon>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state" *ngIf="filteredEmployees.length === 0">
+        <mat-icon>search_off</mat-icon>
+        <p>Aucun employé trouvé</p>
+      </div>
+    </div>
+
+    <!-- Commentaire -->
+    <form [formGroup]="form" *ngIf="selectedEmployee">
+      <mat-form-field appearance="outline" class="comment-field">
+        <mat-label>Commentaire (optionnel)</mat-label>
+        <textarea matInput formControlName="commentaire" rows="2"
+                  placeholder="Ajouter une note..."></textarea>
+        <mat-icon matPrefix>notes</mat-icon>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <!-- Footer -->
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button (click)="close()">
+      <mat-icon>close</mat-icon>
+      Annuler
+    </button>
+    <button mat-flat-button color="primary" (click)="save()" [disabled]="saving || !selectedEmployee">
+      <mat-spinner *ngIf="saving" diameter="18"></mat-spinner>
+      <mat-icon *ngIf="!saving">person_add</mat-icon>
+      <span>{{ saving ? 'Ajout...' : 'Ajouter' }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>

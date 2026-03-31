@@ -1,0 +1,123 @@
+.depart-motif-dialog {
+  min-width: 400px;
+  max-width: 500px;
+
+  .dialog-header {
+    text-align: center;
+    padding: 20px 20px 0;
+
+    .warning-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 15px;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: white;
+      }
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+  }
+
+  mat-dialog-content {
+    padding: 20px 24px;
+
+    .employee-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      margin-bottom: 16px;
+
+      mat-icon {
+        color: #3b82f6;
+      }
+
+      span {
+        font-weight: 500;
+        color: #1e293b;
+      }
+    }
+
+    .info-message {
+      font-size: 0.9rem;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      padding: 12px;
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 8px 8px 0;
+    }
+
+    mat-form-field {
+      width: 100%;
+
+      &.mb-3 {
+        margin-bottom: 16px;
+      }
+    }
+  }
+
+  mat-dialog-actions {
+    padding: 16px 24px 20px;
+    gap: 12px;
+
+    .cancel-btn {
+      color: #64748b;
+
+      mat-icon {
+        margin-right: 4px;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .confirm-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      padding: 0 20px;
+
+      mat-icon {
+        margin-right: 6px;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+
+      &:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 480px) {
+  .depart-motif-dialog {
+    min-width: unset;
+    width: 100%;
+  }
+}

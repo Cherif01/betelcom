@@ -1,0 +1,309 @@
+<div class="modal-container">
+
+  <!-- FORMULAIRE INITIALISATION -->
+  <div class="init-dialog" *ngIf="!isInitialized">
+    <!-- Header avec boutons -->
+    <div class="dialog-header">
+      <h4 class="modal-title">
+        <mat-icon>{{ isEditMode ? 'edit' : 'add_circle_outline' }}</mat-icon>
+        {{ dialogTitle }}
+      </h4>
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="annulerDemande()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenu scrollable -->
+    <div class="dialog-body">
+      <p class="text-muted mb-4">{{ isEditMode ? 'Modifier les informations de la demande' : 'Remplissez les informations pour créer une nouvelle demande' }}</p>
+
+      <form [formGroup]="initForm" (ngSubmit)="initializeDemande()">
+        <!-- Référence -->
+        <div class="form-group">
+          <label class="form-label">
+            Référence
+            <span class="text-muted fw-normal">(optionnel)</span>
+          </label>
+          <input type="text" class="form-control form-control-lg" formControlName="reference" placeholder="Ex: REF-2025-001" />
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label class="form-label">
+            Description
+            <span class="text-muted fw-normal">(optionnel)</span>
+          </label>
+          <textarea class="form-control form-control-lg" formControlName="description" rows="3" placeholder="Décrivez l'objet de cette demande..."></textarea>
+        </div>
+
+        <!-- Type (caché) -->
+        <div class="form-group d-none">
+          <label class="form-label">Type de Document *</label>
+          <select class="form-select form-select-lg" formControlName="type_demande_id">
+            <option value="">Sélectionner une catégorie</option>
+            <option *ngFor="let type of getFilteredTypeDemande()" [value]="type.id">
+              {{ type.libelle }}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="initForm.get('type_demande_id')?.invalid && initForm.get('type_demande_id')?.touched">
+            Type de Document requis
+          </div>
+        </div>
+
+        <!-- Section Upload Fichiers -->
+        <div class="form-group" *ngIf="canUploadFiles()">
+          <label class="form-label">
+            Pièces jointes
+            <span class="text-muted fw-normal">(optionnel)</span>
+          </label>
+          <div class="upload-zone" [class.dragging]="isDragging" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+            <input type="file" #fileInput multiple (change)="onFileSelect($event)" style="display: none;" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" />
+            <div class="upload-content" (click)="fileInput.click()">
+              <mat-icon>cloud_upload</mat-icon>
+              <p class="mb-1">Glissez vos fichiers ici ou <strong>cliquez pour parcourir</strong></p>
+              <small class="text-muted">PDF, Word, Excel, Images (max 10 Mo)</small>
+            </div>
+          </div>
+
+          <!-- Liste des fichiers -->
+          <div class="file-list" *ngIf="selectedFiles.length > 0">
+            <div class="file-item" *ngFor="let file of selectedFiles; let i = index">
+              <mat-icon class="file-icon">{{ getFileIcon(file.type) }}</mat-icon>
+              <span class="file-name">{{ file.name }}</span>
+              <span class="file-size">{{ formatFileSize(file.size) }}</span>
+              <button type="button" class="btn-remove" (click)="removeFile(i)">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Footer avec boutons -->
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-light btn-lg" (click)="annulerDemande()">
+        Annuler
+      </button>
+      <button type="button" class="btn btn-dark btn-lg" (click)="initializeDemande()" [disabled]="initForm.invalid || isLoading">
+        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        <span *ngIf="!isLoading">{{ isEditMode ? 'Enregistrer' : 'Continuer' }}</span>
+        <mat-icon *ngIf="!isLoading">arrow_forward</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENU PRINCIPAL - Ajout Articles -->
+  <div class="main-dialog" *ngIf="isInitialized">
+    <!-- Header avec boutons -->
+    <div class="dialog-header">
+      <div class="header-info">
+        <h4 class="modal-title">
+          <mat-icon>{{ typeDocument === 'ACHAT' ? 'shopping_cart' : 'receipt_long' }}</mat-icon>
+          {{ typeDocument === 'ACHAT' ? 'Bon de Commande' : 'Fiche de Réquisition' }}
+        </h4>
+        <div class="header-badges">
+          <span class="badge bg-secondary">{{ demandeInfo.reference || 'Sans réf.' }}</span>
+          <span class="badge" [class.bg-warning]="demandeInfo.status === 'draft'" [class.bg-success]="demandeInfo.status === 'soumis'">
+            {{ demandeInfo.status === 'draft' ? 'Brouillon' : 'Soumis' }}
+          </span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-success btn-sm" *ngIf="items.length > 0 && demandeInfo.status !== 'soumis'" (click)="saveDraft()" [disabled]="isLoading">
+          <mat-spinner *ngIf="isLoading" diameter="16"></mat-spinner>
+          <mat-icon *ngIf="!isLoading">save</mat-icon>
+          <span>{{ isLoading ? 'Enregistrement...' : 'Enregistrer' }}</span>
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="annulerDemande()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenu scrollable -->
+    <div class="dialog-body">
+      <div class="content-row">
+        <!-- Formulaire Ajout Article -->
+        <div class="sidebar-form">
+          <div class="card">
+            <div class="card-header">
+              <mat-icon>add_box</mat-icon>
+              <span>Ajouter un Article</span>
+            </div>
+            <div class="card-body">
+              <form [formGroup]="articleForm" (ngSubmit)="addItem()">
+                <div class="form-group">
+                  <label class="form-label">Désignation *</label>
+                  <input type="text" class="form-control form-control-lg" formControlName="designation" placeholder="Ex: Ordinateur portable" />
+                </div>
+
+                <!-- ACHAT: Quantité + Unité -->
+                <ng-container *ngIf="typeDocument === 'ACHAT'">
+                  <div class="form-group">
+                    <label class="form-label">Quantité *</label>
+                    <input type="number" class="form-control form-control-lg" formControlName="nombre" placeholder="1" min="1" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Unité</label>
+                    <select class="form-select form-select-lg" formControlName="unite">
+                      <option value="">-</option>
+                      <option value="Unité(s)">Unité(s)</option>
+                      <option value="Pièce(s)">Pièce(s)</option>
+                      <option value="Carton(s)">Carton(s)</option>
+                      <option value="Lot(s)">Lot(s)</option>
+                      <option value="Paquet(s)">Paquet(s)</option>
+                      <option value="Boîte(s)">Boîte(s)</option>
+                      <option value="Kg">Kg</option>
+                      <option value="Gramme(s)">Gramme(s)</option>
+                      <option value="Litre(s)">Litre(s)</option>
+                      <option value="Mètre(s)">Mètre(s)</option>
+                      <option value="Rouleau(x)">Rouleau(x)</option>
+                      <option value="Rame(s)">Rame(s)</option>
+                      <option value="Bidon(s)">Bidon(s)</option>
+                      <option value="Sac(s)">Sac(s)</option>
+                    </select>
+                  </div>
+                </ng-container>
+
+                <!-- RÉQUISITION: Nombre + Montant -->
+                <ng-container *ngIf="typeDocument === 'REQUISITION'">
+                  <div class="form-group">
+                    <label class="form-label">Nombre *</label>
+                    <input type="number" class="form-control form-control-lg" formControlName="nombre" placeholder="1" min="1" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Montant (GNF) *</label>
+                    <input type="text" class="form-control form-control-lg" formControlName="prix_unitaire" appFormatNumber="currency" placeholder="0" />
+                  </div>
+                </ng-container>
+
+                <button type="submit" class="btn btn-dark btn-lg w-100" [disabled]="articleForm.invalid || demandeInfo.status === 'soumis'">
+                  <mat-icon>add</mat-icon>
+                  Ajouter l'article
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Liste des Articles -->
+        <div class="main-content">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                <mat-icon>list_alt</mat-icon>
+                <span>Articles</span>
+              </div>
+              <span class="badge bg-dark">{{ items.length }} article(s)</span>
+            </div>
+            <div class="card-body p-0">
+              <!-- Tableau -->
+              <div class="table-responsive" *ngIf="items.length > 0">
+                <table class="table table-hover mb-0">
+                  <thead>
+                    <tr>
+                      <th class="th-num">#</th>
+                      <th>Désignation</th>
+                      <th class="th-qty">{{ typeDocument === 'ACHAT' ? 'Qté' : 'Nbre' }}</th>
+                      <th class="th-unit" *ngIf="typeDocument === 'ACHAT'">Unité</th>
+                      <th class="th-amount" *ngIf="typeDocument === 'REQUISITION'">Montant</th>
+                      <th class="th-action" *ngIf="demandeInfo.status !== 'soumis'"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of items; let i = index">
+                      <td class="td-num">
+                        <span class="num-badge">{{ i + 1 }}</span>
+                      </td>
+                      <td class="td-designation">{{ item.designation }}</td>
+                      <td class="td-qty">{{ item.nombre }}</td>
+                      <td class="td-unit" *ngIf="typeDocument === 'ACHAT'">{{ item.unite || '-' }}</td>
+                      <td class="td-amount" *ngIf="typeDocument === 'REQUISITION'">
+                        {{ item.prix_unitaire | number:'1.0-0' }} GNF
+                      </td>
+                      <td class="td-action" *ngIf="demandeInfo.status !== 'soumis'">
+                        <button type="button" class="btn-delete" (click)="removeItem(i)">
+                          <mat-icon>delete_outline</mat-icon>
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- État vide -->
+              <div class="empty-state" *ngIf="items.length === 0">
+                <mat-icon>inventory_2</mat-icon>
+                <h5>Aucun article</h5>
+                <p class="text-muted">Utilisez le formulaire à gauche pour ajouter des articles</p>
+              </div>
+            </div>
+
+            <!-- Totaux pour RÉQUISITION -->
+            <div class="card-footer" *ngIf="items.length > 0 && typeDocument === 'REQUISITION'">
+              <div class="totals">
+                <div class="total-row">
+                  <span>Sous-total</span>
+                  <span>{{ calculateSubtotal() | number:'1.0-0' }} GNF</span>
+                </div>
+                <div class="total-row" *ngIf="demandeInfo.tva > 0">
+                  <span>TVA ({{ demandeInfo.tva }}%)</span>
+                  <span>{{ calculateTVA() | number:'1.0-0' }} GNF</span>
+                </div>
+                <div class="total-row total-final">
+                  <span>Total</span>
+                  <strong>{{ calculateTotal() | number:'1.0-0' }} GNF</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Résumé pour ACHAT -->
+            <div class="card-footer" *ngIf="items.length > 0 && typeDocument === 'ACHAT'">
+              <div class="summary-info">
+                <mat-icon>info_outline</mat-icon>
+                <span><strong>{{ items.length }}</strong> article(s) dans ce bon de commande</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Message Succès -->
+          <div class="success-card" *ngIf="demandeInfo.status === 'soumis'">
+            <div class="success-icon">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <h4>{{ typeDocument === 'ACHAT' ? 'Bon de commande enregistré !' : 'Réquisition enregistrée !' }}</h4>
+            <p class="text-muted">Votre demande a été sauvegardée avec succès</p>
+            <button type="button" class="btn btn-dark" (click)="newDemande()">
+              <mat-icon>add</mat-icon>
+              Nouvelle {{ typeDocument === 'ACHAT' ? 'commande' : 'réquisition' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer avec boutons -->
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-light btn-lg" (click)="annulerDemande()">
+        Annuler
+      </button>
+      <button type="button" class="btn btn-success btn-lg" *ngIf="items.length > 0 && demandeInfo.status !== 'soumis'" (click)="saveDraft()" [disabled]="isLoading">
+        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        <mat-icon *ngIf="!isLoading">save</mat-icon>
+        <span>{{ isLoading ? 'Enregistrement...' : (isEditMode ? 'Mettre à jour' : 'Enregistrer') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-notification" *ngIf="toast.show" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'">
+    <mat-icon>{{ toast.type === 'success' ? 'check_circle' : 'error' }}</mat-icon>
+    <span>{{ toast.message }}</span>
+  </div>
+
+</div>

@@ -1,0 +1,24 @@
+# Enable rewrite engine
+RewriteEngine On
+
+# PWA Manifest MIME type
+AddType application/manifest+json .webmanifest
+
+# Service Worker headers
+<Files "ngsw-worker.js">
+  Header set Service-Worker-Allowed "/"
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+</Files>
+
+# Serve static files directly (images, icons, etc.)
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Serve static directories directly
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Redirect all other requests to index.html for Angular routing
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

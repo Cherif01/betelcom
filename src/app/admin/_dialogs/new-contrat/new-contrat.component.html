@@ -1,0 +1,375 @@
+<div class="contract-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-bg"></div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>{{ currentStep === 1 ? 'people' : 'description' }}</mat-icon>
+      </div>
+      <div class="header-titles">
+        <h2>{{ editMode ? 'Modifier' : (contractType === 'renew' ? 'Renouveler' : 'Nouveau') }} Contrat</h2>
+        <p>{{ currentStep === 1 ? 'Sélectionnez un employé' : (editMode ? 'Modifiez les informations du contrat' : 'Remplissez les informations du contrat') }}</p>
+      </div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="stepper">
+      <div class="step" [class.active]="currentStep >= 1" [class.completed]="currentStep > 1">
+        <div class="step-number">
+          <mat-icon *ngIf="currentStep > 1">check</mat-icon>
+          <span *ngIf="currentStep <= 1">1</span>
+        </div>
+        <span class="step-label">Employé</span>
+      </div>
+      <div class="step-line" [class.active]="currentStep > 1"></div>
+      <div class="step" [class.active]="currentStep >= 2">
+        <div class="step-number">2</div>
+        <span class="step-label">Contrat</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="dialog-body">
+    <!-- STEP 1: Sélection employé -->
+    <div class="step-content" *ngIf="currentStep === 1" @fadeSlide>
+      <!-- Search -->
+      <div class="search-box">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input type="text"
+               [formControl]="searchControl"
+               placeholder="Rechercher par nom, prénom, code ou email..."
+               class="search-input">
+        <button *ngIf="searchControl.value" mat-icon-button class="clear-search" (click)="searchControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Employees count -->
+      <div class="employees-count">
+        <mat-icon>people_outline</mat-icon>
+        <span>{{ filteredEmployees.length }} employé(s) éligible(s)</span>
+      </div>
+
+      <!-- Employees list -->
+      <div class="employees-list" *ngIf="!loadingEmployees">
+        <div class="employee-card"
+             *ngFor="let emp of filteredEmployees"
+             [class.selected]="isEmployeeSelected(emp)"
+             [class.disabled]="hasActiveContract(emp)"
+             [class.warning-glow]="emp.latestContrat && emp.latestContrat.jours > 0 && emp.latestContrat.jours <= 15"
+             [class.danger-glow]="emp.latestContrat && emp.latestContrat.jours <= 0 && emp.latestContrat.status_contrat === 1"
+             (click)="selectEmployee(emp)">
+
+          <div class="emp-avatar"
+               [class.renew]="emp.latestContrat && !hasActiveContract(emp)"
+               [class.active]="hasActiveContract(emp)">
+            <img *ngIf="emp.photo" [src]="emp.photo" [alt]="emp.prenom">
+            <span *ngIf="!emp.photo">{{ getInitials(emp) }}</span>
+          </div>
+
+          <div class="emp-info">
+            <p class="emp-name">{{ emp.prenom }} {{ emp.nom }}</p>
+            <p class="emp-meta">
+              <span class="emp-code">{{ emp.code_employee }}</span>
+              <span class="emp-fonction" *ngIf="emp.fonction">{{ emp.fonction.libelle }}</span>
+            </p>
+          </div>
+
+          <!-- Badge selon le statut du contrat -->
+          <div class="emp-status-wrapper">
+            <!-- Contrat actif (non sélectionnable) - Sous-contrat -->
+            <ng-container *ngIf="hasActiveContract(emp)">
+              <div class="emp-status sous-contrat">
+                <mat-icon>work</mat-icon>
+                <span>Sous-contrat</span>
+              </div>
+              <span class="echeance-info"
+                    *ngIf="emp.latestContrat && emp.latestContrat.jours <= 15"
+                    [class.warning]="emp.latestContrat && emp.latestContrat.jours > 0"
+                    [class.urgent]="emp.latestContrat && emp.latestContrat.jours <= 0">
+                {{ emp.latestContrat.jours }} j
+              </span>
+            </ng-container>
+
+            <!-- Contrat dépassé (à renouveler d'urgence) -->
+            <ng-container *ngIf="emp.latestContrat && emp.latestContrat.status_contrat === 1 && emp.latestContrat.jours <= 0">
+              <div class="emp-status depasse">
+                <mat-icon>error</mat-icon>
+                <span>Dépassé</span>
+              </div>
+            </ng-container>
+
+            <!-- Contrat expiré -->
+            <ng-container *ngIf="emp.latestContrat?.status_contrat === 0">
+              <div class="emp-status renew">
+                <mat-icon>autorenew</mat-icon>
+                <span>Renouveler</span>
+              </div>
+            </ng-container>
+
+            <!-- Sans contrat -->
+            <ng-container *ngIf="!emp.latestContrat">
+              <div class="emp-status create">
+                <mat-icon>add_circle</mat-icon>
+                <span>Créer</span>
+              </div>
+            </ng-container>
+          </div>
+
+          <div class="selected-check" *ngIf="isEmployeeSelected(emp)">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+        </div>
+
+        <div class="no-results" *ngIf="filteredEmployees.length === 0">
+          <mat-icon>search_off</mat-icon>
+          <p>Aucun employé trouvé</p>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-container" *ngIf="loadingEmployees">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Chargement des employés...</p>
+      </div>
+    </div>
+
+    <!-- STEP 2: Profil + Formulaire -->
+    <div class="step-content step-form" *ngIf="currentStep === 2" @fadeSlide>
+      <!-- Profil employé (gauche) -->
+      <aside class="employee-profile" *ngIf="selectedEmployee">
+        <div class="profile-header">
+          <div class="profile-avatar" [class.renew]="selectedEmployee.latestContrat" [class.edit]="editMode">
+            <img *ngIf="selectedEmployee.photo" [src]="selectedEmployee.photo" [alt]="selectedEmployee.prenom">
+            <span *ngIf="!selectedEmployee.photo">{{ getInitials(selectedEmployee) }}</span>
+          </div>
+          <div class="profile-badge" [class.renew]="selectedEmployee.latestContrat && !editMode" [class.edit]="editMode">
+            {{ editMode ? 'Modification' : (selectedEmployee.latestContrat ? 'Renouvellement' : 'Nouveau contrat') }}
+          </div>
+        </div>
+
+        <div class="profile-info">
+          <h3>{{ selectedEmployee.prenom }} {{ selectedEmployee.nom }}</h3>
+          <p class="profile-code">{{ selectedEmployee.code_employee }}</p>
+
+          <div class="profile-details">
+            <div class="detail-item" *ngIf="selectedEmployee.fonction">
+              <mat-icon>work</mat-icon>
+              <span>{{ selectedEmployee.fonction.libelle }}</span>
+            </div>
+            <div class="detail-item" *ngIf="selectedEmployee.direction">
+              <mat-icon>business</mat-icon>
+              <span>{{ selectedEmployee.direction.libelle }}</span>
+            </div>
+            <div class="detail-item" *ngIf="selectedEmployee.email">
+              <mat-icon>email</mat-icon>
+              <span>{{ selectedEmployee.email }}</span>
+            </div>
+            <div class="detail-item" *ngIf="selectedEmployee.telephone">
+              <mat-icon>phone</mat-icon>
+              <span>{{ selectedEmployee.telephone }}</span>
+            </div>
+          </div>
+
+          <!-- Ancien contrat si renouvellement -->
+          <div class="old-contract" *ngIf="selectedEmployee.latestContrat">
+            <h4>
+              <mat-icon>{{ editMode ? 'description' : 'history' }}</mat-icon>
+              {{ editMode ? 'Contrat actuel' : 'Dernier contrat' }}
+            </h4>
+            <div class="contract-info">
+              <div class="info-row">
+                <span class="label">Type</span>
+                <span class="value">{{ selectedEmployee.latestContrat.libelle }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Début</span>
+                <span class="value">{{ selectedEmployee.latestContrat.date_debut | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <div class="info-row">
+                <span class="label">Fin</span>
+                <span class="value">{{ selectedEmployee.latestContrat.date_fin | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <!-- Statut Actif -->
+              <div class="info-row actif" *ngIf="selectedEmployee.latestContrat.status_contrat === 1 && selectedEmployee.latestContrat.jours > 0">
+                <span class="label">Statut</span>
+                <span class="value">
+                  <mat-icon>check_circle</mat-icon>
+                  Actif ({{ selectedEmployee.latestContrat.jours }} jours)
+                </span>
+              </div>
+              <!-- Statut Dépassé -->
+              <div class="info-row depasse" *ngIf="selectedEmployee.latestContrat.status_contrat === 1 && selectedEmployee.latestContrat.jours <= 0">
+                <span class="label">Statut</span>
+                <span class="value">
+                  <mat-icon>schedule</mat-icon>
+                  Dépassé
+                </span>
+              </div>
+              <!-- Statut Expiré -->
+              <div class="info-row expired" *ngIf="selectedEmployee.latestContrat.status_contrat === 0">
+                <span class="label">Statut</span>
+                <span class="value">
+                  <mat-icon>cancel</mat-icon>
+                  Expiré
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="change-employee" (click)="prevStep()" *ngIf="!editMode">
+          <mat-icon>swap_horiz</mat-icon>
+          Changer d'employé
+        </button>
+      </aside>
+
+      <!-- Formulaire contrat (droite) -->
+      <div class="contract-form">
+        <form [formGroup]="contratForm">
+          <h4 class="form-section-title">
+            <mat-icon>description</mat-icon>
+            Informations du contrat
+          </h4>
+
+          <!-- Radio buttons: Nouveau ou Renouvellement -->
+          <div class="contract-type-selector">
+            <label class="type-option" [class.selected]="contractType === 'new'" (click)="onContractTypeChange('new')">
+              <div class="radio-circle">
+                <div class="radio-dot" *ngIf="contractType === 'new'"></div>
+              </div>
+              <div class="type-content">
+                <mat-icon>add_circle</mat-icon>
+                <span>Nouveau contrat</span>
+              </div>
+            </label>
+
+            <label class="type-option"
+                   [class.selected]="contractType === 'renew'"
+                   [class.disabled]="!canRenew()"
+                   (click)="canRenew() && onContractTypeChange('renew')">
+              <div class="radio-circle">
+                <div class="radio-dot" *ngIf="contractType === 'renew'"></div>
+              </div>
+              <div class="type-content">
+                <mat-icon>autorenew</mat-icon>
+                <span>Renouvellement</span>
+              </div>
+              <span class="disabled-hint" *ngIf="!canRenew()">Aucun contrat existant</span>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <!-- Type de contrat et Lieu d'affectation -->
+            <div class="form-field half">
+              <label>Type de contrat <span class="required">*</span></label>
+              <mat-form-field appearance="outline">
+                <mat-select formControlName="status_emplois_id" placeholder="Sélectionner le type">
+                  <mat-option *ngFor="let s of statusEmplois" [value]="s.id">
+                    {{ s.libelle }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>badge</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <div class="form-field half">
+              <label>Lieu d'affectation</label>
+              <mat-form-field appearance="outline">
+                <input matInput formControlName="lieu_affectation" placeholder="Ex: Conakry - Siège">
+                <mat-icon matPrefix>location_on</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <!-- Date début et Date fin -->
+            <div class="form-field half">
+              <label>Date de début <span class="required">*</span></label>
+              <mat-form-field appearance="outline">
+                <input matInput type="date" formControlName="date_debut">
+                <mat-icon matPrefix>event</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <div class="form-field half">
+              <label>Date de fin <span class="required">*</span></label>
+              <mat-form-field appearance="outline">
+                <input matInput type="date" formControlName="date_fin">
+                <mat-icon matPrefix>event</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <!-- Salaire de base -->
+            <div class="form-field half">
+              <label>Salaire de base</label>
+              <mat-form-field appearance="outline">
+                <input matInput
+                       type="text"
+                       formControlName="salaire_base"
+                       appFormatNumber="currency"
+                       suffix="GNF"
+                       placeholder="Ex: 5 000 000 GNF">
+                <mat-icon matPrefix>payments</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <!-- Contrat parent (uniquement si renouvellement) -->
+            <div class="form-field half" *ngIf="contractType === 'renew'">
+              <label>Contrat parent</label>
+              <mat-form-field appearance="outline">
+                <mat-select formControlName="parent_id">
+                  <mat-option [value]="null">Aucun</mat-option>
+                  <mat-option *ngFor="let c of contratsParents" [value]="c.id">
+                    {{ c.status_emplois?.libelle }} - {{ c.date_debut | date:'dd/MM/yyyy' }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>account_tree</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <!-- Commentaire -->
+            <div class="form-field full">
+              <label>Commentaire</label>
+              <mat-form-field appearance="outline">
+                <textarea matInput formControlName="commentaire" rows="3"
+                          placeholder="Notes ou observations..."></textarea>
+                <mat-icon matPrefix>notes</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="dialog-footer">
+    <button mat-stroked-button class="btn-back" (click)="currentStep === 1 ? close() : prevStep()">
+      <mat-icon>{{ currentStep === 1 ? 'close' : 'arrow_back' }}</mat-icon>
+      {{ currentStep === 1 ? 'Annuler' : 'Retour' }}
+    </button>
+
+    <button *ngIf="currentStep === 1"
+            mat-flat-button
+            class="btn-next"
+            [disabled]="!selectedEmployee"
+            (click)="nextStep()">
+      <span>Suivant</span>
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+
+    <button *ngIf="currentStep === 2"
+            mat-flat-button
+            class="btn-submit"
+            [disabled]="contratForm.invalid || loading"
+            (click)="submitContrat()">
+      <mat-spinner *ngIf="loading" diameter="18"></mat-spinner>
+      <mat-icon *ngIf="!loading">save</mat-icon>
+      <span>{{ loading ? 'Enregistrement...' : 'Enregistrer' }}</span>
+    </button>
+  </footer>
+</div>

@@ -1,0 +1,79 @@
+<aside class="stock-sidebar" [class.open]="isOpen">
+  <div class="sidebar-content">
+    <!-- Profile Section -->
+    <div class="sidebar-profile">
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <img src="public/logo.png" alt="Avatar"
+            onerror="this.src='https://ui-avatars.com/api/?name=User&background=11998e&color=fff'" />
+          <div class="status-indicator"></div>
+        </div>
+        <div class="profile-details">
+          <h4>{{ currentUser?.name || 'Utilisateur' }}</h4>
+          <p>{{ userServiceName || 'Service' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <!-- Menu Principal -->
+      <div class="nav-section">
+        <span class="section-title">Principal</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of mainMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               [routerLinkActiveOptions]="{ exact: item.exact || false }"
+               class="nav-link"
+               (click)="onMobileItemClick()">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Menu Gestion -->
+      <div class="nav-section">
+        <span class="section-title">Gestion</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of stockMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               class="nav-link"
+               (click)="onMobileItemClick()">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+              <span *ngIf="item.badge" class="badge">{{ item.badge }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Menu Suivi -->
+      <div class="nav-section">
+        <span class="section-title">Suivi</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of suiviMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               class="nav-link"
+               (click)="onMobileItemClick()">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <a routerLink="/apps" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Retour aux applications</span>
+      </a>
+    </div>
+  </div>
+</aside>

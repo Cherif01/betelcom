@@ -1,0 +1,351 @@
+<div class="employees-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-title">
+        <mat-icon>groups</mat-icon>
+        <div>
+          <h1>Gestion des Employés</h1>
+          <p>Liste et suivi du personnel</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-mission-presence"
+                (click)="pointerMissionnaires()"
+                [disabled]="pointingMissionnaires || allMissionnairesPointed()"
+                [matTooltip]="allMissionnairesPointed() ? 'Tous les missionnaires sont déjà pointés' : ''">
+          <mat-icon>{{ pointingMissionnaires ? 'hourglass_empty' : (allMissionnairesPointed() ? 'check_circle' : 'flight_land') }}</mat-icon>
+          <span>{{ pointingMissionnaires ? 'En cours...' : (allMissionnairesPointed() ? 'Missionnaires pointés' : 'Présence Missionnaire') }}</span>
+        </button>
+        <button class="btn-export" (click)="toggleExportPanel()">
+          <mat-icon>download</mat-icon>
+          <span>Exporter</span>
+        </button>
+        <button class="btn-add" (click)="openAddEmployeeDialog()">
+          <mat-icon>person_add</mat-icon>
+          <span>Nouvel Employé</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guinea Flag Separator -->
+  <div class="guinea-separator"></div>
+
+  <!-- Export Panel -->
+  <div class="export-panel" *ngIf="showExportPanel">
+    <div class="export-header">
+      <h3><mat-icon>settings</mat-icon> Configurer l'export</h3>
+      <button mat-icon-button (click)="showExportPanel = false">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="export-content">
+      <!-- Orientation -->
+      <div class="orientation-section">
+        <h4><mat-icon>crop_rotate</mat-icon> Orientation</h4>
+        <mat-radio-group [(ngModel)]="exportOrientation" class="orientation-group">
+          <mat-radio-button value="portrait">
+            <mat-icon>crop_portrait</mat-icon> Portrait
+          </mat-radio-button>
+          <mat-radio-button value="landscape">
+            <mat-icon>crop_landscape</mat-icon> Paysage
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+
+      <!-- Colonnes -->
+      <div class="columns-selection">
+        <div class="columns-header">
+          <h4><mat-icon>view_column</mat-icon> Colonnes à exporter</h4>
+          <div class="select-all">
+            <mat-checkbox [checked]="getSelectedColumnsCount() === exportColumns.length"
+                          [indeterminate]="getSelectedColumnsCount() > 0 && getSelectedColumnsCount() < exportColumns.length"
+                          (change)="toggleAllColumns($event.checked)">
+              Tout sélectionner
+            </mat-checkbox>
+            <span class="count">{{ getSelectedColumnsCount() }}/{{ exportColumns.length }}</span>
+          </div>
+        </div>
+        <div class="columns-grid">
+          <mat-checkbox *ngFor="let col of exportColumns"
+                        [(ngModel)]="col.checked">
+            {{ col.label }}
+          </mat-checkbox>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="export-actions">
+        <button class="btn-print" (click)="printList()">
+          <mat-icon>print</mat-icon>
+          <span>Imprimer / PDF</span>
+        </button>
+        <button class="btn-excel" (click)="exportToExcel()">
+          <mat-icon>table_chart</mat-icon>
+          <span>Exporter Excel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-row">
+    <div class="stat-card total">
+      <div class="stat-icon">
+        <mat-icon>people</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.total }}</span>
+        <span class="stat-label">Total Employés</span>
+      </div>
+    </div>
+    <div class="stat-card present">
+      <div class="stat-icon">
+        <mat-icon>how_to_reg</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.presents }}</span>
+        <span class="stat-label">Présents</span>
+      </div>
+    </div>
+    <div class="stat-card absent">
+      <div class="stat-icon">
+        <mat-icon>person_off</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.absents }}</span>
+        <span class="stat-label">Absents</span>
+      </div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-icon">
+        <mat-icon>beach_access</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.enConge }}</span>
+        <span class="stat-label">En Congé</span>
+      </div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-icon">
+        <mat-icon>flight_takeoff</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.enMission }}</span>
+        <span class="stat-label">En Mission</span>
+      </div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-icon">
+        <mat-icon>block</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ stats.suspendus }}</span>
+        <span class="stat-label">Suspendus</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input type="text"
+               [(ngModel)]="searchTerm"
+               (input)="applyGlobalFilter()"
+               placeholder="Rechercher partout (nom, prénom, téléphone, email...)">
+        <button *ngIf="searchTerm" mat-icon-button class="clear-btn" (click)="searchTerm = ''; applyGlobalFilter()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="filter-selects">
+        <div class="filter-select">
+          <mat-icon>label</mat-icon>
+          <select [(ngModel)]="selectedStatus" (change)="onStatusFilterChange()">
+            <option value="">Tous les statuts</option>
+            <option *ngFor="let s of statuts" [value]="s.value">{{ s.label }}</option>
+          </select>
+        </div>
+
+        <div class="filter-select">
+          <mat-icon>corporate_fare</mat-icon>
+          <select [(ngModel)]="selectedDepartment" (change)="onDepartmentFilterChange()">
+            <option value="">Tous les départements</option>
+            <option *ngFor="let dep of departmentsList" [value]="dep.id">{{ dep.libelle }}</option>
+          </select>
+        </div>
+
+        <button *ngIf="searchTerm || selectedStatus || selectedDepartment"
+                class="btn-clear-filters"
+                (click)="clearFilters()">
+          <mat-icon>filter_alt_off</mat-icon>
+          <span>Effacer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Table Info -->
+    <div class="table-info-bar">
+      <span class="results-count">{{ dataSource.data.length }} employé(s) trouvé(s)</span>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" matSort>
+        <!-- Employé -->
+        <ng-container matColumnDef="employe">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Employé</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="employee-cell">
+              <div class="emp-avatar">
+                <img [src]="element.photo || element.avatarSvg" [alt]="element.prenom" (error)="element.photo = null">
+              </div>
+              <div class="emp-details">
+                <span class="emp-name">{{ element.prenom }} {{ element.nom }}</span>
+                <span class="emp-code">{{ element.code_employee }}</span>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Contact -->
+        <ng-container matColumnDef="contact">
+          <th mat-header-cell *matHeaderCellDef>Contact</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="contact-cell">
+              <span class="contact-phone"><mat-icon>phone</mat-icon> {{ element.telephone || '-' }}</span>
+              <span class="contact-email"><mat-icon>email</mat-icon> {{ element.email || '-' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Département -->
+        <ng-container matColumnDef="departement">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Département / Fonction</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="dept-cell">
+              <ng-container *ngIf="element.departements?.length > 0; else noDep">
+                <span class="dept-name">{{ element.departements[0]?.departement?.libelle }}</span>
+              </ng-container>
+              <ng-template #noDep><span class="no-data">Non affecté</span></ng-template>
+              <ng-container *ngIf="element.fonctions?.length > 0; else noFunc">
+                <span class="func-name">{{ element.fonctions[0]?.fonction?.libelle }}</span>
+              </ng-container>
+              <ng-template #noFunc><span class="no-data">-</span></ng-template>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Statut -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="status-cell">
+              <mat-select [value]="element.etat"
+                          (selectionChange)="changeStatus(element.id, $event.value)"
+                          class="status-select"
+                          [ngClass]="getStatusClass(element.etat)">
+                <mat-select-trigger>
+                  <span class="status-badge" [ngClass]="getStatusClass(element.etat)">
+                    <span class="status-dot"></span>
+                    {{ element.etat || 'Non défini' }}
+                  </span>
+                </mat-select-trigger>
+                <mat-option *ngFor="let s of statuts" [value]="s.value">
+                  <span class="status-badge" [ngClass]="s.badgeClass">
+                    <span class="status-dot"></span>
+                    {{ s.label }}
+                  </span>
+                </mat-option>
+              </mat-select>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Pointage -->
+        <ng-container matColumnDef="pointage">
+          <th mat-header-cell *matHeaderCellDef>Pointage du jour</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="pointage-cell">
+              <!-- Absent - heure_entree is null -->
+              <ng-container *ngIf="!element.pointage?.heure_entree; else presentBlock">
+                <span class="pointage-badge absent">
+                  <mat-icon>cancel</mat-icon>
+                  <span>Absent</span>
+                </span>
+              </ng-container>
+
+              <!-- Présent -->
+              <ng-template #presentBlock>
+                <div class="pointage-info">
+                  <span class="pointage-badge present">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Présent</span>
+                  </span>
+                  <div class="pointage-details">
+                    <span class="pointage-time">
+                      <mat-icon>login</mat-icon>
+                      {{ element.pointage.heure_entree }}
+                    </span>
+                    <span class="pointage-worked" *ngIf="element.pointage.heure_travail">
+                      <mat-icon>schedule</mat-icon>
+                      {{ element.pointage.heure_travail }}
+                    </span>
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="Actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="actions-cell">
+              <button mat-icon-button class="action-btn action-edit" (click)="openEditEmployeeDialog(element)" matTooltip="Modifier">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button class="action-btn action-view" (click)="ficheProfile(element.id)" matTooltip="Voir le profil">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <!-- Bouton message absence - affiché uniquement si absent et pendant heures de travail -->
+              <button mat-icon-button
+                      class="action-btn action-absence-msg"
+                      *ngIf="!element.pointage?.heure_entree"
+                      [disabled]="!isWithinWorkHours"
+                      (click)="sendAbsenceMessage(element)"
+                      [matTooltip]="isWithinWorkHours ? 'Demander justification absence' : workHoursMessage">
+                <mat-icon>sms</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <!-- No Data Row -->
+        <tr class="mat-row no-data-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            <div class="no-data-message">
+              <mat-icon>search_off</mat-icon>
+              <span>Aucun employé trouvé</span>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <mat-paginator [pageSizeOptions]="[5, 10, 25, 50, 100]"
+                   [pageSize]="10"
+                   showFirstLastButtons
+                   aria-label="Sélectionner la page">
+    </mat-paginator>
+  </div>
+</div>

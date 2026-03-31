@@ -1,0 +1,141 @@
+<div class="dialog-container">
+  <!-- Boutons d'action (hors impression) -->
+  <div class="dialog-actions no-print">
+    <button mat-stroked-button (click)="close()">
+      <mat-icon>close</mat-icon>
+      Fermer
+    </button>
+    <button mat-raised-button color="primary" (click)="imprimer()">
+      <mat-icon>print</mat-icon>
+      Imprimer
+    </button>
+  </div>
+
+  <!-- Contenu imprimable -->
+  <div class="fiche-wrapper" id="fiche-transaction-content">
+    <div class="fiche-card">
+
+      <!-- HEADER -->
+      <div class="fiche-header">
+        <div class="logo-zone">
+          <div class="logo-text">
+            <span class="logo-bete">Bete</span>l<span class="logo-com">com</span>
+            <span class="logo-signal">
+              <span></span><span></span><span></span>
+            </span>
+          </div>
+        </div>
+        <div class="fiche-title-zone">
+          <h1 class="fiche-title">FICHE DE TRANSACTION</h1>
+          <div class="title-underline"></div>
+        </div>
+      </div>
+
+      <!-- CORPS DU DOCUMENT -->
+      <div class="fiche-body">
+
+        <!-- Infos principales -->
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Paye a</span>
+            <span class="info-value highlight">{{ transaction.payeA }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Date</span>
+            <span class="info-value">{{ transaction.dateTransaction }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Reference Cheque</span>
+            <span class="info-value highlight">{{ transaction.referenceChq }}</span>
+          </div>
+          <div class="info-item" *ngIf="transaction.description">
+            <span class="info-label">Description</span>
+            <span class="info-value">{{ transaction.description }}</span>
+          </div>
+        </div>
+
+        <!-- TOTAL EN BANNIERE -->
+        <div class="total-banner">
+          <div class="total-content">
+            <span class="total-label">MONTANT TOTAL</span>
+            <span class="total-value">{{ formatMontant(transaction.totalMontant) }} {{ transaction.devise }}</span>
+          </div>
+        </div>
+
+        <!-- Tableau des demandes -->
+        <div class="demandes-section">
+          <h3 class="section-title">Demandes concernees</h3>
+          <table class="demandes-table">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th class="col-ref">Reference</th>
+                <th class="col-desc">Description</th>
+                <th class="col-montant">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ligne of transaction.lignes; let i = index">
+                <td class="col-num">{{ i + 1 }}</td>
+                <td class="col-ref">{{ ligne.reference }}</td>
+                <td class="col-desc">{{ ligne.description }}</td>
+                <td class="col-montant">{{ formatMontant(ligne.montant) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Separateur -->
+        <div class="section-divider"></div>
+
+        <!-- Signatures en tableau -->
+        <div class="signatures-section">
+          <h3 class="section-title">Validations</h3>
+          <table class="signatures-table">
+            <thead>
+              <tr>
+                <th class="col-role">Role</th>
+                <th class="col-name">Nom</th>
+                <th class="col-date">Date</th>
+                <th class="col-signature">Signature</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let sig of transaction.signataires">
+                <td class="col-role">{{ sig.role }}</td>
+                <td class="col-name">{{ sig.nom }}</td>
+                <td class="col-date">{{ sig.date }}</td>
+                <td class="col-signature">
+                  <div class="sig-zone"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Beneficiaire final -->
+        <div class="beneficiaire-section">
+          <div class="benef-info">
+            <span class="benef-label">Recu par</span>
+            <span class="benef-name">{{ transaction.beneficiaire }}</span>
+            <span class="benef-date">Le {{ transaction.dateBeneficiaire }}</span>
+          </div>
+          <div class="benef-sig">
+            <span class="sig-label">Signature</span>
+            <div class="sig-zone"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FOOTER -->
+      <div class="fiche-footer">
+        <p>
+          Siege Social : Ratoma Centre Commune de Ratoma BP : 655 Conakry Rep de Guinee<br>
+          Tel : +224 622-81-54-54 / 622-38-68-26 | N RCCM KAL/046286A/13 | NIF : 745673764-9R
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>

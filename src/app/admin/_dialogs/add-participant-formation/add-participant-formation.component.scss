@@ -1,0 +1,283 @@
+.participant-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .header-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #673ab7;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .formation-title {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: #673ab7;
+      font-weight: 500;
+    }
+  }
+
+  .close-btn {
+    color: #6b7280;
+    &:hover { color: #374151; }
+  }
+}
+
+mat-dialog-content {
+  padding: 16px 20px !important;
+  overflow-y: auto;
+  max-height: 50vh;
+}
+
+// Search box
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 12px;
+
+  .search-icon {
+    color: #9ca3af;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    outline: none;
+
+    &::placeholder {
+      color: #9ca3af;
+    }
+  }
+
+  .clear-search {
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// Selected preview
+.selected-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  margin-bottom: 12px;
+
+  .preview-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #059669;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .preview-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 14px;
+      color: #065f46;
+    }
+
+    span {
+      font-size: 12px;
+      color: #059669;
+    }
+  }
+
+  .check-icon {
+    color: #059669;
+  }
+}
+
+// Loading
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+// Employees list
+.employees-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.employees-count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 8px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.employee-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: #d1d5db;
+    background: #f3f4f6;
+  }
+
+  &.selected {
+    background: #ede9fe;
+    border-color: #c4b5fd;
+  }
+
+  .emp-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #673ab7;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .emp-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: 13px;
+      color: #111827;
+    }
+
+    .emp-meta {
+      font-size: 11px;
+      color: #6b7280;
+    }
+  }
+
+  .selected-icon {
+    color: #673ab7;
+  }
+}
+
+// Empty state
+.empty-state {
+  text-align: center;
+  padding: 32px;
+  color: #9ca3af;
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+// Comment field
+.comment-field {
+  width: 100%;
+  margin-top: 16px;
+}
+
+// Footer
+mat-dialog-actions {
+  padding: 12px 20px !important;
+  border-top: 1px solid #e5e7eb;
+  gap: 10px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    mat-spinner {
+      margin-right: 4px;
+    }
+  }
+}

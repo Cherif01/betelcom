@@ -1,0 +1,81 @@
+<div class="app-body">
+  <div class="card p-3">
+
+    <!-- Barre recherche + actions -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+      <div class="col-12 col-md-8">
+        <!-- Recherche -->
+        <mat-form-field appearance="outline" class="w-100 mb-3">
+          <mat-label>Rechercher un département...</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Nom, référence..." />
+        </mat-form-field>
+      </div>
+      <div class="col d-flex justify-content-end">
+        <button mat-raised-button color="primary" class="me-2" (click)="addDepartement()">
+          <mat-icon>add_circle</mat-icon>
+          Nouveau département
+        </button>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="table-responsive">
+      <h2 class="p-2 bg-primary text-white m-0 mx-1 rounded-2 _title text-center text-uppercase">
+        Gestion des départements
+      </h2>
+
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z0 table table-hover" id="maTable">
+
+        <!-- No -->
+        <ng-container matColumnDef="no">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> No </th>
+          <td mat-cell *matCellDef="let element"> {{ element.id }} </td>
+        </ng-container>
+
+        <!-- Réf -->
+        <ng-container matColumnDef="ref">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Réf </th>
+          <td mat-cell *matCellDef="let element"> {{ element.reference }} </td>
+        </ng-container>
+
+        <!-- Nom -->
+        <ng-container matColumnDef="nom">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Nom du département </th>
+          <td mat-cell *matCellDef="let element">
+            <strong>{{ element.libelle }}</strong>
+          </td>
+        </ng-container>
+
+        <!-- Statut -->
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Statut </th>
+          <td mat-cell *matCellDef="let element">
+            <mat-icon class="text-success">check_box</mat-icon>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="text-center"> Actions </th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <button mat-icon-button color="primary" matTooltip="Modifier" (click)="editDepartement(element)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Supprimer" (click)="deleteDepartement(element.id)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Header & Rows -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons>
+    </mat-paginator>
+
+  </div>
+</div>

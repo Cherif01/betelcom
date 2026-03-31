@@ -1,0 +1,1362 @@
+<div class="app-bodys">
+  <div class="page-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-icon">
+          <mat-icon>schedule</mat-icon>
+        </div>
+        <div class="header-text">
+          <h1 class="page-title">Gestion des Présences</h1>
+          <p class="page-subtitle">Suivi en temps réel et analyse du personnel</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button class="btn-today-dialog" (click)="openTodayDialog()">
+          <mat-icon>visibility</mat-icon>
+          Présences du Jour
+        </button>
+        <button mat-stroked-button color="primary" (click)="toggleExportPanel()" *ngIf="activeTab === 0">
+          <mat-icon>download</mat-icon>
+          Exporter
+        </button>
+        <button mat-raised-button color="primary" (click)="exportAnalyticsToPDF()" *ngIf="activeTab === 1">
+          <mat-icon>picture_as_pdf</mat-icon>
+          Exporter PDF
+        </button>
+        <button mat-raised-button color="accent" (click)="exportAbsencesPDF()" *ngIf="activeTab === 2">
+          <mat-icon>picture_as_pdf</mat-icon>
+          Rapport Absences
+        </button>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <mat-tab-group [(selectedIndex)]="activeTab" (selectedIndexChange)="onTabChange($event)" class="presence-tabs">
+
+      <!-- ========================== TAB 1: LISTE DES PRÉSENCES ========================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>list_alt</mat-icon>
+          <span>Liste des Présences</span>
+        </ng-template>
+
+        <div class="tab-content">
+          <!-- STATISTIQUES -->
+          <div class="stats-grid">
+            <div class="stat-card stat-total">
+              <div class="stat-icon"><mat-icon>groups</mat-icon></div>
+              <div class="stat-content">
+                <div class="stat-value">{{ stats.total }}</div>
+                <div class="stat-label">Total Personnel</div>
+              </div>
+            </div>
+            <div class="stat-card stat-present">
+              <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+              <div class="stat-content">
+                <div class="stat-value">{{ stats.presents }}</div>
+                <div class="stat-label">Présents</div>
+                <div class="stat-percentage">{{ stats.taux_presence }}%</div>
+              </div>
+            </div>
+            <div class="stat-card stat-absent">
+              <div class="stat-icon"><mat-icon>cancel</mat-icon></div>
+              <div class="stat-content">
+                <div class="stat-value">{{ stats.absents }}</div>
+                <div class="stat-label">Absents</div>
+              </div>
+            </div>
+            <div class="stat-card stat-pause">
+              <div class="stat-icon"><mat-icon>pause_circle</mat-icon></div>
+              <div class="stat-content">
+                <div class="stat-value">{{ stats.en_pause }}</div>
+                <div class="stat-label">En Pause</div>
+              </div>
+            </div>
+            <div class="stat-card stat-working">
+              <div class="stat-icon"><mat-icon>work</mat-icon></div>
+              <div class="stat-content">
+                <div class="stat-value">{{ stats.en_cours }}</div>
+                <div class="stat-label">En Travail</div>
+              </div>
+            </div>
+            <div class="stat-card stat-finished">
+              <div class="stat-icon"><mat-icon>done_all</mat-icon></div>
+              <div class="stat-content">
+                <div class="stat-value">{{ stats.termines }}</div>
+                <div class="stat-label">Terminés</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EXPORT PANEL -->
+          <div class="export-panel" *ngIf="showExportPanel">
+            <div class="export-header">
+              <h3><mat-icon>settings</mat-icon> Configurer l'export</h3>
+              <button mat-icon-button (click)="showExportPanel = false">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+            <div class="export-content">
+              <div class="orientation-section">
+                <h4><mat-icon>crop_rotate</mat-icon> Orientation</h4>
+                <mat-radio-group [(ngModel)]="exportOrientation" class="orientation-group">
+                  <mat-radio-button value="portrait">
+                    <mat-icon>crop_portrait</mat-icon> Portrait
+                  </mat-radio-button>
+                  <mat-radio-button value="landscape">
+                    <mat-icon>crop_landscape</mat-icon> Paysage
+                  </mat-radio-button>
+                </mat-radio-group>
+              </div>
+              <div class="columns-section">
+                <div class="columns-header">
+                  <h4><mat-icon>view_column</mat-icon> Colonnes à exporter</h4>
+                  <div class="select-all">
+                    <mat-checkbox [checked]="getSelectedColumnsCount() === exportColumns.length"
+                                  [indeterminate]="getSelectedColumnsCount() > 0 && getSelectedColumnsCount() < exportColumns.length"
+                                  (change)="toggleAllColumns($event.checked)">
+                      Tout sélectionner
+                    </mat-checkbox>
+                    <span class="count">{{ getSelectedColumnsCount() }}/{{ exportColumns.length }}</span>
+                  </div>
+                </div>
+                <div class="columns-grid">
+                  <mat-checkbox *ngFor="let col of exportColumns" [(ngModel)]="col.checked">
+                    {{ col.label }}
+                  </mat-checkbox>
+                </div>
+              </div>
+              <div class="export-actions">
+                <button class="btn-print" (click)="exportWithSelectedColumns('pdf')">
+                  <mat-icon>print</mat-icon>
+                  <span>Imprimer / PDF</span>
+                </button>
+                <button class="btn-excel" (click)="exportWithSelectedColumns('excel')">
+                  <mat-icon>table_chart</mat-icon>
+                  <span>Exporter Excel</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FILTRES -->
+          <div class="filters-card">
+            <div class="filters-header">
+              <h3><mat-icon>filter_list</mat-icon> Filtres</h3>
+              <button mat-button color="warn" (click)="resetFilters()">
+                <mat-icon>refresh</mat-icon>
+                Aujourd'hui
+              </button>
+            </div>
+            <form [formGroup]="filterForm" class="filters-form">
+              <div class="filters-row">
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Date Début *</mat-label>
+                  <input matInput type="date" formControlName="date_debut" required>
+                  <mat-icon matPrefix>event</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Date Fin</mat-label>
+                  <input matInput type="date" formControlName="date_fin">
+                  <mat-icon matPrefix>event</mat-icon>
+                </mat-form-field>
+                <button mat-raised-button color="primary" class="filter-btn" (click)="loadPresenceWithFilters()"
+                  [disabled]="!filterForm.get('date_debut')?.value || isLoading">
+                  <mat-icon>search</mat-icon>
+                  Rechercher
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TABLEAU -->
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="toolbar-left">
+                <mat-form-field appearance="outline" class="toolbar-field search-field">
+                  <mat-label>Recherche rapide</mat-label>
+                  <input matInput (keyup)="applyFilter($event)" placeholder="Nom, code...">
+                  <mat-icon matPrefix>search</mat-icon>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="toolbar-field employee-field">
+                  <mat-label>Filtrer par employé</mat-label>
+                  <mat-select (selectionChange)="onEmployeeFilterChange($event.value)" [value]="selectedEmployeeFilter">
+                    <mat-option [value]="null">Tous les employés</mat-option>
+                    @for (emp of employees; track emp.id) {
+                      <mat-option [value]="emp.id">
+                        {{ emp.code_employee }} - {{ emp.prenom }} {{ emp.nom }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <div class="toolbar-right">
+                <div class="results-info" *ngIf="!isLoading">
+                  <mat-icon>groups</mat-icon>
+                  <span>{{ dataSource.filteredData?.length || 0 }} résultats</span>
+                </div>
+
+                <button mat-icon-button class="fullscreen-btn" (click)="toggleFullscreen()" [matTooltip]="isFullscreen ? 'Quitter' : 'Plein écran'">
+                  <mat-icon>{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="fullscreen-header" *ngIf="isFullscreen">
+              <h3><mat-icon>schedule</mat-icon> Présences du jour</h3>
+              <button mat-icon-button (click)="exitFullscreen()">
+                <mat-icon>fullscreen_exit</mat-icon>
+              </button>
+            </div>
+
+            <div class="loading-overlay" *ngIf="isLoading">
+              <mat-spinner diameter="50"></mat-spinner>
+              <p>Chargement en cours...</p>
+            </div>
+
+            <div class="table-container table-responsive" [class.loading]="isLoading">
+              <table mat-table [dataSource]="dataSource" matSort class="excel-table">
+                <ng-container matColumnDef="no">
+                  <th mat-header-cell *matHeaderCellDef>N°</th>
+                  <td mat-cell *matCellDef="let element; let i = index">
+                    <span class="row-number">{{ i + 1 }}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="employe">
+                  <th mat-header-cell *matHeaderCellDef>Employé</th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="employee-info-compact">
+                      <img [src]="element.employee?.photo || defaultPhoto" class="employee-photo" [alt]="element.employee?.prenom">
+                      <div class="employee-details">
+                        <span class="employee-code-badge">{{ element.employee?.code_employee || 'N/A' }}</span>
+                        <strong class="employee-name">{{ element.employee?.prenom }} {{ element.employee?.nom }}</strong>
+                      </div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="departement">
+                  <th mat-header-cell *matHeaderCellDef>Département</th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="dept-info">
+                      <span class="dept-name">{{ element.departement?.libelle || 'Non affecté' }}</span>
+                      <span class="fonction-name">{{ element.fonction?.libelle || '' }}</span>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="pointages">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <mat-icon class="time-icon">schedule</mat-icon> Pointages
+                  </th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="pointages-grid">
+                      <div class="pointage-item" [class.active]="element.heure_entree">
+                        <mat-icon>login</mat-icon>
+                        <span>{{ element.heure_entree || '—' }}</span>
+                      </div>
+                      <div class="pointage-item" [class.active]="element.debut_pause">
+                        <mat-icon>pause</mat-icon>
+                        <span>{{ element.debut_pause || '—' }}</span>
+                      </div>
+                      <div class="pointage-item" [class.active]="element.fin_pause">
+                        <mat-icon>play_arrow</mat-icon>
+                        <span>{{ element.fin_pause || '—' }}</span>
+                      </div>
+                      <div class="pointage-item" [class.active]="element.heure_sortie">
+                        <mat-icon>logout</mat-icon>
+                        <span>{{ element.heure_sortie || '—' }}</span>
+                      </div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="motif">
+                  <th mat-header-cell *matHeaderCellDef>Motif</th>
+                  <td mat-cell *matCellDef="let element">
+                    <span class="motif-badge" [class.motif-present]="isDepartAnticipe(element)">
+                      @if (isDepartAnticipe(element)) {
+                        <mat-icon class="motif-icon">warning</mat-icon>
+                        <span class="motif-text">{{ getMotifLabel(element) }}</span>
+                      } @else {
+                        <span class="motif-empty">—</span>
+                      }
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="statut">
+                  <th mat-header-cell *matHeaderCellDef>Statut</th>
+                  <td mat-cell *matCellDef="let element">
+                    <span class="status-badge" [ngClass]="getStatutClass(element)">
+                      {{ getStatutLabel(element) }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+              </table>
+
+              <div class="empty-state" *ngIf="!isLoading && dataSource.data.length === 0">
+                <div class="empty-icon"><mat-icon>inbox</mat-icon></div>
+                <h3>Aucune donnée disponible</h3>
+                <p>Aucune présence enregistrée pour cette période</p>
+              </div>
+            </div>
+
+            <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons [pageSize]="25"></mat-paginator>
+          </div>
+
+          <!-- Graphique du jour - Horizontal Bar Chart -->
+          <div class="daily-chart-section animated-section" *ngIf="!isLoading && dataSource.data.length > 0">
+            <!-- Section Title -->
+            <div class="section-title-bar">
+              <div class="title-left">
+                <div class="title-icon pulse-icon">
+                  <mat-icon>insights</mat-icon>
+                </div>
+                <div class="title-text">
+                  <h2>Statut des Pointages du Jour</h2>
+                  <p>Progression de chaque employé avec les 4 états de pointage</p>
+                </div>
+              </div>
+              <div class="title-right">
+                <div class="live-indicator">
+                  <span class="live-dot"></span>
+                  <span>Temps réel</span>
+                </div>
+                <div class="employee-count">
+                  <mat-icon>groups</mat-icon>
+                  <span>{{ dailyStatusChartData.length }} employés</span>
+                </div>
+                <button mat-icon-button class="export-chart-btn" (click)="exportChartToPDF()" matTooltip="Exporter en PDF">
+                  <mat-icon>picture_as_pdf</mat-icon>
+                </button>
+                <button mat-icon-button class="fullscreen-chart-btn" (click)="toggleChartFullscreen()" matTooltip="Plein écran">
+                  <mat-icon>fullscreen</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- Chart Container -->
+            <div class="status-chart-container">
+              <!-- Legend Bar - Top -->
+              <div class="legend-top-bar">
+                <div class="legend-grid">
+                  <div class="legend-box success-box">
+                    <div class="legend-icon"><mat-icon>check_circle</mat-icon></div>
+                    <div class="legend-info">
+                      <span class="legend-value">{{ stats.termines }}</span>
+                      <span class="legend-name">Journée complète</span>
+                    </div>
+                    <div class="legend-bar-fill" [style.width.%]="stats.total > 0 ? (stats.termines / stats.total * 100) : 0"></div>
+                  </div>
+                  <div class="legend-box primary-box">
+                    <div class="legend-icon"><mat-icon>play_circle</mat-icon></div>
+                    <div class="legend-info">
+                      <span class="legend-value">{{ stats.en_cours }}</span>
+                      <span class="legend-name">En cours</span>
+                    </div>
+                    <div class="legend-bar-fill" [style.width.%]="stats.total > 0 ? (stats.en_cours / stats.total * 100) : 0"></div>
+                  </div>
+                  <div class="legend-box warning-box">
+                    <div class="legend-icon"><mat-icon>pause_circle</mat-icon></div>
+                    <div class="legend-info">
+                      <span class="legend-value">{{ stats.en_pause }}</span>
+                      <span class="legend-name">En pause</span>
+                    </div>
+                    <div class="legend-bar-fill" [style.width.%]="stats.total > 0 ? (stats.en_pause / stats.total * 100) : 0"></div>
+                  </div>
+                  <div class="legend-box danger-box">
+                    <div class="legend-icon"><mat-icon>cancel</mat-icon></div>
+                    <div class="legend-info">
+                      <span class="legend-value">{{ stats.absents }}</span>
+                      <span class="legend-name">Non terminé</span>
+                    </div>
+                    <div class="legend-bar-fill" [style.width.%]="stats.total > 0 ? (stats.absents / stats.total * 100) : 0"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Progress Bars -->
+              <div class="custom-progress-chart" *ngIf="employeeProgressData.length > 0">
+                <!-- Time Scale Header -->
+                <div class="time-scale-header">
+                  <div class="employee-label-space"></div>
+                  <div class="time-scale">
+                    <span class="time-mark" *ngFor="let h of [8,9,10,11,12,13,14,15,16,17,18,19,20]"
+                          [style.left.%]="((h - 8) / 12) * 100">
+                      {{ h }}h
+                    </span>
+                    <!-- Current time indicator -->
+                    <div class="current-time-line" [style.left.%]="getCurrentTimePosition()">
+                      <span class="time-label">Maintenant</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Employee Progress Rows -->
+                <div class="progress-rows">
+                  @for (emp of employeeProgressData; track emp.code; let i = $index) {
+                    <div class="employee-row" [class.row-even]="i % 2 === 0"
+                         [style.animation-delay.ms]="i * 50">
+                      <!-- Employee Info -->
+                      <div class="employee-label">
+                        <img [src]="emp.photo" class="emp-avatar" [alt]="emp.name">
+                        <div class="emp-info">
+                          <span class="emp-name">{{ emp.name }}</span>
+                          <span class="emp-code">{{ emp.code }}</span>
+                        </div>
+                      </div>
+
+                      <!-- Progress Bar -->
+                      <div class="progress-track">
+                        <!-- Background grid lines for hours -->
+                        <div class="hour-grid">
+                          @for (h of [8,9,10,11,12,13,14,15,16,17,18,19]; track h) {
+                            <div class="hour-line" [style.left.%]="((h - 8) / 12) * 100"></div>
+                          }
+                        </div>
+
+                        <!-- Segments -->
+                        @for (seg of emp.segments; track seg.start) {
+                          <div class="progress-segment"
+                               [ngClass]="'segment-' + seg.type"
+                               [style.left.%]="seg.start"
+                               [style.width.%]="seg.end - seg.start">
+                          </div>
+                        }
+
+                        <!-- Current time marker -->
+                        <div class="current-marker" [style.left.%]="emp.dayProgress"
+                             *ngIf="emp.statusClass !== 'complete' && emp.statusClass !== 'absent'">
+                          <div class="marker-pulse"></div>
+                        </div>
+
+                        <!-- Time Labels on bar -->
+                        <div class="time-labels">
+                          <span class="entry-time" *ngIf="emp.heureEntree"
+                                [style.left.%]="emp.segments[0]?.start || 0">
+                            <mat-icon>login</mat-icon>{{ emp.heureEntree }}
+                          </span>
+                          <span class="exit-time" *ngIf="emp.heureSortie"
+                                [style.left.%]="emp.progress">
+                            <mat-icon>logout</mat-icon>{{ emp.heureSortie }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <!-- Status Badge -->
+                      <div class="status-col">
+                        <span class="status-badge-mini" [ngClass]="'status-' + emp.statusClass">
+                          {{ emp.statusLabel }}
+                        </span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Empty State -->
+              <div class="no-chart-data" *ngIf="employeeProgressData.length === 0">
+                <div class="empty-chart-icon">
+                  <mat-icon>bar_chart</mat-icon>
+                </div>
+                <p>Aucune donnée de pointage disponible</p>
+              </div>
+
+              <!-- Progress Summary -->
+              <div class="progress-summary">
+                <div class="progress-bar-container">
+                  <div class="progress-segment success-segment"
+                       [style.width.%]="stats.total > 0 ? (stats.termines / stats.total * 100) : 0"
+                       [matTooltip]="'Terminés: ' + stats.termines"></div>
+                  <div class="progress-segment primary-segment"
+                       [style.width.%]="stats.total > 0 ? (stats.en_cours / stats.total * 100) : 0"
+                       [matTooltip]="'En cours: ' + stats.en_cours"></div>
+                  <div class="progress-segment warning-segment"
+                       [style.width.%]="stats.total > 0 ? (stats.en_pause / stats.total * 100) : 0"
+                       [matTooltip]="'En pause: ' + stats.en_pause"></div>
+                  <div class="progress-segment danger-segment"
+                       [style.width.%]="stats.total > 0 ? (stats.absents / stats.total * 100) : 0"
+                       [matTooltip]="'Absents: ' + stats.absents"></div>
+                </div>
+                <div class="progress-labels">
+                  <span class="label-item">
+                    <strong>{{ stats.taux_presence }}%</strong> de présence
+                  </span>
+                  <span class="label-divider">|</span>
+                  <span class="label-item">
+                    <strong>{{ stats.total }}</strong> employés au total
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </mat-tab>
+
+      <!-- ========================== TAB 2: ANALYSE DES PRÉSENCES ========================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>analytics</mat-icon>
+          <span>Analyse Présences</span>
+        </ng-template>
+
+        <div class="tab-content analytics-tab">
+          <!-- Filtres d'analyse -->
+          <div class="analytics-filters">
+            <div class="filter-group">
+              <mat-icon class="filter-icon">date_range</mat-icon>
+              <h4>Période d'Analyse</h4>
+            </div>
+            <form [formGroup]="analyticsFilterForm" class="analytics-form">
+              <mat-form-field appearance="outline">
+                <mat-label>Date Début</mat-label>
+                <input matInput type="date" formControlName="date_debut">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Date Fin</mat-label>
+                <input matInput type="date" formControlName="date_fin">
+              </mat-form-field>
+              <button mat-raised-button color="primary" (click)="loadAnalyticsData()" [disabled]="isLoading">
+                <mat-icon>search</mat-icon>
+                Analyser
+              </button>
+            </form>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="analytics-stats">
+            <div class="analytics-stat-card primary">
+              <mat-icon>fingerprint</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ analyticsStats.totalPointages }}</span>
+                <span class="stat-title">Total Pointages</span>
+              </div>
+            </div>
+            <div class="analytics-stat-card success">
+              <mat-icon>trending_up</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ analyticsStats.avgPresenceRate }}%</span>
+                <span class="stat-title">Taux Présence</span>
+              </div>
+            </div>
+            <div class="analytics-stat-card warning">
+              <mat-icon>business</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ analyticsStats.topDepartment }}</span>
+                <span class="stat-title">Meilleur Département</span>
+              </div>
+            </div>
+            <div class="analytics-stat-card info">
+              <mat-icon>emoji_events</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ analyticsStats.topEmployee }}</span>
+                <span class="stat-title">Employé le Plus Assidu</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div class="loading-overlay" *ngIf="isLoading">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Analyse en cours...</p>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="charts-grid" *ngIf="!isLoading && pieChartData.length > 0">
+            <!-- Line Chart -->
+            <div class="chart-card full-width" *ngIf="lineChartData.length > 0">
+              <div class="chart-header">
+                <div class="header-icon-wrapper">
+                  <mat-icon>timeline</mat-icon>
+                </div>
+                <div class="header-text">
+                  <h3>Évolution des Présences</h3>
+                  <span class="header-subtitle">Tendance par département sur la période sélectionnée</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  [type]="lineChartType"
+                  [data]="lineChartData"
+                  [columns]="lineChartColumns"
+                  [options]="lineChartOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="chart-card">
+              <div class="chart-header purple-header">
+                <div class="header-icon-wrapper">
+                  <mat-icon>donut_large</mat-icon>
+                </div>
+                <div class="header-text">
+                  <h3>Répartition par Département</h3>
+                  <span class="header-subtitle">Distribution des pointages</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  [type]="pieChartType"
+                  [data]="pieChartData"
+                  [options]="pieChartOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="chart-card">
+              <div class="chart-header success-header">
+                <div class="header-icon-wrapper">
+                  <mat-icon>leaderboard</mat-icon>
+                </div>
+                <div class="header-text">
+                  <h3>Top 10 Employés</h3>
+                  <span class="header-subtitle">Classement par nombre de pointages</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  [type]="barChartType"
+                  [data]="barChartData"
+                  [options]="barChartOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" *ngIf="!isLoading && pieChartData.length === 0">
+            <div class="empty-icon"><mat-icon>analytics</mat-icon></div>
+            <h3>Aucune donnée à analyser</h3>
+            <p>Sélectionnez une période et cliquez sur "Analyser"</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- ========================== TAB 3: ANALYSE DES ABSENCES ========================== -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>person_off</mat-icon>
+          <span>Analyse Absences</span>
+        </ng-template>
+
+        <div class="tab-content absences-tab">
+          <!-- Filtres -->
+          <div class="analytics-filters">
+            <div class="filter-group">
+              <mat-icon class="filter-icon">date_range</mat-icon>
+              <h4>Période d'Analyse des Absences</h4>
+            </div>
+            <form [formGroup]="absenceFilterForm" class="analytics-form">
+              <mat-form-field appearance="outline">
+                <mat-label>Date Début</mat-label>
+                <input matInput type="date" formControlName="date_debut">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Date Fin</mat-label>
+                <input matInput type="date" formControlName="date_fin">
+              </mat-form-field>
+              <button mat-raised-button color="accent" (click)="loadAbsencesData()" [disabled]="isLoading">
+                <mat-icon>search</mat-icon>
+                Analyser Absences
+              </button>
+            </form>
+          </div>
+
+          <!-- Stats Cards Absences -->
+          <div class="analytics-stats absences-stats">
+            <div class="analytics-stat-card danger">
+              <mat-icon>person_off</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ absenceStats.totalAbsences }}</span>
+                <span class="stat-title">Total Absences</span>
+              </div>
+            </div>
+            <div class="analytics-stat-card warning">
+              <mat-icon>schedule</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ absenceStats.totalHeuresManquees }}h</span>
+                <span class="stat-title">Heures Manquées</span>
+              </div>
+            </div>
+            <div class="analytics-stat-card info">
+              <mat-icon>pending_actions</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ absenceStats.pointagesNonTermines }}</span>
+                <span class="stat-title">Pointages Non Terminés</span>
+              </div>
+            </div>
+            <div class="analytics-stat-card purple">
+              <mat-icon>trending_down</mat-icon>
+              <div class="stat-info">
+                <span class="stat-number">{{ absenceStats.tauxAbsence }}%</span>
+                <span class="stat-title">Taux d'Absence</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div class="loading-overlay" *ngIf="isLoading">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Analyse des absences...</p>
+          </div>
+
+          <!-- Charts Grid Absences -->
+          <div class="charts-grid" *ngIf="!isLoading && absenceByDeptData.length > 0">
+            <!-- Pie Chart Absences par Département -->
+            <div class="chart-card">
+              <div class="chart-header danger-header">
+                <div class="header-icon-wrapper">
+                  <mat-icon>pie_chart</mat-icon>
+                </div>
+                <div class="header-text">
+                  <h3>Taux d'Absence par Département</h3>
+                  <span class="header-subtitle">Répartition des absences</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  [type]="pieChartType"
+                  [data]="absenceByDeptData"
+                  [options]="absencePieOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+
+            <!-- Bar Chart Absences par Service -->
+            <div class="chart-card">
+              <div class="chart-header warning-header">
+                <div class="header-icon-wrapper">
+                  <mat-icon>bar_chart</mat-icon>
+                </div>
+                <div class="header-text">
+                  <h3>Absences par Service</h3>
+                  <span class="header-subtitle">Comparaison entre services</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  [type]="barChartType"
+                  [data]="absenceByServiceData"
+                  [options]="absenceBarOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+
+            <!-- Line Chart Evolution Absences -->
+            <div class="chart-card full-width">
+              <div class="chart-header info-header">
+                <div class="header-icon-wrapper">
+                  <mat-icon>trending_down</mat-icon>
+                </div>
+                <div class="header-text">
+                  <h3>Évolution du Taux d'Absence</h3>
+                  <span class="header-subtitle">Tendance sur la période analysée</span>
+                </div>
+              </div>
+              <div class="chart-body">
+                <google-chart
+                  [type]="lineChartType"
+                  [data]="absenceEvolutionData"
+                  [options]="absenceLineOptions"
+                  [dynamicResize]="true">
+                </google-chart>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tableau des Absences Détaillé -->
+          <div class="absences-table-section" *ngIf="!isLoading && absencesList.length > 0">
+            <div class="section-header">
+              <div class="header-left">
+                <div class="header-icon-box">
+                  <mat-icon>assignment_late</mat-icon>
+                </div>
+                <div class="header-text">
+                  <h3>Détail des Absences et Pointages Non Terminés</h3>
+                  <span class="header-subtitle">Liste détaillée des anomalies de présence</span>
+                </div>
+              </div>
+              <div class="header-right">
+                <span class="badge-count">
+                  <mat-icon>people</mat-icon>
+                  {{ absencesList.length }} enregistrements
+                </span>
+              </div>
+            </div>
+            <div class="table-wrapper">
+              <table mat-table [dataSource]="absencesDataSource" class="absences-table modern-table">
+                <ng-container matColumnDef="employe">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <div class="header-cell">
+                      <mat-icon>person</mat-icon>
+                      Employé
+                    </div>
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    <div class="emp-cell">
+                      <div class="emp-avatar">{{ row.employee?.prenom?.charAt(0) }}{{ row.employee?.nom?.charAt(0) }}</div>
+                      <div class="emp-info">
+                        <strong>{{ row.employee?.prenom }} {{ row.employee?.nom }}</strong>
+                        <span class="emp-code">{{ row.employee?.code_employee }}</span>
+                      </div>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="departement">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <div class="header-cell">
+                      <mat-icon>business</mat-icon>
+                      Département
+                    </div>
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="dept-badge">{{ row.departement?.libelle || 'N/A' }}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="date">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <div class="header-cell">
+                      <mat-icon>calendar_today</mat-icon>
+                      Date
+                    </div>
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="date-badge">{{ row.date_pointage || 'N/A' }}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="type">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <div class="header-cell">
+                      <mat-icon>category</mat-icon>
+                      Type
+                    </div>
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="type-badge" [ngClass]="row.typeClass">
+                      <mat-icon>{{ row.typeIcon }}</mat-icon>
+                      {{ row.typeLabel }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="heures_manquees">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <div class="header-cell">
+                      <mat-icon>schedule</mat-icon>
+                      Heures Manquées
+                    </div>
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="hours-badge animated" *ngIf="row.heuresManquees > 0">
+                      <mat-icon>timer_off</mat-icon>
+                      {{ row.heuresManquees }}h
+                    </span>
+                    <span class="no-hours" *ngIf="!row.heuresManquees">—</span>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="absenceColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: absenceColumns;" class="table-row-animated"></tr>
+              </table>
+            </div>
+            <div class="table-footer">
+              <div class="footer-info">
+                <mat-icon>info</mat-icon>
+                <span>Affichage de {{ absencesDataSource.filteredData.length }} résultats</span>
+              </div>
+              <mat-paginator #absencePaginator [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="10" showFirstLastButtons></mat-paginator>
+            </div>
+          </div>
+
+          <!-- Chart Évolution Heures Manquées -->
+          <div class="chart-card full-width mt-24" *ngIf="!isLoading && missingHoursChartData.length > 0">
+            <div class="chart-header warning-header">
+              <div class="header-icon-wrapper">
+                <mat-icon>schedule</mat-icon>
+              </div>
+              <div class="header-text">
+                <h3>Évolution des Heures Manquées</h3>
+                <span class="header-subtitle">Suivi quotidien des heures non travaillées</span>
+              </div>
+            </div>
+            <div class="chart-body">
+              <google-chart
+                [type]="lineChartType"
+                [data]="missingHoursChartData"
+                [columns]="missingHoursColumns"
+                [options]="missingHoursOptions"
+                [dynamicResize]="true">
+              </google-chart>
+            </div>
+          </div>
+
+          <!-- Empty State Amélioré -->
+          <div class="empty-state-modern" *ngIf="!isLoading && absenceByDeptData.length === 0">
+            <div class="empty-illustration">
+              <div class="empty-circle">
+                <div class="empty-inner">
+                  <mat-icon>event_available</mat-icon>
+                </div>
+              </div>
+              <div class="empty-dots">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="empty-content">
+              <h3>Aucune donnée d'absence disponible</h3>
+              <p>Sélectionnez une période d'analyse et cliquez sur le bouton "Analyser Absences" pour générer le rapport.</p>
+              <div class="empty-actions">
+                <button mat-raised-button color="accent" (click)="loadAbsencesData()">
+                  <mat-icon>search</mat-icon>
+                  Lancer l'analyse
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+
+  </div>
+</div>
+
+<!-- ==================== DIALOG PRÉSENCES DU JOUR ==================== -->
+<div class="today-dialog-overlay" *ngIf="showTodayDialog" (click)="closeTodayDialog()">
+  <div class="today-dialog" (click)="$event.stopPropagation()">
+    <!-- Dialog Header -->
+    <div class="dialog-header">
+      <div class="header-left">
+        <div class="header-icon-box">
+          <mat-icon>today</mat-icon>
+        </div>
+        <div class="header-text">
+          <h2>Présences du Jour</h2>
+          <p>{{ filterForm.get('date_debut')?.value || 'Aujourd\'hui' }} - {{ dataSource.filteredData.length }} employés</p>
+        </div>
+      </div>
+      <button mat-icon-button class="close-btn" (click)="closeTodayDialog()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Dialog Stats -->
+    <div class="dialog-stats">
+      <div class="mini-stat">
+        <mat-icon>groups</mat-icon>
+        <div class="stat-info">
+          <span class="value">{{ stats.total }}</span>
+          <span class="label">Total</span>
+        </div>
+      </div>
+      <div class="mini-stat success">
+        <mat-icon>check_circle</mat-icon>
+        <div class="stat-info">
+          <span class="value">{{ stats.presents }}</span>
+          <span class="label">Présents</span>
+        </div>
+      </div>
+      <div class="mini-stat danger">
+        <mat-icon>cancel</mat-icon>
+        <div class="stat-info">
+          <span class="value">{{ stats.absents }}</span>
+          <span class="label">Absents</span>
+        </div>
+      </div>
+      <div class="mini-stat warning">
+        <mat-icon>pause_circle</mat-icon>
+        <div class="stat-info">
+          <span class="value">{{ stats.en_pause }}</span>
+          <span class="label">En Pause</span>
+        </div>
+      </div>
+      <div class="mini-stat primary">
+        <mat-icon>work</mat-icon>
+        <div class="stat-info">
+          <span class="value">{{ stats.en_cours }}</span>
+          <span class="label">En Travail</span>
+        </div>
+      </div>
+      <div class="mini-stat info">
+        <mat-icon>done_all</mat-icon>
+        <div class="stat-info">
+          <span class="value">{{ stats.termines }}</span>
+          <span class="label">Terminés</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialog Body -->
+    <div class="dialog-body">
+      <!-- Search -->
+      <div class="dialog-search">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher un employé</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Nom, code...">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-overlay" *ngIf="isLoading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Chargement...</p>
+      </div>
+
+      <!-- Table -->
+      <div class="dialog-table-wrapper">
+        <table mat-table [dataSource]="dataSource" class="dialog-table">
+          <ng-container matColumnDef="no">
+            <th mat-header-cell *matHeaderCellDef>#</th>
+            <td mat-cell *matCellDef="let element; let i = index">
+              <span class="row-num">{{ i + 1 }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="employe">
+            <th mat-header-cell *matHeaderCellDef>Employé</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="emp-cell-compact">
+                <img [src]="element.employee?.photo || defaultPhoto" class="emp-photo">
+                <div class="emp-details">
+                  <span class="emp-code">{{ element.employee?.code_employee }}</span>
+                  <strong>{{ element.employee?.prenom }} {{ element.employee?.nom }}</strong>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="departement">
+            <th mat-header-cell *matHeaderCellDef>Département</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="dept-tag">{{ element.departement?.libelle || 'N/A' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="pointages">
+            <th mat-header-cell *matHeaderCellDef>Pointages</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="pointages-compact">
+                <span class="time-box" [class.active]="element.heure_entree">
+                  <mat-icon>login</mat-icon>{{ element.heure_entree || '—' }}
+                </span>
+                <span class="time-box" [class.active]="element.debut_pause">
+                  <mat-icon>pause</mat-icon>{{ element.debut_pause || '—' }}
+                </span>
+                <span class="time-box" [class.active]="element.fin_pause">
+                  <mat-icon>play_arrow</mat-icon>{{ element.fin_pause || '—' }}
+                </span>
+                <span class="time-box" [class.active]="element.heure_sortie">
+                  <mat-icon>logout</mat-icon>{{ element.heure_sortie || '—' }}
+                </span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="motif">
+            <th mat-header-cell *matHeaderCellDef>Motif</th>
+            <td mat-cell *matCellDef="let element">
+              <span *ngIf="isDepartAnticipe(element)" class="motif-tag">{{ getMotifLabel(element) }}</span>
+              <span *ngIf="!isDepartAnticipe(element)" class="no-motif">—</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="statut">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="status-tag" [ngClass]="getStatutClass(element)">
+                {{ getStatutLabel(element) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <!-- Empty -->
+      <div class="dialog-empty" *ngIf="!isLoading && dataSource.data.length === 0">
+        <mat-icon>inbox</mat-icon>
+        <p>Aucune présence enregistrée</p>
+      </div>
+    </div>
+
+    <!-- Dialog Footer -->
+    <div class="dialog-footer">
+      <div class="footer-info">
+        <mat-icon>info</mat-icon>
+        <span>Taux de présence: {{ stats.taux_presence }}%</span>
+      </div>
+      <div class="footer-actions">
+        <button mat-stroked-button (click)="exportWithSelectedColumns('pdf')">
+          <mat-icon>print</mat-icon>
+          Imprimer
+        </button>
+        <button mat-raised-button color="primary" (click)="closeTodayDialog()">
+          <mat-icon>close</mat-icon>
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FULLSCREEN MODE ==================== -->
+<div class="fullscreen-overlay" *ngIf="isFullscreen">
+  <div class="fullscreen-container">
+    <!-- Fullscreen Header -->
+    <div class="fullscreen-header">
+      <div class="header-left">
+        <mat-icon>schedule</mat-icon>
+        <h2>Présences du Jour</h2>
+        <span class="date-badge">{{ filterForm.get('date_debut')?.value }}</span>
+      </div>
+      <div class="header-right">
+        <div class="header-stats">
+          <span class="stat success"><mat-icon>check</mat-icon> {{ stats.presents }}</span>
+          <span class="stat danger"><mat-icon>close</mat-icon> {{ stats.absents }}</span>
+        </div>
+        <button mat-icon-button (click)="exitFullscreen()">
+          <mat-icon>fullscreen_exit</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fullscreen Search -->
+    <div class="fullscreen-toolbar">
+      <mat-form-field appearance="outline" class="search-input">
+        <mat-label>Recherche</mat-label>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Nom, code...">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+      <div class="results-count">{{ dataSource.filteredData.length }} résultats</div>
+    </div>
+
+    <!-- Fullscreen Table -->
+    <div class="fullscreen-table-wrapper">
+      <table mat-table [dataSource]="dataSource" class="fullscreen-table">
+        <ng-container matColumnDef="no">
+          <th mat-header-cell *matHeaderCellDef>N°</th>
+          <td mat-cell *matCellDef="let element; let i = index">{{ i + 1 }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="employe">
+          <th mat-header-cell *matHeaderCellDef>Employé</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="emp-info-fs">
+              <img [src]="element.employee?.photo || defaultPhoto" class="emp-photo-fs">
+              <div>
+                <span class="code">{{ element.employee?.code_employee }}</span>
+                <strong>{{ element.employee?.prenom }} {{ element.employee?.nom }}</strong>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="departement">
+          <th mat-header-cell *matHeaderCellDef>Département</th>
+          <td mat-cell *matCellDef="let element">{{ element.departement?.libelle || 'N/A' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="pointages">
+          <th mat-header-cell *matHeaderCellDef>Pointages</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="times-fs">
+              <span [class.active]="element.heure_entree">{{ element.heure_entree || '—' }}</span>
+              <span [class.active]="element.debut_pause">{{ element.debut_pause || '—' }}</span>
+              <span [class.active]="element.fin_pause">{{ element.fin_pause || '—' }}</span>
+              <span [class.active]="element.heure_sortie">{{ element.heure_sortie || '—' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="motif">
+          <th mat-header-cell *matHeaderCellDef>Motif</th>
+          <td mat-cell *matCellDef="let element">{{ getMotifLabel(element) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="statut">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="status-fs" [ngClass]="getStatutClass(element)">{{ getStatutLabel(element) }}</span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <!-- Fullscreen Paginator -->
+    <mat-paginator [pageSizeOptions]="[25, 50, 100]" [pageSize]="50" showFirstLastButtons></mat-paginator>
+  </div>
+</div>
+
+<!-- ==================== CHART FULLSCREEN MODE ==================== -->
+<div class="chart-fullscreen-overlay" *ngIf="isChartFullscreen">
+  <div class="chart-fullscreen-container">
+    <!-- Header -->
+    <div class="chart-fs-header">
+      <div class="header-left">
+        <div class="header-icon-box">
+          <mat-icon>insights</mat-icon>
+        </div>
+        <div class="header-text">
+          <h2>Statut des Pointages du Jour</h2>
+          <p>Progression de chaque employé avec les 4 états de pointage - {{ filterForm.get('date_debut')?.value }}</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          <span>Temps réel</span>
+        </div>
+        <div class="stats-badges">
+          <span class="stat-badge success"><mat-icon>check_circle</mat-icon> {{ stats.termines }} Terminés</span>
+          <span class="stat-badge primary"><mat-icon>play_circle</mat-icon> {{ stats.en_cours }} En cours</span>
+          <span class="stat-badge warning"><mat-icon>pause_circle</mat-icon> {{ stats.en_pause }} En pause</span>
+          <span class="stat-badge danger"><mat-icon>cancel</mat-icon> {{ stats.absents }} Absents</span>
+        </div>
+        <button mat-icon-button class="export-fs-btn" (click)="exportChartToPDF()" matTooltip="Exporter en PDF">
+          <mat-icon>picture_as_pdf</mat-icon>
+        </button>
+        <button mat-icon-button class="close-fs-btn" (click)="exitChartFullscreen()">
+          <mat-icon>fullscreen_exit</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Legend Bar -->
+    <div class="chart-fs-legend">
+      <div class="legend-items">
+        <div class="legend-item">
+          <span class="legend-color success"></span>
+          <span>Journée complète</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color primary"></span>
+          <span>En travail</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color warning"></span>
+          <span>En pause</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color overtime"></span>
+          <span>Dépassé</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color absent"></span>
+          <span>Absent</span>
+        </div>
+      </div>
+      <div class="time-info">
+        <mat-icon>schedule</mat-icon>
+        <span>Horaires: 08h00 - 20h00</span>
+      </div>
+    </div>
+
+    <!-- Chart Body -->
+    <div class="chart-fs-body">
+      <!-- Time Scale -->
+      <div class="fs-time-scale">
+        <div class="employee-space"></div>
+        <div class="time-markers">
+          @for (h of [8,9,10,11,12,13,14,15,16,17,18,19,20]; track h) {
+            <span class="time-mark" [style.left.%]="((h - 8) / 12) * 100">{{ h }}h</span>
+          }
+          <div class="current-time-indicator" [style.left.%]="getCurrentTimePosition()">
+            <div class="time-line"></div>
+            <span class="time-now">Maintenant</span>
+          </div>
+        </div>
+        <div class="status-space"></div>
+      </div>
+
+      <!-- Progress Rows -->
+      <div class="fs-progress-rows">
+        @for (emp of employeeProgressData; track emp.code; let i = $index) {
+          <div class="fs-employee-row" [class.row-alt]="i % 2 === 0">
+            <!-- Employee Info -->
+            <div class="fs-employee-info">
+              <img [src]="emp.photo" class="fs-avatar">
+              <div class="fs-emp-details">
+                <strong>{{ emp.name }}</strong>
+                <span class="fs-code">{{ emp.code }}</span>
+              </div>
+              <div class="fs-times">
+                <span *ngIf="emp.heureEntree" class="time-tag entry"><mat-icon>login</mat-icon>{{ emp.heureEntree }}</span>
+                <span *ngIf="emp.heureSortie" class="time-tag exit"><mat-icon>logout</mat-icon>{{ emp.heureSortie }}</span>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="fs-progress-bar">
+              <div class="fs-bar-track">
+                <!-- Hour lines -->
+                @for (h of [8,9,10,11,12,13,14,15,16,17,18,19]; track h) {
+                  <div class="hour-line" [style.left.%]="((h - 8) / 12) * 100"></div>
+                }
+
+                <!-- Segments -->
+                @for (seg of emp.segments; track seg.start) {
+                  <div class="fs-segment"
+                       [ngClass]="'fs-segment-' + seg.type"
+                       [style.left.%]="seg.start"
+                       [style.width.%]="seg.end - seg.start">
+                  </div>
+                }
+
+                <!-- Current position marker -->
+                <div class="fs-current-marker" [style.left.%]="emp.dayProgress"
+                     *ngIf="emp.statusClass !== 'complete' && emp.statusClass !== 'absent' && emp.statusClass !== 'absent-over'">
+                </div>
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div class="fs-status">
+              <span class="fs-status-badge" [ngClass]="'fs-status-' + emp.statusClass">
+                {{ emp.statusLabel }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="chart-fs-footer">
+      <div class="footer-stats">
+        <span><strong>{{ stats.total }}</strong> employés au total</span>
+        <span class="divider">|</span>
+        <span><strong>{{ stats.taux_presence }}%</strong> de présence</span>
+      </div>
+      <button mat-raised-button color="primary" (click)="exitChartFullscreen()">
+        <mat-icon>fullscreen_exit</mat-icon>
+        Quitter le plein écran
+      </button>
+    </div>
+  </div>
+</div>

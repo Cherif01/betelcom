@@ -1,0 +1,45 @@
+<div class="profile-not-found-dialog">
+  <!-- Animated background particles -->
+  <div class="dialog-particles">
+    <div class="d-particle"></div>
+    <div class="d-particle"></div>
+    <div class="d-particle"></div>
+    <div class="d-particle"></div>
+    <div class="d-particle"></div>
+  </div>
+
+  <!-- Animated icon -->
+  <div class="dialog-icon-area">
+    <div class="icon-ring ring-outer"></div>
+    <div class="icon-ring ring-inner"></div>
+    <div class="icon-circle">
+      <mat-icon>person_off</mat-icon>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="dialog-body">
+    <h2>Profil introuvable</h2>
+    <p class="dialog-message">
+      Le badge scann&eacute; ne correspond &agrave; aucun employ&eacute; enregistr&eacute; dans le syst&egrave;me.
+    </p>
+
+    <div class="scanned-code" *ngIf="data?.scannedCode">
+      <div class="code-label">Code scann&eacute;</div>
+      <div class="code-value">{{ data.scannedCode }}</div>
+    </div>
+
+    <div class="dialog-hint">
+      <mat-icon>info_outline</mat-icon>
+      <span>V&eacute;rifiez que le badge est bien attribu&eacute; ou contactez l'administrateur RH.</span>
+    </div>
+  </div>
+
+  <!-- Action -->
+  <div class="dialog-actions">
+    <button class="btn-ok" (click)="onClose()">
+      <mat-icon>qr_code_scanner</mat-icon>
+      <span>Compris, scanner suivant</span>
+    </button>
+  </div>
+</div>

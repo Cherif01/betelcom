@@ -1,0 +1,672 @@
+@use "sass:color";
+
+$navbar-height: 64px;
+$orange: #f97316;
+$orange-light: #fb923c;
+$blue: #3b82f6;
+$blue-light: #60a5fa;
+
+// Glow Animation
+@keyframes blueGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba($blue, 0.5), 0 0 10px rgba($blue, 0.3), 0 0 15px rgba($blue, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 10px rgba($blue, 0.8), 0 0 20px rgba($blue, 0.5), 0 0 30px rgba($blue, 0.3);
+  }
+}
+
+@keyframes ringPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: $navbar-height;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  z-index: 1100;
+  gap: 1rem;
+}
+
+// ── Left ──
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #475569;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #f1f5f9;
+      color: $orange;
+    }
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .brand-text {
+      h1 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: $orange;
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      span {
+        font-size: 0.65rem;
+        color: #94a3b8;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+    }
+  }
+}
+
+// ── Center - Work Time Display ──
+.navbar-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  margin: 0 1rem;
+
+  .work-time-display {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #f8fafc, #fff);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .work-hours {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.125rem;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: #64748b;
+      }
+
+      .time-label {
+        font-size: 0.6rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .time-value {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1e293b;
+        font-family: 'Roboto Mono', monospace;
+      }
+    }
+
+    .time-separator {
+      mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        color: #cbd5e1;
+      }
+    }
+  }
+
+  .countdown-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: rgba($orange, 0.1);
+    border: 1px solid rgba($orange, 0.2);
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      color: $orange;
+    }
+
+    .countdown-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+
+      .countdown-label {
+        font-size: 0.6rem;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .countdown-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: $orange;
+        font-family: 'Roboto Mono', monospace;
+        letter-spacing: 1px;
+      }
+    }
+
+    // Status variants
+    &.working {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.2);
+
+      mat-icon, .countdown-value {
+        color: #10b981;
+      }
+    }
+
+    &.overtime {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+      animation: pulse 1.5s ease-in-out infinite;
+
+      mat-icon, .countdown-value {
+        color: #ef4444;
+      }
+    }
+
+    &.ended {
+      background: rgba(100, 116, 139, 0.1);
+      border-color: rgba(100, 116, 139, 0.2);
+
+      mat-icon, .countdown-value {
+        color: #64748b;
+      }
+    }
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+// ── Right ──
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .nav-icon-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #64748b;
+    transition: all 0.2s;
+    position: relative;
+
+    &:hover {
+      background: #f1f5f9;
+      color: $orange;
+    }
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    // SMS Button with Blue Glow
+    &.sms-btn {
+      background: linear-gradient(135deg, $blue, $blue-light);
+      color: #fff;
+      border-radius: 10px;
+      animation: blueGlow 2s ease-in-out infinite;
+
+      &:hover {
+        background: linear-gradient(135deg, color.adjust($blue, $lightness: -5%), $blue);
+        color: #fff;
+        transform: scale(1.05);
+      }
+
+      mat-icon {
+        color: #fff;
+        position: relative;
+        z-index: 2;
+      }
+
+      .glow-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 100%;
+        height: 100%;
+        border: 2px solid $blue;
+        border-radius: 10px;
+        transform: translate(-50%, -50%);
+        animation: ringPulse 2s ease-out infinite;
+        pointer-events: none;
+      }
+    }
+  }
+
+  .profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    background: none;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+
+      .profile-name {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #1e293b;
+        line-height: 1.2;
+      }
+
+      .profile-role {
+        font-size: 0.65rem;
+        color: #94a3b8;
+      }
+    }
+
+    .profile-arrow {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #94a3b8;
+    }
+  }
+}
+
+// ── Dropdown Styles (::ng-deep) ──
+::ng-deep .nav-dropdown {
+  margin-top: 0.5rem !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12) !important;
+  overflow: hidden !important;
+
+  .mat-mdc-menu-content {
+    padding: 0 !important;
+  }
+
+  .dd-header {
+    padding: 1rem 1.25rem;
+    background: linear-gradient(135deg, $orange, $orange-light);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .dd-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .dd-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.125rem 0.5rem;
+      border-radius: 10px;
+      font-size: 0.7rem;
+    }
+  }
+
+  .notif-item {
+    display: flex !important;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem !important;
+
+    .notif-icon {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      flex-shrink: 0;
+
+      &.success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+      }
+      &.warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+      }
+      &.info {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+      }
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .notif-text {
+      display: flex;
+      flex-direction: column;
+
+      .notif-title {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: #1e293b;
+      }
+
+      .notif-time {
+        font-size: 0.7rem;
+        color: #94a3b8;
+      }
+    }
+  }
+
+  .dd-footer {
+    padding: 0.5rem;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+
+    button {
+      color: $orange;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+  }
+
+  // Profile dropdown
+  &.profile-dropdown {
+    .profile-header-section {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      background: #f8fafc;
+
+      img {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        object-fit: cover;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      p {
+        margin: 0.125rem 0 0.375rem;
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+
+      .role-tag {
+        display: inline-block;
+        padding: 0.125rem 0.5rem;
+        background: linear-gradient(135deg, $orange, $orange-light);
+        color: #fff;
+        border-radius: 8px;
+        font-size: 0.65rem;
+        font-weight: 600;
+      }
+    }
+
+    button[mat-menu-item] {
+      padding: 0.75rem 1.25rem !important;
+
+      mat-icon {
+        color: #64748b;
+        margin-right: 0.5rem;
+      }
+
+      &:hover mat-icon {
+        color: $orange;
+      }
+
+      &.logout-item {
+        color: #ef4444;
+        mat-icon {
+          color: #ef4444;
+        }
+      }
+    }
+  }
+}
+
+// ── Responsive ──
+@media (max-width: 992px) {
+  .navbar-center {
+    display: none;
+  }
+
+  .navbar-right .profile-info,
+  .navbar-right .profile-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 1rem;
+    height: 56px;
+  }
+
+  .navbar-left {
+    .menu-toggle {
+      width: 36px;
+      height: 36px;
+    }
+
+    .brand {
+      .brand-logo {
+        width: 32px;
+        height: 32px;
+      }
+
+      .brand-text {
+        h1 {
+          font-size: 0.95rem;
+        }
+
+        span {
+          font-size: 0.55rem;
+        }
+      }
+    }
+  }
+
+  .navbar-right {
+    gap: 0.375rem;
+
+    .nav-icon-btn {
+      width: 36px;
+      height: 36px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .profile-btn {
+      padding: 0.25rem;
+
+      .profile-avatar {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .navbar {
+    padding: 0 0.75rem;
+    height: 52px;
+  }
+
+  .navbar-left {
+    gap: 0.5rem;
+
+    .menu-toggle {
+      width: 32px;
+      height: 32px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .brand {
+      gap: 0.5rem;
+
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .brand-text {
+      display: none;
+    }
+  }
+
+  .navbar-right {
+    gap: 0.25rem;
+
+    .nav-icon-btn {
+      width: 32px;
+      height: 32px;
+
+      &.sms-btn {
+        border-radius: 8px;
+      }
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .profile-btn {
+      .profile-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+      }
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .navbar {
+    padding: 0 0.5rem;
+  }
+
+  .navbar-left {
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  .navbar-right {
+    .nav-icon-btn {
+      width: 30px;
+      height: 30px;
+    }
+
+    .profile-btn {
+      .profile-avatar {
+        width: 26px;
+        height: 26px;
+      }
+    }
+  }
+}

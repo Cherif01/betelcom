@@ -1,0 +1,78 @@
+.scanner-column {
+  padding: 1.5rem;
+  background-color: #f9fafc;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  max-width: 100%;
+  width: 100%;
+
+  .scanner-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #001e6c;
+    letter-spacing: 1px;
+  }
+
+  #reader {
+    width: 100%;
+    height: auto;
+    border: 2px dashed #035397;
+    border-radius: 10px;
+    padding: 1rem;
+    background: white;
+  }
+
+  .loading-spinner {
+    font-style: italic;
+    color: #888;
+    margin-top: 10px;
+  }
+
+  // Boutons personnalisés
+  .scanner-buttons {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+
+    button {
+      padding: 10px 20px;
+      border-radius: 30px;
+      border: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .start-btn {
+      background: #035397;
+      color: white;
+
+      &:hover {
+        background: #023e75;
+      }
+    }
+
+    .stop-btn {
+      background: #ff4c4c;
+      color: white;
+
+      &:hover {
+        background: #d93636;
+      }
+    }
+
+    .switch-btn {
+      background: #ffaa4c;
+      color: #fff;
+
+      &:hover {
+        background: #e89530;
+      }
+    }
+  }
+}

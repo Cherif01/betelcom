@@ -1,0 +1,50 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>edit</mat-icon>
+    </div>
+    <h2>Modifier le profil</h2>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-content">
+    <form #profileForm="ngForm">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nom complet</mat-label>
+        <mat-icon matPrefix>badge</mat-icon>
+        <input matInput [(ngModel)]="user.name" name="name" placeholder="Votre nom complet" required>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Email</mat-label>
+        <mat-icon matPrefix>email</mat-icon>
+        <input matInput [(ngModel)]="user.email" name="email" type="email" placeholder="votre@email.com" required>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Téléphone</mat-label>
+        <mat-icon matPrefix>phone</mat-icon>
+        <input matInput [(ngModel)]="user.telephone" name="telephone" placeholder="+224 XXX XXX XXX">
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Adresse</mat-label>
+        <mat-icon matPrefix>location_on</mat-icon>
+        <input matInput [(ngModel)]="user.adresse" name="adresse" placeholder="Votre adresse">
+      </mat-form-field>
+    </form>
+  </div>
+
+  <div class="dialog-actions">
+    <button class="btn btn-cancel" (click)="close()" [disabled]="saving">
+      Annuler
+    </button>
+    <button class="btn btn-save" (click)="save()" [disabled]="profileForm.invalid || saving">
+      <mat-spinner *ngIf="saving" diameter="18"></mat-spinner>
+      <mat-icon *ngIf="!saving">save</mat-icon>
+      <span>{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</span>
+    </button>
+  </div>
+</div>

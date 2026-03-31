@@ -1,0 +1,218 @@
+<div class="print-options-dialog">
+  <!-- Header bleu avec gradient -->
+  <div class="dialog-header">
+    <mat-icon class="header-icon">print</mat-icon>
+    <div class="header-content">
+      <h2 mat-dialog-title>Fiche Employé - Options d'impression</h2>
+      <p class="subtitle">{{ data.employeeName }} • {{ data.employeeCode }}</p>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="onCancel()" matTooltip="Fermer">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content>
+    <div class="preview-layout">
+      <!-- Panneau gauche: Options de personnalisation -->
+      <div class="options-panel">
+        <div class="panel-header">
+          <mat-icon>tune</mat-icon>
+          <h4>Personnalisation</h4>
+        </div>
+
+        <!-- Sections à inclure -->
+        <div class="sections-list">
+          <div class="list-header">
+            <span>Sections à inclure</span>
+            <mat-checkbox [checked]="allSelected" (change)="toggleAll($event.checked)" color="primary">
+              Tout
+            </mat-checkbox>
+          </div>
+
+          <div class="section-items">
+            <div *ngFor="let section of sections"
+                 class="section-item"
+                 [class.selected]="section.checked"
+                 [class.disabled]="section.count === 0 && section.key !== 'infos_personnelles' && section.key !== 'infos_professionnelles' && section.key !== 'statistiques'">
+              <mat-checkbox [(ngModel)]="section.checked"
+                            (change)="updateAllSelected()"
+                            color="primary"
+                            [disabled]="section.count === 0 && section.key !== 'infos_personnelles' && section.key !== 'infos_professionnelles' && section.key !== 'statistiques'">
+                <div class="section-row">
+                  <mat-icon [class]="'icon-' + section.key">{{ section.icon }}</mat-icon>
+                  <span class="section-name">{{ section.label }}</span>
+                  <span *ngIf="section.count !== undefined && section.count > 0" class="section-badge">
+                    {{ section.count }}
+                  </span>
+                  <span *ngIf="section.count === 0 && section.key !== 'infos_personnelles' && section.key !== 'infos_professionnelles' && section.key !== 'statistiques'" class="no-data">
+                    Vide
+                  </span>
+                </div>
+              </mat-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options de mise en page -->
+        <div class="layout-options">
+          <div class="list-header">
+            <span>Mise en page</span>
+          </div>
+
+          <div class="option-items">
+            <mat-checkbox [formControl]="printOptions.controls.includePhoto" color="primary">
+              <mat-icon>photo_camera</mat-icon>
+              Photo de profil
+            </mat-checkbox>
+
+            <mat-checkbox [formControl]="printOptions.controls.includeCharts" color="primary">
+              <mat-icon>pie_chart</mat-icon>
+              Graphiques
+            </mat-checkbox>
+          </div>
+
+          <div class="select-options mt-3">
+            <mat-form-field appearance="outline" class="w-100 mb-2">
+              <mat-label>Orientation</mat-label>
+              <mat-select [formControl]="printOptions.controls.pageOrientation">
+                <mat-option value="portrait">
+                  <mat-icon>crop_portrait</mat-icon> Portrait
+                </mat-option>
+                <mat-option value="landscape">
+                  <mat-icon>crop_landscape</mat-icon> Paysage
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-label>Taille police</mat-label>
+              <mat-select [formControl]="printOptions.controls.fontSize">
+                <mat-option value="small">Petite</mat-option>
+                <mat-option value="normal">Normale</mat-option>
+                <mat-option value="large">Grande</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panneau droit: Aperçu -->
+      <div class="preview-panel">
+        <div class="panel-header">
+          <mat-icon>visibility</mat-icon>
+          <h4>Aperçu de la fiche</h4>
+        </div>
+
+        <div class="preview-container" [class.portrait]="printOptions.controls.pageOrientation.value === 'portrait'"
+             [class.landscape]="printOptions.controls.pageOrientation.value === 'landscape'">
+          <div class="preview-paper" [class.font-small]="printOptions.controls.fontSize.value === 'small'"
+               [class.font-large]="printOptions.controls.fontSize.value === 'large'">
+
+            <!-- En-tête du document -->
+            <div class="preview-header">
+              <div class="company-info">
+                <div class="company-logo">
+                  <mat-icon>business</mat-icon>
+                </div>
+                <div class="company-text">
+                  <span class="company-name">ENTREPRISE</span>
+                  <span class="doc-title">FICHE EMPLOYÉ</span>
+                </div>
+              </div>
+              <div class="doc-date">
+                Édité le {{ today | date:'dd/MM/yyyy' }}
+              </div>
+            </div>
+
+            <!-- Profil employé -->
+            <div class="preview-profile" *ngIf="isSectionSelected('infos_personnelles')">
+              <div class="profile-photo" *ngIf="printOptions.controls.includePhoto.value">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="profile-info">
+                <h3>{{ data.employeeName }}</h3>
+                <div class="info-row">
+                  <span class="label">Matricule:</span>
+                  <span class="value">{{ data.employeeCode }}</span>
+                </div>
+                <div class="info-row" *ngIf="data.employee?.fonction">
+                  <span class="label">Fonction:</span>
+                  <span class="value">{{ data.employee?.fonction?.libelle }}</span>
+                </div>
+                <div class="info-row" *ngIf="data.employee?.departement">
+                  <span class="label">Département:</span>
+                  <span class="value">{{ data.employee?.departement?.libelle }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sections sélectionnées -->
+            <div class="preview-sections">
+              <div *ngIf="isSectionSelected('statistiques')" class="preview-section">
+                <div class="section-title">
+                  <mat-icon>analytics</mat-icon>
+                  Statistiques
+                </div>
+                <div class="stats-preview">
+                  <div class="stat-box">
+                    <span class="stat-value">{{ data.stats?.totalPointages || 0 }}</span>
+                    <span class="stat-label">Pointages</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-value">{{ data.stats?.totalConges || 0 }}</span>
+                    <span class="stat-label">Congés</span>
+                  </div>
+                  <div class="stat-box">
+                    <span class="stat-value">{{ data.stats?.totalMissions || 0 }}</span>
+                    <span class="stat-label">Missions</span>
+                  </div>
+                </div>
+              </div>
+
+              <ng-container *ngFor="let section of getSelectedDataSections()">
+                <div class="preview-section">
+                  <div class="section-title">
+                    <mat-icon>{{ section.icon }}</mat-icon>
+                    {{ section.label }}
+                  </div>
+                  <div class="section-placeholder">
+                    <div class="placeholder-line" *ngFor="let i of [1,2,3]"></div>
+                    <span class="item-count">{{ section.count }} élément(s)</span>
+                  </div>
+                </div>
+              </ng-container>
+
+              <div *ngIf="getSelectedCount() === 0" class="no-selection">
+                <mat-icon>info</mat-icon>
+                <p>Sélectionnez au moins une section à inclure</p>
+              </div>
+            </div>
+
+            <!-- Pied de page -->
+            <div class="preview-footer">
+              <span>Document généré automatiquement - Page 1/1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Résumé de sélection -->
+        <div class="selection-summary">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ getSelectedCount() }} section(s) sélectionnée(s)</span>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <!-- Actions avec boutons bien espacés -->
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">
+      <mat-icon>close</mat-icon>
+      Annuler
+    </button>
+    <button mat-raised-button color="primary" (click)="onPrint()" [disabled]="getSelectedCount() === 0">
+      <mat-icon>print</mat-icon>
+      Imprimer la fiche
+    </button>
+  </mat-dialog-actions>
+</div>

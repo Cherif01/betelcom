@@ -1,0 +1,148 @@
+<div class="user-info-dialog">
+  <!-- Header avec gradient -->
+  <div class="dialog-header">
+    <div class="header-pattern"></div>
+    <div class="header-content">
+      <div class="avatar-container">
+        @if (user.image) {
+          <img [src]="user.image" [alt]="user.name" class="user-avatar">
+        } @else {
+          <div class="avatar-placeholder">{{ getInitials(user.name) }}</div>
+        }
+        <span class="status-badge" [class]="getStatusClass(user.status)">
+          {{ getStatusLabel(user.status) }}
+        </span>
+      </div>
+      <h2 class="user-name">{{ user.name || 'Utilisateur' }}</h2>
+      <span class="role-badge" [class]="getRoleClass(user.role)">
+        <mat-icon>verified_user</mat-icon>
+        {{ user.role || 'Membre' }}
+      </span>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <mat-tab-group class="info-tabs" animationDuration="200ms">
+    <!-- Tab Informations -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>person</mat-icon>
+        <span>Informations</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <div class="info-grid">
+          <!-- Email -->
+          <div class="info-card">
+            <div class="info-icon email">
+              <mat-icon>email</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Email</span>
+              <span class="info-value">{{ user.email || '-' }}</span>
+            </div>
+          </div>
+
+          <!-- Téléphone -->
+          <div class="info-card">
+            <div class="info-icon phone">
+              <mat-icon>phone</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Téléphone</span>
+              <span class="info-value">{{ user.telephone || '-' }}</span>
+            </div>
+          </div>
+
+          <!-- Adresse -->
+          <div class="info-card">
+            <div class="info-icon location">
+              <mat-icon>location_on</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Adresse</span>
+              <span class="info-value">{{ user.adresse || '-' }}</span>
+            </div>
+          </div>
+
+          <!-- Date création -->
+          <div class="info-card">
+            <div class="info-icon date">
+              <mat-icon>event</mat-icon>
+            </div>
+            <div class="info-content">
+              <span class="info-label">Créé le</span>
+              <span class="info-value">{{ createdDate || '-' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="quick-stats">
+          <div class="stat-item">
+            <mat-icon>login</mat-icon>
+            <div class="stat-content">
+              <span class="stat-label">Dernière connexion</span>
+              <span class="stat-value">{{ lastLogin || 'Jamais' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Tab Accès -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>security</mat-icon>
+        <span>Accès</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <div class="access-header">
+          <h4>Modules accessibles</h4>
+          <span class="access-count">{{ userAccess.length }} modules</span>
+        </div>
+
+        <div class="access-list">
+          @for (access of userAccess; track access.module) {
+            <div class="access-item">
+              <div class="access-module">
+                <mat-icon>folder</mat-icon>
+                <span>{{ access.module }}</span>
+              </div>
+              <div class="access-permissions">
+                @for (perm of access.permissions; track perm) {
+                  <mat-chip class="permission-chip" [class]="'perm-' + perm.toLowerCase()">
+                    {{ perm }}
+                  </mat-chip>
+                }
+              </div>
+            </div>
+          }
+
+          @if (userAccess.length === 0) {
+            <div class="empty-access">
+              <mat-icon>lock</mat-icon>
+              <p>Aucun accès configuré</p>
+            </div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <!-- Actions -->
+  <div class="dialog-actions">
+    <button mat-stroked-button (click)="onManageAccess()" class="btn-access">
+      <mat-icon>admin_panel_settings</mat-icon>
+      Gérer les accès
+    </button>
+    <button mat-flat-button color="primary" (click)="onEdit()" class="btn-edit">
+      <mat-icon>edit</mat-icon>
+      Modifier
+    </button>
+  </div>
+</div>

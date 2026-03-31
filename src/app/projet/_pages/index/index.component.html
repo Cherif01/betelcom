@@ -1,0 +1,114 @@
+<div class="dashboard-container">
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="spinner"></div>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">{{ greeting }}, {{ currentUser?.prenom || 'Utilisateur' }} !</h1>
+      <p class="page-subtitle">
+        <mat-icon>engineering</mat-icon>
+        Gestion de Projet
+      </p>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div
+      class="stat-card"
+      *ngFor="let stat of stats"
+      [class.clickable]="stat.route"
+      (click)="stat.route ? navigateTo(stat.route) : null">
+      <div class="stat-icon" [style.background]="stat.color">
+        <mat-icon>{{ stat.icon }}</mat-icon>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">{{ stat.label }}</span>
+        <h3 class="stat-value">{{ stat.value }}</h3>
+        <div
+          class="stat-change"
+          [class.positive]="stat.changeType === 'positive'"
+          [class.negative]="stat.changeType === 'negative'"
+          [class.neutral]="stat.changeType === 'neutral'">
+          <span>{{ stat.change }}</span>
+        </div>
+      </div>
+      <mat-icon class="arrow-icon" *ngIf="stat.route">chevron_right</mat-icon>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+    <!-- Quick Actions -->
+    <div class="content-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>flash_on</mat-icon>
+          <h3>Actions Rapides</h3>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="quick-actions-grid">
+          <button
+            class="quick-action-item"
+            *ngFor="let action of quickActions"
+            (click)="onQuickAction(action)">
+            <div class="action-icon" [style.background]="action.color">
+              <mat-icon>{{ action.icon }}</mat-icon>
+            </div>
+            <span>{{ action.label }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projets Récents -->
+    <div class="content-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>folder_open</mat-icon>
+          <h3>Projets Récents</h3>
+        </div>
+        <button class="btn-text" (click)="navigateTo('/projet/liste')">
+          Voir tout
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="projet-list" *ngIf="recentProjets.length > 0; else noProjets">
+          <div class="projet-item" *ngFor="let projet of recentProjets" (click)="viewProjet(projet)">
+            <div class="projet-info">
+              <h4 class="projet-name">{{ projet.nom }}</h4>
+              <p class="projet-desc">{{ projet.description }}</p>
+              <div class="projet-dates">
+                <span>{{ formatDate(projet.dateDebut) }} - {{ formatDate(projet.dateFin) }}</span>
+              </div>
+            </div>
+            <div class="projet-status">
+              <div class="progress-container">
+                <div class="progress-bar" [style.width.%]="projet.progression"></div>
+              </div>
+              <span class="progress-text">{{ projet.progression }}%</span>
+              <span class="status-badge" [class]="getStatusClass(projet.statut)">
+                {{ getStatusLabel(projet.statut) }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <ng-template #noProjets>
+          <div class="empty-state">
+            <mat-icon>folder_off</mat-icon>
+            <p>Aucun projet récent</p>
+            <button class="btn-primary small" (click)="navigateTo('/projet/nouveau')">
+              <mat-icon>add</mat-icon>
+              <span>Créer un projet</span>
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

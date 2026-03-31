@@ -1,0 +1,216 @@
+<div class="app-body">
+  <div class="page-container">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">school</mat-icon>
+        <div>
+          <h1 class="page-title">Gestion des Formations</h1>
+          <p class="page-subtitle">Suivi et planification des formations du personnel</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="warn" (click)="openCategoriesDialog()">
+          <mat-icon>category</mat-icon>
+          Catégories
+        </button>
+        <button mat-raised-button color="primary" (click)="openDialogAdd()">
+          <mat-icon>add_circle</mat-icon>
+          Nouvelle formation
+        </button>
+        <button mat-stroked-button color="primary" (click)="exportToExcel()">
+          <mat-icon>table_chart</mat-icon>
+          Excel
+        </button>
+        <button mat-stroked-button (click)="printList()">
+          <mat-icon>print</mat-icon>
+          Imprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><mat-icon>school</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.total }}</div>
+          <div class="stat-label">Total Formations</div>
+        </div>
+      </div>
+      <div class="stat-card stat-encours">
+        <div class="stat-icon"><mat-icon>play_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.enCours }}</div>
+          <div class="stat-label">En Cours</div>
+        </div>
+      </div>
+      <div class="stat-card stat-terminee">
+        <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.terminees }}</div>
+          <div class="stat-label">Terminées</div>
+        </div>
+      </div>
+      <div class="stat-card stat-avenir">
+        <div class="stat-icon"><mat-icon>schedule</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.aVenir }}</div>
+          <div class="stat-label">À Venir</div>
+        </div>
+      </div>
+      <div class="stat-card stat-participants">
+        <div class="stat-icon"><mat-icon>groups</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.totalParticipants }}</div>
+          <div class="stat-label">Participants</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLEAU AVEC TABS PAR CATÉGORIE -->
+    <div class="table-card">
+      <mat-tab-group class="category-tabs" (selectedIndexChange)="onTabChange($event)" [selectedIndex]="selectedCategoryIndex">
+        <!-- Tab Toutes les formations -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon">list</mat-icon>
+            <span>Toutes</span>
+            <span class="tab-badge">{{ allFormations.length }}</span>
+          </ng-template>
+        </mat-tab>
+
+        <!-- Tabs par catégorie -->
+        <mat-tab *ngFor="let cat of categories">
+          <ng-template mat-tab-label>
+            <mat-icon class="tab-icon">folder</mat-icon>
+            <span>{{ cat.name }}</span>
+            <span class="tab-badge">{{ getFormationCountByCategory(cat.id) }}</span>
+          </ng-template>
+        </mat-tab>
+      </mat-tab-group>
+
+      <!-- Toolbar de recherche -->
+      <div class="table-toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher...</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Code, libellé, description..." />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+        <div class="results-info">
+          <mat-icon>info</mat-icon>
+          <span>{{ dataSource.filteredData.length || 0 }} résultat(s)</span>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="formation-table">
+          <!-- Code -->
+          <ng-container matColumnDef="code_formation">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Code</th>
+            <td mat-cell *matCellDef="let e">
+              <span class="code-badge">{{ e.code_formation }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Libellé -->
+          <ng-container matColumnDef="libelle">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Libellé</th>
+            <td mat-cell *matCellDef="let e">
+              <strong>{{ e.libelle }}</strong>
+            </td>
+          </ng-container>
+
+          <!-- Description -->
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <td mat-cell *matCellDef="let e" class="description-cell">
+              {{ e.description?.length > 30 ? (e.description | slice:0:30) + '...' : e.description }}
+            </td>
+          </ng-container>
+
+          <!-- Début -->
+          <ng-container matColumnDef="date_debut">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Début</th>
+            <td mat-cell *matCellDef="let e">
+              <span class="date-badge">{{ e.date_debut | date:'dd/MM/yyyy' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Fin -->
+          <ng-container matColumnDef="date_fin">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Fin</th>
+            <td mat-cell *matCellDef="let e">
+              <span class="date-badge">{{ e.date_fin | date:'dd/MM/yyyy' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Participants -->
+          <ng-container matColumnDef="participants">
+            <th mat-header-cell *matHeaderCellDef>Participants</th>
+            <td mat-cell *matCellDef="let e">
+              <span class="participants-badge">
+                <mat-icon>groups</mat-icon>
+                {{ e.participants?.length || 0 }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Statut -->
+          <ng-container matColumnDef="statut">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let e">
+              <span class="badge" [ngClass]="getStatutClass(e)">
+                {{ getStatut(e) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+            <td mat-cell *matCellDef="let e" class="text-center">
+              <button mat-icon-button [matMenuTriggerFor]="menu" color="primary">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="openDialogDetails(e)">
+                  <mat-icon color="primary">visibility</mat-icon>
+                  <span>Voir détails</span>
+                </button>
+                <button mat-menu-item (click)="openDialogAdd(e)">
+                  <mat-icon color="accent">edit</mat-icon>
+                  <span>Modifier</span>
+                </button>
+                <button mat-menu-item (click)="deleteFormation(e.id)">
+                  <mat-icon color="warn">delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <!-- Header et Rows -->
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+        </table>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="dataSource.data.length === 0 && !loading">
+          <div class="empty-icon"><mat-icon>school</mat-icon></div>
+          <h3>Aucune formation</h3>
+          <p>Aucune formation dans cette catégorie</p>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-state" *ngIf="loading">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Chargement des formations...</p>
+        </div>
+      </div>
+
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons>
+      </mat-paginator>
+    </div>
+  </div>
+</div>

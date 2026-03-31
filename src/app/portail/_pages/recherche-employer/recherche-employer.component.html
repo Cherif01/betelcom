@@ -1,0 +1,73 @@
+<div class="recherche-employer-page">
+  <!-- Loader -->
+  <div *ngIf="loading" class="loader">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- Access Denied -->
+  <div *ngIf="!loading && !canAccess" class="access-denied">
+    <mat-icon>lock</mat-icon>
+    <h2>Accès Restreint</h2>
+    <p>Cette page est réservée au DG et DGA.</p>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon> Retour
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && canAccess" class="page-content">
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-left">
+        <button mat-icon-button (click)="goBack()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div>
+          <h1>Recherche Employé</h1>
+          <p>Consultez le profil complet de vos collaborateurs</p>
+        </div>
+      </div>
+      <span class="count-badge">{{ filteredEmployees.length }} employé(s)</span>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input type="text"
+             placeholder="Rechercher par nom, matricule, téléphone, fonction..."
+             [(ngModel)]="searchQuery"
+             (input)="onSearch()"
+             class="search-input" />
+      <button *ngIf="searchQuery" mat-icon-button (click)="searchQuery = ''; onSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredEmployees.length === 0" class="empty-state">
+      <mat-icon>person_search</mat-icon>
+      <h3>Aucun employé trouvé</h3>
+      <p>Essayez avec d'autres critères de recherche</p>
+    </div>
+
+    <!-- Employee Grid -->
+    <div class="employee-grid" *ngIf="filteredEmployees.length > 0">
+      <div class="employee-card" *ngFor="let emp of filteredEmployees" (click)="viewEmployee(emp)">
+        <img [src]="emp.photo || avatarDefault" alt="Photo" class="avatar" (error)="emp.photo = null" />
+        <div class="card-content">
+          <h4>{{ emp.prenom }} {{ emp.nom }}</h4>
+          <span class="code">{{ emp.code_employee }}</span>
+          <p class="function">{{ emp.fonction?.libelle || 'Non affecté' }}</p>
+          <p class="dept">{{ emp.departement?.libelle || 'Non affecté' }}</p>
+        </div>
+        <div class="card-footer">
+          <span class="status" [class.active]="emp.etat === 'En service' || emp.etat === 'Actif'">
+            {{ emp.etat || 'N/A' }}
+          </span>
+          <mat-icon class="arrow">chevron_right</mat-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

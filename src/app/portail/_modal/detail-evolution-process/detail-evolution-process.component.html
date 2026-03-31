@@ -1,0 +1,331 @@
+<!-- detail-evolution-process.component.html -->
+<div class="evolution-dialog" [class.completed]="isCompleted()" [class.rejected]="hasRejection()">
+
+  <!-- Header avec type de workflow -->
+  <div class="dialog-header" [style.background]="'linear-gradient(135deg, ' + workflowInfo.color + ' 0%, ' + workflowInfo.color + 'dd 100%)'">
+    <div class="header-content">
+      <div class="workflow-badge">
+        <mat-icon>{{ workflowInfo.icon }}</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2>Suivi du Dossier</h2>
+        <p class="ref-number">
+          <span class="ref-label">{{ workflowInfo.name }}</span>
+          <span class="ref-divider">|</span>
+          <span class="ref-value">{{ data?.reference || 'REF-XXXX' }}</span>
+        </p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="close()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Résumé du document -->
+  <div class="document-summary" @fadeInUp>
+    <div class="summary-card">
+      <div class="summary-item">
+        <mat-icon>description</mat-icon>
+        <div>
+          <span class="label">Type</span>
+          <span class="value">{{ workflowInfo.name }}</span>
+        </div>
+      </div>
+      <div class="summary-item" *ngIf="data?.description">
+        <mat-icon>notes</mat-icon>
+        <div>
+          <span class="label">Description</span>
+          <span class="value truncate">{{ data?.description }}</span>
+        </div>
+      </div>
+      <div class="summary-item" *ngIf="data?.total_brut">
+        <mat-icon>payments</mat-icon>
+        <div>
+          <span class="label">Montant</span>
+          <span class="value amount">{{ formatAmount(data?.total_brut) }}</span>
+        </div>
+      </div>
+      <div class="summary-item" *ngIf="data?.createdBy?.name">
+        <mat-icon>person</mat-icon>
+        <div>
+          <span class="label">Initiateur</span>
+          <span class="value">{{ data?.createdBy?.name }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statut Global Banner - Terminé -->
+  <div class="status-banner banner-completed" *ngIf="isCompleted()" @fadeInUp>
+    <div class="banner-content">
+      <div class="banner-icon success">
+        <mat-icon>verified</mat-icon>
+      </div>
+      <div class="banner-text">
+        <span class="banner-title">Dossier Terminé & Payé</span>
+        <span class="banner-sub">Le processus est complété avec succès</span>
+      </div>
+    </div>
+    <div class="banner-celebration">
+      <mat-icon>celebration</mat-icon>
+    </div>
+  </div>
+
+  <!-- Statut Global Banner - En attente de paiement -->
+  <div class="status-banner banner-waiting" *ngIf="isWaitingPayment() && !isCompleted()" @fadeInUp>
+    <div class="banner-content">
+      <div class="banner-icon warning">
+        <mat-icon>{{ data?.is_paid === 1 ? 'hourglass_top' : 'payments' }}</mat-icon>
+      </div>
+      <div class="banner-text">
+        <span class="banner-title">
+          {{ data?.is_paid === 1 ? 'Paiement en cours de traitement' : 'En attente du chèque chez le DAF' }}
+        </span>
+        <span class="banner-sub">La demande a été approuvée par la Direction Générale</span>
+      </div>
+    </div>
+    <div class="banner-icon-right">
+      <mat-icon>{{ data?.is_paid === 1 ? 'sync' : 'account_balance_wallet' }}</mat-icon>
+    </div>
+  </div>
+
+  <!-- Statut Global Banner - Rejeté -->
+  <div class="status-banner banner-rejected" *ngIf="hasRejection()" @fadeInUp>
+    <div class="banner-content">
+      <div class="banner-icon error">
+        <mat-icon>error</mat-icon>
+      </div>
+      <div class="banner-text">
+        <span class="banner-title">Dossier Rejeté</span>
+        <span class="banner-sub" *ngIf="getRejectedStep()">
+          Rejeté par {{ getRejectedStep()?.label }}
+          <span *ngIf="getRejectedStep()?.comment"> - {{ getRejectedStep()?.comment }}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">Progression du dossier</span>
+      <span class="progress-percentage">{{ getProgressPercentage() | number:'1.0-0' }}%</span>
+    </div>
+    <div class="progress-bar" [class.progress-completed]="isCompleted()" [class.progress-rejected]="hasRejection()">
+      <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+    </div>
+    <div class="progress-steps-info">
+      <span>Étape {{ currentStepIndex + 1 }} sur {{ steps.length }}</span>
+      <span *ngIf="steps[currentStepIndex]" class="current-step-name">{{ steps[currentStepIndex].label }}</span>
+    </div>
+  </div>
+
+  <!-- Workflow Visual -->
+  <div class="workflow-visual">
+    <div class="workflow-title">
+      <mat-icon>route</mat-icon>
+      <span>Circuit de validation</span>
+    </div>
+
+    <!-- Timeline Horizontale Desktop -->
+    <div class="timeline-horizontal">
+      <!-- Ligne de progression -->
+      <div class="timeline-track">
+        <div class="track-line"></div>
+        <div class="track-progress" [style.width.%]="getProgressPercentage()"></div>
+      </div>
+
+      <!-- Document animé -->
+      <div class="document-animation" [style.left.%]="documentPosition" *ngIf="steps.length > 0">
+        <div class="document-folder" [class.rejected]="hasRejection()">
+          <mat-icon>{{ hasRejection() ? 'error' : 'description' }}</mat-icon>
+          <div class="document-pulse"></div>
+        </div>
+      </div>
+
+      <!-- Étapes -->
+      <div class="steps-row">
+        <div *ngFor="let step of steps; let i = index; let last = last"
+             class="step-item"
+             [class.completed]="step.status === 'completed'"
+             [class.current]="step.status === 'current'"
+             [class.rejected]="step.status === 'rejected'"
+             [class.pending]="step.status === 'pending'"
+             (click)="selectStep(step)">
+
+          <!-- Connecteur -->
+          <div class="step-connector" *ngIf="!last">
+            <div class="connector-line" [class.filled]="step.status === 'completed'"></div>
+            <mat-icon class="connector-arrow">chevron_right</mat-icon>
+          </div>
+
+          <!-- Icône -->
+          <div class="step-icon" [style.background]="getStepBackground(step)">
+            <mat-icon>{{ step.icon }}</mat-icon>
+            <!-- Badge de statut -->
+            <div class="status-badge" *ngIf="step.status === 'completed'">
+              <mat-icon>check</mat-icon>
+            </div>
+            <div class="status-badge rejected" *ngIf="step.status === 'rejected'">
+              <mat-icon>close</mat-icon>
+            </div>
+            <div class="status-badge current" *ngIf="step.status === 'current'">
+              <div class="pulse-dot"></div>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="step-info">
+            <span class="step-label">{{ step.label }}</span>
+            <span class="step-status" [ngClass]="step.status">
+              {{ getStatusLabel(step.status) }}
+            </span>
+            <span class="step-date" *ngIf="step.date">
+              {{ step.date | date:'dd/MM HH:mm' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des étapes détaillées -->
+  <div class="steps-detail-list">
+    <div class="list-title">
+      <mat-icon>list_alt</mat-icon>
+      <span>Détail des étapes</span>
+    </div>
+
+    <div class="steps-cards">
+      <div *ngFor="let step of steps; let i = index"
+           class="step-card"
+           [class.completed]="step.status === 'completed'"
+           [class.current]="step.status === 'current'"
+           [class.rejected]="step.status === 'rejected'"
+           [class.pending]="step.status === 'pending'"
+           [class.selected]="selectedStep === step"
+           (click)="selectStep(step)">
+
+        <div class="card-number">{{ i + 1 }}</div>
+
+        <div class="card-icon" [style.background]="getStepBackground(step)">
+          <mat-icon>{{ step.icon }}</mat-icon>
+        </div>
+
+        <div class="card-content">
+          <div class="card-header">
+            <h4>{{ step.label }}</h4>
+            <div class="card-status" [ngClass]="step.status">
+              <mat-icon>{{ getStatusIcon(step.status) }}</mat-icon>
+              <span>{{ getStatusLabel(step.status) }}</span>
+            </div>
+          </div>
+
+          <p class="card-service">{{ step.service }}</p>
+
+          <div class="card-meta" *ngIf="step.user || step.date">
+            <span class="meta-item" *ngIf="step.user">
+              <mat-icon>person</mat-icon>
+              {{ step.user }}
+            </span>
+            <span class="meta-item" *ngIf="step.date">
+              <mat-icon>schedule</mat-icon>
+              {{ step.date | date:'dd/MM/yyyy à HH:mm' }}
+            </span>
+          </div>
+
+          <div class="card-comment" *ngIf="step.comment">
+            <mat-icon>comment</mat-icon>
+            <p>{{ step.comment }}</p>
+          </div>
+        </div>
+
+        <mat-icon class="card-expand">{{ selectedStep === step ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de détails (sélection) -->
+  <div class="step-details-panel" *ngIf="selectedStep" @slideIn>
+    <div class="panel-header" [style.background]="getStepBackground(selectedStep)">
+      <div class="panel-title">
+        <mat-icon>{{ selectedStep.icon }}</mat-icon>
+        <h3>{{ selectedStep.label }}</h3>
+      </div>
+      <button mat-icon-button (click)="selectedStep = null">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="panel-body">
+      <div class="detail-grid">
+        <div class="detail-item">
+          <mat-icon>business</mat-icon>
+          <div>
+            <label>Service</label>
+            <p>{{ selectedStep.service }}</p>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedStep.user">
+          <mat-icon>person</mat-icon>
+          <div>
+            <label>Traité par</label>
+            <p>{{ selectedStep.user }}</p>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="selectedStep.date">
+          <mat-icon>event</mat-icon>
+          <div>
+            <label>Date</label>
+            <p>{{ selectedStep.date | date:'dd MMMM yyyy à HH:mm' }}</p>
+          </div>
+        </div>
+
+        <div class="detail-item full-width" *ngIf="selectedStep.comment">
+          <mat-icon>comment</mat-icon>
+          <div>
+            <label>Commentaire / Motif</label>
+            <p class="comment-text">{{ selectedStep.comment }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-chip" [ngClass]="selectedStep.status">
+        <mat-icon>{{ getStatusIcon(selectedStep.status) }}</mat-icon>
+        <span>{{ getStatusLabel(selectedStep.status) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Légende du statut de paiement -->
+  <div class="payment-legend" *ngIf="isDGAApproved()">
+    <div class="legend-title">
+      <mat-icon>info</mat-icon>
+      <span>Statut du paiement</span>
+    </div>
+    <div class="legend-content" [style.background]="getPaymentStatus().bgColor" [style.border-color]="getPaymentStatus().color">
+      <mat-icon [style.color]="getPaymentStatus().color">{{ getPaymentStatus().icon }}</mat-icon>
+      <div class="legend-text">
+        <span class="legend-status" [style.color]="getPaymentStatus().color">{{ getPaymentStatus().label }}</span>
+        <span class="legend-hint" *ngIf="data?.is_paid === 0">Le DAF doit initier le paiement</span>
+        <span class="legend-hint" *ngIf="data?.is_paid === 1">Le chèque est en cours de traitement</span>
+        <span class="legend-hint" *ngIf="data?.is_paid === 2">Le paiement a été effectué</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="close()">
+      <mat-icon>close</mat-icon>
+      Fermer
+    </button>
+    <button mat-raised-button color="primary" (click)="downloadReport()">
+      <mat-icon>download</mat-icon>
+      Télécharger le rapport
+    </button>
+  </mat-dialog-actions>
+
+</div>

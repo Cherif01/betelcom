@@ -1,0 +1,127 @@
+<div class="category-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>category</mat-icon>
+      </div>
+      <div class="header-titles">
+        <h2>{{ mode === 'list' ? 'Catégories de Formation' : (editingCategory ? 'Modifier la Catégorie' : 'Nouvelle Catégorie') }}</h2>
+        <p>{{ mode === 'list' ? 'Gérez les catégories de formation' : 'Remplissez les informations de la catégorie' }}</p>
+      </div>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Content -->
+  <div class="dialog-body">
+    <!-- MODE LISTE -->
+    <ng-container *ngIf="mode === 'list'">
+      <!-- Toolbar -->
+      <div class="list-toolbar">
+        <button mat-raised-button color="primary" (click)="openAddForm()">
+          <mat-icon>add</mat-icon>
+          Nouvelle catégorie
+        </button>
+        <span class="count-badge">
+          <mat-icon>folder</mat-icon>
+          {{ categories.length }} catégorie(s)
+        </span>
+      </div>
+
+      <!-- Loading -->
+      <div class="loading-container" *ngIf="loading">
+        <mat-spinner diameter="40"></mat-spinner>
+        <p>Chargement des catégories...</p>
+      </div>
+
+      <!-- Liste des catégories -->
+      <div class="categories-list" *ngIf="!loading">
+        <div class="category-item" *ngFor="let cat of categories" [class.inactive]="cat.status === 0">
+          <div class="category-info">
+            <div class="category-icon" [class.active]="cat.status === 1" [class.inactive]="cat.status === 0">
+              <mat-icon>{{ cat.status === 1 ? 'folder' : 'folder_off' }}</mat-icon>
+            </div>
+            <div class="category-details">
+              <h4>{{ cat.name }}</h4>
+              <p *ngIf="cat.description">{{ cat.description }}</p>
+              <span class="status-badge" [class.active]="cat.status === 1" [class.inactive]="cat.status === 0">
+                {{ cat.status === 1 ? 'Actif' : 'Inactif' }}
+              </span>
+            </div>
+          </div>
+          <div class="category-actions">
+            <button mat-icon-button color="primary" matTooltip="Modifier" (click)="openEditForm(cat)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button [color]="cat.status === 1 ? 'warn' : 'accent'"
+                    [matTooltip]="cat.status === 1 ? 'Désactiver' : 'Activer'"
+                    (click)="toggleStatus(cat)">
+              <mat-icon>{{ cat.status === 1 ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Supprimer" (click)="deleteCategory(cat)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" *ngIf="categories.length === 0">
+          <mat-icon>category</mat-icon>
+          <h4>Aucune catégorie</h4>
+          <p>Commencez par créer une nouvelle catégorie de formation</p>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- MODE FORMULAIRE -->
+    <ng-container *ngIf="mode === 'form'">
+      <form [formGroup]="form" class="category-form">
+        <div class="form-field">
+          <label>Nom de la catégorie <span class="required">*</span></label>
+          <mat-form-field appearance="outline">
+            <input matInput formControlName="name" placeholder="Ex: Informatique, Management...">
+            <mat-icon matPrefix>label</mat-icon>
+            <mat-error *ngIf="form.get('name')?.hasError('required')">Le nom est requis</mat-error>
+            <mat-error *ngIf="form.get('name')?.hasError('minlength')">Minimum 2 caractères</mat-error>
+            <mat-error *ngIf="form.get('name')?.hasError('maxlength')">Maximum 160 caractères</mat-error>
+            <mat-hint>{{ form.get('name')?.value?.length || 0 }} / 160</mat-hint>
+          </mat-form-field>
+        </div>
+
+        <div class="form-field">
+          <label>Description</label>
+          <mat-form-field appearance="outline">
+            <textarea matInput formControlName="description" rows="3"
+                      placeholder="Description de la catégorie (optionnel)"></textarea>
+            <mat-icon matPrefix>notes</mat-icon>
+          </mat-form-field>
+        </div>
+      </form>
+    </ng-container>
+  </div>
+
+  <!-- Footer -->
+  <footer class="dialog-footer">
+    <ng-container *ngIf="mode === 'list'">
+      <button mat-stroked-button (click)="close()">
+        <mat-icon>close</mat-icon>
+        Fermer
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="mode === 'form'">
+      <button mat-stroked-button (click)="backToList()">
+        <mat-icon>arrow_back</mat-icon>
+        Retour
+      </button>
+      <button mat-flat-button color="primary" (click)="saveCategory()" [disabled]="saving || form.invalid">
+        <mat-spinner *ngIf="saving" diameter="18"></mat-spinner>
+        <mat-icon *ngIf="!saving">save</mat-icon>
+        <span>{{ saving ? 'Enregistrement...' : (editingCategory ? 'Modifier' : 'Créer') }}</span>
+      </button>
+    </ng-container>
+  </footer>
+</div>

@@ -1,0 +1,25 @@
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.field-long {
+  flex: 1 1 100%; // toute la ligne
+}
+
+.field-medium {
+  flex: 1 1 250px;
+  min-width: 200px;
+}
+
+.field-small {
+  flex: 1 1 180px;
+  min-width: 150px;
+}
+
+.form-actions {
+  flex: 1 1 100%;
+  margin-top: 10px;
+}

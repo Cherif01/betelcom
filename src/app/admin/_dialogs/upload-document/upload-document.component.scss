@@ -1,0 +1,583 @@
+@use "sass:color";
+
+// Variables - Same as contract dialog
+$primary: #3b82f6;
+$primary-dark: #2563eb;
+$success: #22c55e;
+$warning: #f59e0b;
+$danger: #ef4444;
+$gray-50: #f9fafb;
+$gray-100: #f3f4f6;
+$gray-200: #e5e7eb;
+$gray-300: #d1d5db;
+$gray-400: #9ca3af;
+$gray-500: #6b7280;
+$gray-600: #4b5563;
+$gray-700: #374151;
+$gray-900: #111827;
+
+.archive-dialog {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  max-height: 85vh;
+  min-width: 800px;
+  overflow: hidden;
+  padding: 24px;
+
+  // ==================== HEADER ====================
+  .dialog-header {
+    position: relative;
+    padding: 28px 28px 20px;
+    background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+    margin: -24px -24px 24px -24px;
+    border-radius: 0 0 20px 20px;
+
+    .header-bg {
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      border-radius: 0 0 20px 20px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      color: rgba(255,255,255,0.8);
+      z-index: 10;
+
+      &:hover {
+        color: white;
+        background: rgba(255,255,255,0.15);
+      }
+    }
+
+    .header-content {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+
+      .header-icon {
+        width: 56px;
+        height: 56px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
+          color: white;
+        }
+      }
+
+      .header-titles {
+        h2 {
+          margin: 0 0 4px;
+          font-size: 22px;
+          font-weight: 700;
+          color: white;
+        }
+
+        p {
+          margin: 0;
+          font-size: 14px;
+          color: rgba(255,255,255,0.85);
+        }
+      }
+    }
+
+    // Employee badge
+    .employee-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px 10px 10px;
+      background: white;
+      border-radius: 50px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      width: fit-content;
+
+      .badge-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, $primary, $primary-dark);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        span {
+          font-size: 15px;
+          font-weight: 700;
+          color: white;
+        }
+      }
+
+      .badge-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+
+        .badge-label {
+          font-size: 10px;
+          color: $gray-500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-weight: 500;
+        }
+
+        .badge-name {
+          font-size: 14px;
+          font-weight: 600;
+          color: $gray-900;
+        }
+      }
+    }
+  }
+
+  // ==================== BODY ====================
+  .dialog-body {
+    flex: 1;
+    overflow-y: auto;
+    background: $gray-50;
+    border-radius: 16px;
+    padding: 24px;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: $gray-300;
+      border-radius: 3px;
+    }
+  }
+
+  // Form Layout - Two columns
+  .form-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid $gray-200;
+    font-size: 15px;
+    font-weight: 600;
+    color: $gray-900;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      color: $primary;
+    }
+  }
+
+  // ==================== UPLOAD SECTION ====================
+  .upload-section {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .drop-zone {
+    padding: 32px 20px;
+    border: 2px dashed $gray-300;
+    border-radius: 14px;
+    background: $gray-50;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      border-color: $primary;
+      background: rgba($primary, 0.04);
+
+      .upload-icon mat-icon {
+        transform: translateY(-4px);
+      }
+    }
+
+    &.drag-over {
+      border-color: $primary;
+      border-style: solid;
+      background: rgba($primary, 0.08);
+      box-shadow: 0 0 0 4px rgba($primary, 0.1);
+    }
+
+    &.has-file {
+      border-style: solid;
+      border-color: $success;
+      background: rgba($success, 0.04);
+    }
+
+    .drop-visual {
+      margin-bottom: 16px;
+
+      .upload-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 32px;
+          width: 32px;
+          height: 32px;
+          color: $primary;
+          transition: transform 0.3s ease;
+        }
+      }
+    }
+
+    .drop-info {
+      margin-bottom: 16px;
+
+      .drop-title {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+        color: $gray-900;
+      }
+
+      .drop-subtitle {
+        margin: 0;
+        font-size: 13px;
+        color: $gray-500;
+
+        .link {
+          color: $primary;
+          font-weight: 600;
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .drop-formats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      .format-pill {
+        padding: 4px 12px;
+        background: white;
+        border: 1px solid $gray-200;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: $gray-600;
+      }
+
+      .format-limit {
+        padding: 4px 12px;
+        background: rgba($primary, 0.1);
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        color: $primary;
+      }
+    }
+
+    // File Preview
+    .file-preview {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: white;
+      border: 2px solid $success;
+      border-radius: 12px;
+      width: 100%;
+      text-align: left;
+
+      .file-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        background: $gray-100;
+
+        mat-icon {
+          font-size: 26px;
+          width: 26px;
+          height: 26px;
+          color: $gray-500;
+        }
+
+        &.pdf {
+          background: #fef2f2;
+          mat-icon { color: #dc2626; }
+        }
+
+        &.image {
+          background: #eff6ff;
+          mat-icon { color: #2563eb; }
+        }
+
+        &.word {
+          background: #eef2ff;
+          mat-icon { color: #4f46e5; }
+        }
+      }
+
+      .file-details {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .file-name {
+          font-size: 14px;
+          font-weight: 600;
+          color: $gray-900;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .file-size {
+          font-size: 12px;
+          color: $gray-500;
+        }
+      }
+
+      .file-remove {
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: $gray-100;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          color: $gray-500;
+        }
+
+        &:hover {
+          background: rgba($danger, 0.1);
+          mat-icon { color: $danger; }
+        }
+      }
+    }
+  }
+
+  // ==================== FORM SECTION ====================
+  .form-section {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-field {
+    &.full { width: 100%; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: $gray-700;
+    }
+
+    mat-form-field {
+      width: 100%;
+
+      ::ng-deep {
+        .mat-mdc-text-field-wrapper {
+          background: $gray-50;
+          border-radius: 12px;
+        }
+
+        .mat-mdc-form-field-flex {
+          padding: 0 16px;
+        }
+
+        .mdc-notched-outline__leading,
+        .mdc-notched-outline__notch,
+        .mdc-notched-outline__trailing {
+          border-color: $gray-200;
+        }
+
+        .mat-mdc-form-field-icon-prefix {
+          padding-right: 12px;
+
+          mat-icon {
+            color: $gray-400;
+          }
+        }
+
+        &.mat-focused {
+          .mdc-notched-outline__leading,
+          .mdc-notched-outline__notch,
+          .mdc-notched-outline__trailing {
+            border-color: $primary;
+          }
+
+          .mat-mdc-form-field-icon-prefix mat-icon {
+            color: $primary;
+          }
+        }
+      }
+    }
+  }
+
+  // ==================== FOOTER ====================
+  .dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 28px;
+    background: white;
+    border-top: 1px solid $gray-200;
+    margin: 24px -24px -24px -24px;
+    border-radius: 20px 20px 0 0;
+
+    .btn-cancel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 500;
+      color: $gray-600;
+      border-color: $gray-300;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .btn-submit {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      background: linear-gradient(135deg, $success, color.adjust($success, $lightness: -10%));
+      color: white;
+      box-shadow: 0 4px 15px rgba($success, 0.35);
+      transition: all 0.3s ease;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba($success, 0.45);
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        box-shadow: none;
+      }
+
+      mat-spinner {
+        margin-right: 4px;
+
+        ::ng-deep circle {
+          stroke: white;
+        }
+      }
+    }
+  }
+}
+
+// ==================== RESPONSIVE ====================
+@media (max-width: 800px) {
+  .archive-dialog {
+    .form-layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .dialog-header {
+      padding: 20px 20px 16px;
+
+      .header-content {
+        margin-bottom: 16px;
+
+        .header-icon {
+          width: 48px;
+          height: 48px;
+        }
+
+        .header-titles h2 {
+          font-size: 18px;
+        }
+      }
+    }
+
+    .dialog-body {
+      padding: 16px;
+    }
+
+    .dialog-footer {
+      padding: 16px 20px;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .archive-dialog {
+    .dialog-footer {
+      flex-direction: column-reverse;
+      gap: 12px;
+
+      .btn-cancel, .btn-submit {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+}

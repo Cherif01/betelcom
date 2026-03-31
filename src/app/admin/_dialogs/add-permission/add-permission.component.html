@@ -1,0 +1,138 @@
+<div class="commission-dialog">
+  <!-- Header -->
+  <header class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>directions_walk</mat-icon>
+    </div>
+    <div class="header-titles">
+      <h2>Nouvelle Commission</h2>
+      <p>Enregistrer une sortie temporaire</p>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Content -->
+  <div class="dialog-body">
+    <div class="form-layout">
+      <!-- Section Employé -->
+      <div class="employee-section">
+        <div class="section-header">
+          <mat-icon>person_search</mat-icon>
+          <span>Sélectionner un employé</span>
+        </div>
+
+        <!-- Search -->
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input type="text"
+                 [formControl]="searchControl"
+                 placeholder="Rechercher par nom ou code..."
+                 class="search-input">
+          <button *ngIf="searchControl.value" mat-icon-button class="clear-btn" (click)="searchControl.setValue('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <!-- Employee List -->
+        <div class="employees-list">
+          <div class="employee-card"
+               *ngFor="let emp of filteredEmployees"
+               [class.selected]="isSelected(emp)"
+               (click)="selectEmployee(emp)">
+            <div class="emp-avatar">
+              <img *ngIf="emp.photo" [src]="emp.photo" [alt]="emp.prenom">
+              <span *ngIf="!emp.photo">{{ getInitials(emp) }}</span>
+            </div>
+            <div class="emp-info">
+              <span class="emp-name">{{ emp.prenom }} {{ emp.nom }}</span>
+              <span class="emp-code">{{ emp.code_employee }}</span>
+            </div>
+            <mat-icon class="check-icon" *ngIf="isSelected(emp)">check_circle</mat-icon>
+          </div>
+
+          <div class="no-results" *ngIf="filteredEmployees.length === 0">
+            <mat-icon>search_off</mat-icon>
+            <span>Aucun employé trouvé</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Formulaire -->
+      <div class="form-section" [formGroup]="commissionForm">
+        <!-- Selected Employee Preview -->
+        <div class="selected-preview" *ngIf="selectedEmployee" @fadeSlide>
+          <div class="preview-avatar">
+            <img *ngIf="selectedEmployee.photo" [src]="selectedEmployee.photo" [alt]="selectedEmployee.prenom">
+            <span *ngIf="!selectedEmployee.photo">{{ getInitials(selectedEmployee) }}</span>
+          </div>
+          <div class="preview-info">
+            <span class="preview-name">{{ selectedEmployee.prenom }} {{ selectedEmployee.nom }}</span>
+            <span class="preview-meta">{{ selectedEmployee.code_employee }}</span>
+          </div>
+          <button mat-icon-button class="preview-clear" (click)="clearSelection()" matTooltip="Changer">
+            <mat-icon>swap_horiz</mat-icon>
+          </button>
+        </div>
+
+        <div class="no-selection" *ngIf="!selectedEmployee">
+          <mat-icon>person_off</mat-icon>
+          <span>Sélectionnez un employé</span>
+        </div>
+
+        <!-- Horaires -->
+        <div class="form-group">
+          <div class="group-header">
+            <mat-icon>schedule</mat-icon>
+            <span>Horaires</span>
+          </div>
+          <div class="time-fields">
+            <div class="time-field">
+              <label>Heure de départ</label>
+              <div class="time-input-wrap">
+                <mat-icon>login</mat-icon>
+                <input type="time" formControlName="heure_depart">
+              </div>
+            </div>
+            <div class="time-arrow">
+              <mat-icon>arrow_forward</mat-icon>
+            </div>
+            <div class="time-field">
+              <label>Retour prévu</label>
+              <div class="time-input-wrap">
+                <mat-icon>logout</mat-icon>
+                <input type="time" formControlName="temps_prevu">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Motif -->
+        <div class="form-group">
+          <div class="group-header">
+            <mat-icon>description</mat-icon>
+            <span>Motif de la commission</span>
+          </div>
+          <textarea formControlName="motif"
+                    rows="3"
+                    placeholder="Décrivez le motif de la sortie..."
+                    class="motif-textarea"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <mat-dialog-actions align="end" class="dialog-actions">
+    <button mat-button class="btn-cancel" (click)="close()">
+      Annuler
+    </button>
+    <button class="btn-save"
+            [disabled]="!commissionForm.valid || submitting"
+            (click)="submit()">
+      <mat-icon>save</mat-icon>
+      <span>Enregistrer la commission</span>
+    </button>
+  </mat-dialog-actions>
+</div>

@@ -1,0 +1,320 @@
+<div class="help-container">
+
+  <!-- HERO SECTION -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <div class="hero-icon">
+        <mat-icon>help_center</mat-icon>
+      </div>
+      <h1>Guide du Processus de Validation</h1>
+      <p class="hero-subtitle">Comprenez chaque étape de validation de vos demandes d'achat</p>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <mat-icon>access_time</mat-icon>
+          <span>{{ getTotalDuration() }}</span>
+        </div>
+        <div class="stat-item">
+          <mat-icon>layers</mat-icon>
+          <span>{{ processSteps.length }} Étapes</span>
+        </div>
+        <div class="stat-item">
+          <mat-icon>groups</mat-icon>
+          <span>{{ processSteps.length - 1 }} Services Impliqués</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-actions">
+    <button mat-raised-button color="primary" (click)="downloadGuide()">
+      <mat-icon>download</mat-icon>
+      Télécharger le Guide PDF
+    </button>
+    <button mat-flat-button color="accent" (click)="printPage()">
+      <mat-icon>print</mat-icon>
+      Imprimer
+    </button>
+  </div>
+
+  <!-- PROCESS DIAGRAM -->
+  <div class="diagram-section">
+    <div class="section-header">
+      <mat-icon>account_tree</mat-icon>
+      <h2>Diagramme du Processus</h2>
+    </div>
+
+    <div class="timeline-horizontal">
+      <div class="timeline-line"></div>
+
+      <div class="timeline-steps">
+        <div *ngFor="let step of processSteps; let i = index" class="timeline-step" [style.--step-color]="step.color"
+          (click)="selectStep(step)" [class.active]="selectedStep?.id === step.id">
+
+          <div class="step-connector" *ngIf="i > 0"></div>
+
+          <div class="step-circle">
+            <mat-icon>{{ step.icon }}</mat-icon>
+            <div class="step-number">{{ i + 1 }}</div>
+          </div>
+
+          <div class="step-info">
+            <h3>{{ step.title }}</h3>
+            <p class="step-service">{{ step.service }}</p>
+            <span class="step-duration">
+              <mat-icon>schedule</mat-icon>
+              {{ step.duration }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP DETAILS -->
+  <div class="details-section" *ngIf="selectedStep">
+    <div class="section-header">
+      <mat-icon>info</mat-icon>
+      <h2>Détails de l'Étape : {{ selectedStep.title }}</h2>
+    </div>
+
+    <div class="details-grid">
+      <!-- Description -->
+      <div class="detail-card overview">
+        <div class="card-header" [style.background]="selectedStep.color">
+          <mat-icon>{{ selectedStep.icon }}</mat-icon>
+          <h3>Vue d'ensemble</h3>
+        </div>
+        <div class="card-content">
+          <p class="description">{{ selectedStep.description }}</p>
+          <div class="meta-info">
+            <div class="meta-item">
+              <mat-icon>business</mat-icon>
+              <div>
+                <span class="label">Service Responsable</span>
+                <span class="value">{{ selectedStep.service }}</span>
+              </div>
+            </div>
+            <div class="meta-item">
+              <mat-icon>schedule</mat-icon>
+              <div>
+                <span class="label">Durée Estimée</span>
+                <span class="value">{{ selectedStep.duration }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsabilités -->
+      <div class="detail-card">
+        <div class="card-header">
+          <mat-icon>checklist</mat-icon>
+          <h3>Responsabilités</h3>
+        </div>
+        <div class="card-content">
+          <ul class="checklist">
+            <li *ngFor="let responsibility of selectedStep.responsibilities">
+              <mat-icon>check_circle</mat-icon>
+              <span>{{ responsibility }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="detail-card">
+        <div class="card-header">
+          <mat-icon>bolt</mat-icon>
+          <h3>Actions à Réaliser</h3>
+        </div>
+        <div class="card-content">
+          <ul class="action-list">
+            <li *ngFor="let action of selectedStep.actions; let i = index">
+              <span class="action-number">{{ i + 1 }}</span>
+              <span>{{ action }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="detail-card tips">
+        <div class="card-header">
+          <mat-icon>lightbulb</mat-icon>
+          <h3>Conseils Pratiques</h3>
+        </div>
+        <div class="card-content">
+          <ul class="tips-list">
+            <li *ngFor="let tip of selectedStep.tips">
+              <mat-icon>tips_and_updates</mat-icon>
+              <span>{{ tip }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ SECTION -->
+  <div class="faq-section">
+    <div class="section-header">
+      <mat-icon>quiz</mat-icon>
+      <h2>Questions Fréquentes</h2>
+    </div>
+
+    <!-- Filtres FAQ -->
+    <div class="faq-filters">
+      <button *ngFor="let category of faqCategories" mat-stroked-button [class.active]="selectedCategory === category"
+        (click)="filterFAQs(category)">
+        {{ category === 'all' ? 'Toutes' : category }}
+      </button>
+    </div>
+
+    <!-- Liste FAQ -->
+    <div class="faq-list">
+      <mat-accordion>
+        <mat-expansion-panel *ngFor="let faq of filteredFAQs" class="faq-item">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <mat-icon>help_outline</mat-icon>
+              <span>{{ faq.question }}</span>
+            </mat-panel-title>
+            <mat-panel-description>
+              <span class="category-badge">{{ faq.category }}</span>
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <div class="faq-answer">
+            <mat-icon>info</mat-icon>
+            <p>{{ faq.answer }}</p>
+          </div>
+        </mat-expansion-panel>
+      </mat-accordion>
+    </div>
+  </div>
+
+  <!-- CONTACT SECTION -->
+  <div class="contact-section">
+    <div class="section-header">
+      <mat-icon>support_agent</mat-icon>
+      <h2>Besoin d'Aide ?</h2>
+    </div>
+
+    <div class="contact-cards">
+      <div class="contact-card">
+        <div class="contact-icon">
+          <mat-icon>email</mat-icon>
+        </div>
+        <h3>Service Achat</h3>
+        <p>{{'achat@entreprise.com'}}</p>
+        <button mat-raised-button color="primary">
+          <mat-icon>send</mat-icon>
+          Envoyer un Email
+        </button>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">
+          <mat-icon>phone</mat-icon>
+        </div>
+        <h3>Support Téléphonique</h3>
+        <p>+224 XXX XX XX XX (ext. 1234)</p>
+        <button mat-raised-button color="primary">
+          <mat-icon>call</mat-icon>
+          Appeler
+        </button>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">
+          <mat-icon>chat</mat-icon>
+        </div>
+        <h3>Chat en Ligne</h3>
+        <p>Lun-Ven : 8h-18h</p>
+        <button mat-raised-button color="primary">
+          <mat-icon>chat_bubble</mat-icon>
+          Démarrer le Chat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVICE RH SECTION -->
+  <div class="rh-section">
+    <div class="section-header">
+      <mat-icon>groups</mat-icon>
+      <h2>Service Ressources Humaines</h2>
+    </div>
+
+    <div class="rh-content">
+      <div class="rh-description">
+        <h3>Rôle du Service RH dans le Processus</h3>
+        <p>
+          Le Service des Ressources Humaines intervient principalement dans la phase finale du processus
+          pour assurer l'archivage, la conformité administrative et la mise à jour des dossiers collaborateurs.
+        </p>
+
+        <div class="rh-missions">
+          <div class="mission-item">
+            <mat-icon>folder</mat-icon>
+            <div>
+              <h4>Archivage et Conservation</h4>
+              <p>Gestion de l'archivage électronique et physique des documents selon les normes légales.</p>
+            </div>
+          </div>
+
+          <div class="mission-item">
+            <mat-icon>badge</mat-icon>
+            <div>
+              <h4>Mise à Jour des Dossiers</h4>
+              <p>Actualisation des dossiers collaborateurs avec les équipements et matériels attribués.</p>
+            </div>
+          </div>
+
+          <div class="mission-item">
+            <mat-icon>verified</mat-icon>
+            <div>
+              <h4>Conformité Administrative</h4>
+              <p>Vérification de la conformité avec les politiques internes et la réglementation.</p>
+            </div>
+          </div>
+
+          <div class="mission-item">
+            <mat-icon>notifications</mat-icon>
+            <div>
+              <h4>Communication</h4>
+              <p>Information des collaborateurs sur la finalisation de leurs demandes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rh-stats-card">
+        <h3>Statistiques RH</h3>
+        <div class="rh-stat">
+          <mat-icon>access_time</mat-icon>
+          <div>
+            <span class="stat-value">24h</span>
+            <span class="stat-label">Délai de traitement</span>
+          </div>
+        </div>
+        <div class="rh-stat">
+          <mat-icon>archive</mat-icon>
+          <div>
+            <span class="stat-value">7 ans</span>
+            <span class="stat-label">Durée d'archivage légale</span>
+          </div>
+        </div>
+        <div class="rh-stat">
+          <mat-icon>check_circle</mat-icon>
+          <div>
+            <span class="stat-value">100%</span>
+            <span class="stat-label">Taux de conformité</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

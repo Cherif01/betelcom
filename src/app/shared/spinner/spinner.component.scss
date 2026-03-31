@@ -1,0 +1,159 @@
+// shared/components/spinner/spinner.component.scss
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease-in-out;
+
+  .spinner-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    animation: slideUp 0.5s ease-out;
+  }
+
+  .spinner {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .spinner-circle {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 4px solid transparent;
+      border-radius: 50%;
+      animation: spin 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
+
+      &:nth-child(1) {
+        border-top-color: #ff9800;
+        animation-delay: 0s;
+      }
+
+      &:nth-child(2) {
+        border-right-color: #f57c00;
+        animation-delay: 0.2s;
+        width: 70%;
+        height: 70%;
+      }
+
+      &:nth-child(3) {
+        border-bottom-color: #ff6f00;
+        animation-delay: 0.4s;
+        width: 50%;
+        height: 50%;
+      }
+    }
+  }
+
+  .spinner-text {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px rgba(255, 152, 0, 0.5);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .spinner-subtext {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    animation: fadeInOut 2s ease-in-out infinite;
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes fadeInOut {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+// Optimisation performance
+.spinner-overlay {
+  will-change: opacity;
+
+  .spinner-container {
+    will-change: transform;
+  }
+
+  .spinner-circle {
+    will-change: transform;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .spinner-overlay {
+    .spinner {
+      width: 60px;
+      height: 60px;
+    }
+
+    .spinner-text {
+      font-size: 1.5rem;
+    }
+
+    .spinner-subtext {
+      font-size: 0.85rem;
+    }
+  }
+}

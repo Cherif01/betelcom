@@ -1,0 +1,27 @@
+<div class="page-wrapper" *ngIf="canShowMenu">
+  <app-navbar
+    [sidebarCollapsed]="sidebarCollapsed"
+    (menuToggle)="toggleSidebar()">
+  </app-navbar>
+
+  <!-- Mobile overlay -->
+  <div class="sidebar-overlay"
+    [class.active]="mobileSidebarOpen"
+    (click)="closeMobileSidebar()">
+  </div>
+
+  <app-sidebar
+    [collapsed]="sidebarCollapsed"
+    [mobileOpen]="mobileSidebarOpen"
+    (collapsedChange)="sidebarCollapsed = $event"
+    (closeMobile)="closeMobileSidebar()">
+  </app-sidebar>
+
+  <main class="app-container" [class.sidebar-collapsed]="sidebarCollapsed">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+
+<div class="blank-layout" *ngIf="!canShowMenu">
+  <router-outlet></router-outlet>
+</div>

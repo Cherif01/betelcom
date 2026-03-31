@@ -1,0 +1,92 @@
+<!-- App hero header starts -->
+<div class="app-hero-header mb-4">
+
+  <!-- Breadcrumb and Stats start -->
+  <div class="d-flex align-items-center mb-3">
+    <!-- Breadcrumb start -->
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <i class="bi bi-house lh-1"></i>
+        <a routerLink="/" class="text-decoration-none">Accueil</a>
+      </li>
+      <li class="breadcrumb-item" aria-current="page">Ressources Humaines</li>
+      <li class="breadcrumb-item text-uppercase" aria-current="page">{{ currentURL }}</li>
+    </ol>
+    <!-- Breadcrumb end -->
+
+    <!-- Filtre période start -->
+    <!-- <div class="ms-auto d-lg-flex d-none flex-row">
+      <div class="d-flex flex-row gap-2">
+        <button class="btn btn-sm btn-dark active">Aujourd’hui</button>
+        <button class="btn btn-sm btn-dark btn-transparent">7 Jours</button>
+        <button class="btn btn-sm btn-dark btn-transparent">30 Jours</button>
+        <button class="btn btn-sm btn-dark btn-transparent">90 Jours</button>
+      </div>
+    </div> -->
+    <!-- Filtre période end -->
+  </div>
+  <!-- Breadcrumb and stats end -->
+
+  <!-- Row start -->
+  <div class="row gx-3">
+    <div class="col-md-3 col-sm-6 col-12 mb-2">
+      <div class="card-stat employees">
+        <div class="p-3 text-white">
+          <div class="mb-2">
+            <i class="bi bi-people fs-1 lh-1"></i>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <h5 class="m-0 fw-normal">Employés</h5>
+            <h3 class="m-0">{{Stat.total_employees}}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 col-12 mb-2">
+      <div class="card-stat leaves">
+        <div class="p-3 text-white">
+          <div class="mb-2">
+            <i class="bi bi-calendar-check fs-1 lh-1"></i>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <h5 class="m-0 fw-normal">CDD</h5>
+            <h3 class="m-0">{{Stat.total_conges}}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 col-12 mb-2">
+      <div class="card-stat presence">
+        <div class="p-3 text-white">
+          <div class="arrow-label">+5%</div>
+          <div class="mb-2">
+            <i class="bi bi-clock-history fs-1 lh-1"></i>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <h5 class="m-0 fw-normal">CDI</h5>
+            <h3 class="m-0">{{Stat.present_today}}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 col-sm-6 col-12 mb-2">
+      <div class="card-stat resilie">
+        <div class="p-3 text-white">
+          <div class="arrow-label">+12%</div>
+          <div class="mb-2">
+            <i class="bi bi-list fs-1 lh-1"></i>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <h5 class="m-0 fw-normal">Stagiaire(s)</h5>
+            <h3 class="m-0">0</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Row end -->
+</div>
+<!-- App Hero header ends -->

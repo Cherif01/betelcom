@@ -1,0 +1,114 @@
+<header class="navbar">
+  <!-- Left -->
+  <div class="navbar-left">
+    <button class="menu-toggle" (click)="onMenuToggle()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div class="brand">
+      <img [src]="companyLogo" alt="Logo" class="brand-logo">
+      <div class="brand-text">
+        <h1>{{ companyName }}</h1>
+        <span>SGRH</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center - Work Time & Countdown -->
+  <div class="navbar-center">
+    <div class="work-time-display">
+      <!-- Work Hours -->
+      <div class="work-hours">
+        <div class="time-block">
+          <mat-icon>login</mat-icon>
+          <span class="time-label">Début</span>
+          <span class="time-value">{{ workStartTime }}</span>
+        </div>
+        <div class="time-separator">
+          <mat-icon>arrow_forward</mat-icon>
+        </div>
+        <div class="time-block">
+          <mat-icon>logout</mat-icon>
+          <span class="time-label">Fin</span>
+          <span class="time-value">{{ workEndTime }}</span>
+        </div>
+      </div>
+
+      <!-- Countdown Timer -->
+      <div class="countdown-container" [ngClass]="countdownStatus">
+        <mat-icon>{{ countdownStatus === 'working' ? 'timer' : countdownStatus === 'overtime' ? 'warning' : 'check_circle' }}</mat-icon>
+        <div class="countdown-info">
+          <span class="countdown-label">
+            {{ countdownStatus === 'working' ? 'Temps restant' : countdownStatus === 'overtime' ? 'Heures sup.' : 'Journée' }}
+          </span>
+          <span class="countdown-value">{{ countdownDisplay }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right -->
+  <div class="navbar-right">
+    <!-- SMS Button -->
+    <button class="nav-icon-btn sms-btn" (click)="openSmsDialog()" matTooltip="Envoyer un SMS">
+      <mat-icon>sms</mat-icon>
+      <span class="glow-ring"></span>
+    </button>
+
+    <!-- Notifications -->
+    <button class="nav-icon-btn" [matMenuTriggerFor]="notifMenu">
+      <mat-icon [matBadge]="notifications.length" matBadgeColor="warn" matBadgeSize="small">notifications</mat-icon>
+    </button>
+    <mat-menu #notifMenu="matMenu" class="nav-dropdown notif-dropdown">
+      <div class="dd-header">
+        <span class="dd-title">Notifications</span>
+        <span class="dd-badge">{{ notifications.length }}</span>
+      </div>
+      <button mat-menu-item *ngFor="let n of notifications" class="notif-item">
+        <div class="notif-icon" [ngClass]="n.type">
+          <mat-icon>{{ n.icon }}</mat-icon>
+        </div>
+        <div class="notif-text">
+          <span class="notif-title">{{ n.title }}</span>
+          <span class="notif-time">{{ n.time }}</span>
+        </div>
+      </button>
+      <div class="dd-footer">
+        <button mat-button>Voir tout</button>
+      </div>
+    </mat-menu>
+
+    <!-- Profile -->
+    <button class="profile-btn" [matMenuTriggerFor]="profileMenu">
+      <img [src]="infoUser.image || 'https://i.pravatar.cc/40'" alt="Profile" class="profile-avatar">
+      <div class="profile-info">
+        <span class="profile-name">{{ infoUser.name }}</span>
+        <span class="profile-role">{{ infoUser.role }}</span>
+      </div>
+      <mat-icon class="profile-arrow">expand_more</mat-icon>
+    </button>
+    <mat-menu #profileMenu="matMenu" class="nav-dropdown profile-dropdown">
+      <div class="profile-header-section">
+        <img [src]="infoUser.image || 'https://i.pravatar.cc/80'" alt="Profile">
+        <div>
+          <h3>{{ infoUser.name }}</h3>
+          <p>{{ infoUser.email }}</p>
+          <span class="role-tag">{{ infoUser.role }}</span>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="profileComponent()">
+        <mat-icon>person</mat-icon>
+        <span>Mon profil</span>
+      </button>
+      <button mat-menu-item (click)="goToSettings()">
+        <mat-icon>settings</mat-icon>
+        <span>Paramètres</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="logout()" class="logout-item">
+        <mat-icon>logout</mat-icon>
+        <span>Déconnexion</span>
+      </button>
+    </mat-menu>
+  </div>
+</header>

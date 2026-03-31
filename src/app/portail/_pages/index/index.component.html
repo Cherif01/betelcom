@@ -1,0 +1,158 @@
+<div class="dashboard">
+  <!-- Loading -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-info">
+      <h1>{{ greeting }}, {{ currentUser?.name || currentUser?.prenom || 'Utilisateur' }}</h1>
+      <span class="service">
+        <mat-icon>business</mat-icon>
+        {{ userServiceName }}
+      </span>
+    </div>
+    <button class="btn btn-warning" (click)="refresh()" [disabled]="loading">
+      <mat-icon [class.spin]="loading">refresh</mat-icon>
+      Actualiser
+    </button>
+  </header>
+
+  <!-- Alerts -->
+  <div class="alerts" *ngIf="alerts.length > 0">
+    <div *ngFor="let alert of alerts" class="alert" [ngClass]="'alert-' + alert.type">
+      <mat-icon>
+        {{ alert.type === 'success' ? 'check_circle' :
+           alert.type === 'warning' ? 'warning' :
+           alert.type === 'danger' ? 'error' : 'info' }}
+      </mat-icon>
+      <span>{{ alert.message }}</span>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn btn-primary" (click)="openNewDemande('ACHAT')" [disabled]="isServiceAchat">
+      <mat-icon>add</mat-icon>
+      Nouvelle Demande Achat
+    </button>
+    <button class="btn btn-danger" (click)="openNewDemande('REQUISITION')">
+      <mat-icon>add</mat-icon>
+      Nouvelle Réquisition
+    </button>
+    <button class="btn btn-secondary" (click)="navigateTo('/portail-admin/achat-process')">
+      <mat-icon>folder_open</mat-icon>
+      Voir mes demandes
+    </button>
+  </div>
+
+  <!-- Stats Section -->
+  <section class="section">
+    <h2 class="section-title">Situation des demandes</h2>
+    <div class="cards-grid">
+      <div class="card" *ngFor="let stat of statsMain" (click)="stat.route ? navigateTo(stat.route) : null">
+        <div class="card-icon" [style.background]="stat.bgColor" [style.color]="stat.color">
+          <mat-icon>{{ stat.icon }}</mat-icon>
+        </div>
+        <div class="card-body">
+          <span class="card-value">{{ stat.value }}</span>
+          <span class="card-label">{{ stat.label }}</span>
+        </div>
+        <span class="card-desc">{{ stat.description }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paiements Section -->
+  <section class="section">
+    <h2 class="section-title">Suivi des paiements</h2>
+    <div class="cards-row">
+      <div class="card card-horizontal" *ngFor="let stat of statsPaiement" (click)="stat.route ? navigateTo(stat.route) : null">
+        <div class="card-icon" [style.background]="stat.bgColor" [style.color]="stat.color">
+          <mat-icon>{{ stat.icon }}</mat-icon>
+        </div>
+        <div class="card-content">
+          <span class="card-value">{{ stat.value }}</span>
+          <span class="card-label">{{ stat.label }}</span>
+          <span class="card-desc">{{ stat.description }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Type Section -->
+  <section class="section">
+    <h2 class="section-title">Par type de demande</h2>
+    <div class="type-row">
+      <div class="type-card type-achat">
+        <mat-icon>shopping_cart</mat-icon>
+        <div class="type-content">
+          <span class="type-value">{{ counts.achats }}</span>
+          <span class="type-label">Demandes d'Achat</span>
+        </div>
+      </div>
+      <div class="type-card type-requisition">
+        <mat-icon>receipt_long</mat-icon>
+        <div class="type-content">
+          <span class="type-value">{{ counts.requisitions }}</span>
+          <span class="type-label">Réquisitions</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Section -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Demandes récentes</h2>
+      <button class="btn btn-link" (click)="navigateTo('/portail-admin/achat-process')">
+        Voir tout
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
+
+    <div class="table-card" *ngIf="recentDemandes.length > 0; else emptyState">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Type</th>
+            <th class="hide-mobile">Date</th>
+            <th class="hide-mobile">Montant</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of recentDemandes" (click)="navigateTo('/portail-admin/achat-process')">
+            <td>
+              <div class="ref-cell">
+                <mat-icon [class.text-primary]="d.type === 'ACHAT'" [class.text-danger]="d.type === 'REQUISITION'">
+                  {{ getTypeIcon(d.type) }}
+                </mat-icon>
+                <span>{{ d.reference }}</span>
+              </div>
+            </td>
+            <td>{{ d.type }}</td>
+            <td class="hide-mobile">{{ d.date }}</td>
+            <td class="hide-mobile">{{ d.montant > 0 ? formatMontant(d.montant) : '-' }}</td>
+            <td>
+              <span class="badge" [ngClass]="getStatusClass(d)">{{ getStatusLabel(d) }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty">
+        <mat-icon>inbox</mat-icon>
+        <p>Aucune demande récente</p>
+        <button class="btn btn-primary" (click)="openNewDemande('ACHAT')" *ngIf="!isServiceAchat">
+          <mat-icon>add</mat-icon>
+          Créer une demande
+        </button>
+      </div>
+    </ng-template>
+  </section>
+</div>

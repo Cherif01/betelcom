@@ -1,0 +1,289 @@
+<div class="app-body" [class.mobile]="isMobile">
+  <div class="users-container">
+    <!-- Header Section -->
+    <div class="page-header">
+      <div class="header-content">
+        <h1 class="page-title">Gestion des Utilisateurs</h1>
+        <p class="page-subtitle" *ngIf="!isMobile">Gérez les comptes utilisateurs et leurs accès au système</p>
+      </div>
+      <button mat-flat-button color="primary" class="btn-add" (click)="openAddUser()">
+        <mat-icon>person_add</mat-icon>
+        <span class="btn-text">Nouvel utilisateur</span>
+      </button>
+    </div>
+
+    <!-- Role Warning Banner -->
+    <div class="role-banner" *ngIf="!isSuperAdmin && !loading">
+      <mat-icon>info</mat-icon>
+      <span>Mode lecture : Seul un Super Administrateur peut modifier ou supprimer des utilisateurs.</span>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon total">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ totalUsers }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon active">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ activeUsers }}</span>
+          <span class="stat-label">Actifs</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon admin">
+          <mat-icon>admin_panel_settings</mat-icon>
+        </div>
+        <div class="stat-info">
+          <span class="stat-value">{{ adminUsers }}</span>
+          <span class="stat-label">Admins</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Rechercher..." />
+      </mat-form-field>
+
+      <div class="view-toggle" *ngIf="!isMobile">
+        <button mat-icon-button [class.active]="viewMode === 'cards'" (click)="toggleView('cards')"
+          matTooltip="Vue en cartes">
+          <mat-icon>grid_view</mat-icon>
+        </button>
+        <button mat-icon-button [class.active]="viewMode === 'table'" (click)="toggleView('table')"
+          matTooltip="Vue en tableau">
+          <mat-icon>view_list</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    @if (loading) {
+      <div class="loading-container">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>Chargement des utilisateurs...</span>
+      </div>
+    }
+
+    <!-- Cards View (Mobile & Desktop) -->
+    @if (!loading && viewMode === 'cards') {
+      <div class="users-grid" [class.mobile-grid]="isMobile">
+        @for (user of dataSource.filteredData; track user.id) {
+          <div class="user-card" [class.mobile-card]="isMobile" (click)="viewUser(user)">
+            <div class="card-header">
+              @if (user.image) {
+                <img [src]="user.image" [alt]="user.name" class="user-avatar">
+              } @else {
+                <div class="avatar-placeholder">{{ getInitials(user.name) }}</div>
+              }
+              <span class="status-indicator" [class]="getStatusClass(user.status)"
+                [matTooltip]="getStatusLabel(user.status)"></span>
+            </div>
+
+            <div class="card-body">
+              <h3 class="user-name">{{ user.name }}</h3>
+              <span class="user-role" [class]="getRoleClass(user.roleUser?.name)">{{ user.roleUser?.name || 'Non défini' }}</span>
+
+              <div class="user-details">
+                <div class="detail-item">
+                  <mat-icon>email</mat-icon>
+                  <span class="detail-text">{{ user.email }}</span>
+                </div>
+                @if (user.telephone) {
+                  <div class="detail-item">
+                    <mat-icon>phone</mat-icon>
+                    <span>{{ user.telephone }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button mat-icon-button matTooltip="Voir le profil" (click)="viewUser(user); $event.stopPropagation()">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button
+                      [matTooltip]="isSuperAdmin ? 'Gérer les accès' : 'Accès restreint'"
+                      [class.restricted]="!isSuperAdmin"
+                      (click)="manageAccess(user); $event.stopPropagation()">
+                <mat-icon>security</mat-icon>
+              </button>
+              <button mat-icon-button
+                      [matTooltip]="isSuperAdmin ? 'Modifier' : 'Accès restreint'"
+                      [class.restricted]="!isSuperAdmin"
+                      (click)="editUser(user); $event.stopPropagation()">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button
+                      [matTooltip]="isSuperAdmin ? 'Supprimer' : 'Accès restreint'"
+                      [class.restricted]="!isSuperAdmin"
+                      (click)="deleteUser(user.id); $event.stopPropagation()">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (dataSource.filteredData.length === 0) {
+          <div class="empty-state">
+            <mat-icon>person_search</mat-icon>
+            <h3>Aucun utilisateur trouvé</h3>
+            <p>Essayez de modifier votre recherche ou ajoutez un nouvel utilisateur</p>
+          </div>
+        }
+      </div>
+
+      <!-- Mobile Pagination for Cards -->
+      @if (isMobile && dataSource.filteredData.length > 10) {
+        <div class="mobile-pagination">
+          <mat-paginator
+            [pageSize]="10"
+            [pageSizeOptions]="[10, 25]"
+            showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      }
+    }
+
+    <!-- Table View (Desktop only) -->
+    @if (!loading && viewMode === 'table' && !isMobile) {
+      <div class="table-wrapper">
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" matSort class="users-table">
+            <!-- Nom + Photo -->
+            <ng-container matColumnDef="nom">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Utilisateur</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="user-cell" (click)="viewUser(user)">
+                  @if (user.image) {
+                    <img [src]="user.image" class="table-avatar" alt="">
+                  } @else {
+                    <div class="table-avatar-placeholder">{{ getInitials(user.name) }}</div>
+                  }
+                  <span class="user-name-text">{{ user.name }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Email -->
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Email</th>
+              <td mat-cell *matCellDef="let user">
+                <span class="email-cell">{{ user.email }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Rôle -->
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Rôle</th>
+              <td mat-cell *matCellDef="let user">
+                <span class="role-chip" [class]="getRoleClass(user.roleUser?.name)">
+                  <mat-icon class="role-icon">verified_user</mat-icon>
+                  {{ user.roleUser?.name || 'Non défini' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Téléphone -->
+            <ng-container matColumnDef="telephone">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Téléphone</th>
+              <td mat-cell *matCellDef="let user">
+                <span class="phone-cell">
+                  @if (user.telephone) {
+                    <mat-icon>phone</mat-icon>
+                    {{ user.telephone }}
+                  } @else {
+                    <span class="no-data">-</span>
+                  }
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Statut -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+              <td mat-cell *matCellDef="let user">
+                <span class="status-chip" [class]="getStatusClass(user.status)">
+                  <span class="status-dot"></span>
+                  {{ getStatusLabel(user.status) }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Actions -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+              <td mat-cell *matCellDef="let user" class="actions-cell">
+                <div class="actions-wrapper">
+                  <button mat-icon-button matTooltip="Voir le profil" class="action-btn view" (click)="viewUser(user)">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          [matTooltip]="isSuperAdmin ? 'Gérer les accès' : 'Accès restreint'"
+                          class="action-btn access"
+                          [class.restricted]="!isSuperAdmin"
+                          (click)="manageAccess(user)">
+                    <mat-icon>security</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          [matTooltip]="isSuperAdmin ? 'Modifier' : 'Accès restreint'"
+                          class="action-btn edit"
+                          [class.restricted]="!isSuperAdmin"
+                          (click)="editUser(user)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          [matTooltip]="isSuperAdmin ? 'Supprimer' : 'Accès restreint'"
+                          class="action-btn delete"
+                          [class.restricted]="!isSuperAdmin"
+                          (click)="deleteUser(user.id)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="getDisplayedColumns()"></tr>
+            <tr mat-row *matRowDef="let row; columns: getDisplayedColumns()" class="table-row"></tr>
+
+            <!-- No Data Row -->
+            <tr class="mat-row no-data-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="getDisplayedColumns().length">
+                <div class="no-data-container">
+                  <mat-icon>person_search</mat-icon>
+                  <span>Aucun utilisateur trouvé</span>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Pagination moderne -->
+        <div class="pagination-wrapper">
+          <div class="pagination-info">
+            <span class="total-count">{{ dataSource.filteredData.length }} utilisateur(s)</span>
+          </div>
+          <mat-paginator
+            [pageSize]="10"
+            [pageSizeOptions]="[5, 10, 25, 50]"
+            showFirstLastButtons
+            aria-label="Sélectionner la page">
+          </mat-paginator>
+        </div>
+      </div>
+    }
+  </div>
+</div>

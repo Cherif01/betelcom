@@ -1,0 +1,756 @@
+<div class="messenger-container">
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-container">
+    @for (toast of toasts(); track toast.id) {
+    <div class="toast-notification" [@toastAnim] (click)="onToastClick(toast)">
+      <div class="toast-avatar">
+        @if (toast.user.avatar) {
+        <img [src]="toast.user.avatar" [alt]="toast.user.name" />
+        } @else {
+        <div class="avatar-initials">{{ getInitials(toast.user) }}</div>
+        }
+        <span class="toast-online-dot"></span>
+      </div>
+      <div class="toast-content">
+        <div class="toast-header">
+          <span class="toast-sender">{{ toast.user.name }}</span>
+          <span class="toast-time">À l'instant</span>
+        </div>
+        <p class="toast-message">{{ toast.message }}</p>
+      </div>
+      <button class="toast-close" (click)="dismissToast(toast.id); $event.stopPropagation()">
+        <mat-icon>close</mat-icon>
+      </button>
+      <div class="toast-progress"></div>
+    </div>
+    }
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="contacts-sidebar">
+    <header class="sidebar-header">
+      <div class="user-profile">
+        <div class="avatar current-user">
+          {{ infoUser?.name ? getInitials(infoUser) : 'ME' }}
+        </div>
+        <div class="user-info">
+          <strong>{{ infoUser?.name || 'Mon compte' }}</strong>
+          <small>En ligne</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="lock-btn" (click)="lockMessages()" [class.has-code]="hasLockCode()" matTooltip="Verrouiller">
+          <mat-icon>{{ hasLockCode() ? 'lock' : 'lock_open' }}</mat-icon>
+        </button>
+        <button (click)="toggleBroadcastMode()" [class.active]="isBroadcastMode()" matTooltip="Diffusion groupée">
+          <mat-icon>{{ isBroadcastMode() ? 'close' : 'campaign' }}</mat-icon>
+        </button>
+        <button [matMenuTriggerFor]="settingsMenu"><mat-icon>edit_square</mat-icon></button>
+        <mat-menu #settingsMenu="matMenu">
+          <button mat-menu-item (click)="changeCode()"><mat-icon>pin</mat-icon><span>{{ hasLockCode() ? 'Changer le code' : 'Définir un code' }}</span></button>
+          <button mat-menu-item><mat-icon>settings</mat-icon><span>Paramètres</span></button>
+          <button mat-menu-item><mat-icon>dark_mode</mat-icon><span>Thème</span></button>
+        </mat-menu>
+      </div>
+    </header>
+
+    <!-- Broadcast Mode Header -->
+    @if (isBroadcastMode()) {
+    <div class="broadcast-header">
+      <div class="broadcast-info">
+        <mat-icon>campaign</mat-icon>
+        <span>Mode diffusion</span>
+      </div>
+      <div class="broadcast-actions">
+        <button class="select-all-btn" (click)="selectAllUsersForBroadcast()" matTooltip="Tout sélectionner">
+          <mat-icon>select_all</mat-icon>
+        </button>
+        <button class="deselect-all-btn" (click)="deselectAllUsersForBroadcast()" matTooltip="Tout désélectionner">
+          <mat-icon>deselect</mat-icon>
+        </button>
+        <span class="selected-count">{{ selectedUsersForBroadcast().size }}</span>
+      </div>
+    </div>
+    }
+
+    <div class="search-container">
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Rechercher..." [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)" />
+        @if (searchQuery()) {
+        <button class="clear-search" (click)="searchQuery.set('')"><mat-icon>close</mat-icon></button>
+        }
+      </div>
+    </div>
+
+    <div class="contacts-list">
+      @if (isLoading()) {
+      <div class="loading-state"><mat-spinner diameter="32"></mat-spinner>
+        <p>Chargement...</p>
+      </div>
+      } @else if (sortedUsers().length === 0) {
+      <div class="empty-contacts"><mat-icon>forum</mat-icon>
+        <p>Aucune conversation</p>
+      </div>
+      } @else {
+      @for (user of sortedUsers(); track user.id) {
+      <div class="contact-item" [class.active]="selectedUser()?.id === user.id"
+        [class.unread]="user.unread_messages && user.unread_messages > 0" [class.highlight-new]="isHighlighted(user.id)"
+        [class.broadcast-selected]="isUserSelectedForBroadcast(user.id)"
+        matRipple (click)="isBroadcastMode() ? toggleUserForBroadcast(user.id) : selectUser(user)">
+        <!-- Checkbox for broadcast mode -->
+        @if (isBroadcastMode()) {
+        <div class="broadcast-checkbox" [class.checked]="isUserSelectedForBroadcast(user.id)">
+          <mat-icon>{{ isUserSelectedForBroadcast(user.id) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+        </div>
+        }
+        <div class="contact-avatar">
+          @if (user.avatar) {
+          <img [src]="user.avatar" [alt]="user.name" />
+          } @else {
+          <div class="avatar-placeholder">{{ getInitials(user) }}</div>
+          }
+          @if (user.is_online) {
+          <span class="status-badge online"></span>
+          }
+        </div>
+        <div class="contact-info">
+          <div class="contact-header">
+            <h4 class="contact-name">{{ user.name }}</h4>
+            <span class="last-time">{{ formatDate(user.last_message?.created_at || '') }}</span>
+          </div>
+          <div class="contact-preview">
+            @if (isUserTyping(user.id)) {
+            <span class="typing-preview">
+              <span class="typing-text-small">écrit</span>
+              <span class="typing-dots-small"><span></span><span></span><span></span></span>
+            </span>
+            } @else if (user.last_message) {
+            @if (user.last_message.sender && user.last_message.sender.id === currentUserId) {
+            <mat-icon class="preview-status" [class.read]="user.last_message.is_seen">
+              {{ user.last_message.is_seen ? 'done_all' : 'done' }}
+            </mat-icon>
+            }
+            @if (user.last_message.type === 'voice') {
+            <mat-icon class="file-icon voice-icon">mic</mat-icon>
+            <span class="preview-text">Message vocal</span>
+            } @else {
+            @if (user.last_message.files?.length) {
+            <mat-icon class="file-icon">attach_file</mat-icon>
+            }
+            <span class="preview-text">{{ user.last_message.message || 'Fichier' }}</span>
+            }
+            } @else {
+            <span class="no-messages">Commencer une conversation</span>
+            }
+          </div>
+        </div>
+        @if (user.unread_messages && user.unread_messages > 0) {
+        <div class="unread-badge" [@badgeAnim]>{{ user.unread_messages > 9 ? '9+' : user.unread_messages }}</div>
+        }
+      </div>
+      }
+      }
+    </div>
+  </aside>
+
+  <!-- LOCK OVERLAY (Full screen when locked) -->
+  @if (showLockOverlay()) {
+  <div class="lock-overlay-fullscreen" [class.locked]="isLocked()">
+    <div class="lock-modal">
+      <!-- Close button (only if not locked) -->
+      @if (!isLocked()) {
+      <button class="lock-close-btn" (click)="closeLockOverlay()">
+        <mat-icon>close</mat-icon>
+      </button>
+      }
+
+      <div class="lock-header">
+        <div class="lock-icon-wrapper" [class.locked]="isLocked()">
+          <mat-icon>{{ isSettingNewCode() ? 'add_moderator' : (isLocked() ? 'lock' : 'lock_open') }}</mat-icon>
+          <div class="lock-pulse"></div>
+        </div>
+        <h2>{{ getLockTitle() }}</h2>
+        <p>{{ getLockSubtitle() }}</p>
+      </div>
+
+      <div class="lock-code-display" [class.error]="lockError()">
+        <div class="code-dots">
+          @for (i of [0, 1, 2, 3]; track i) {
+          <div class="code-dot" [class.filled]="lockCodeInput().length > i">
+            <span class="dot-inner"></span>
+          </div>
+          }
+        </div>
+        @if (lockError()) {
+        <span class="error-message">{{ lockError() }}</span>
+        }
+      </div>
+
+      <div class="lock-keypad">
+        @for (num of ['1', '2', '3', '4', '5', '6', '7', '8', '9']; track num) {
+        <button class="keypad-btn" (click)="onLockCodeKeyPress(num)">
+          <span class="key-number">{{ num }}</span>
+        </button>
+        }
+        <button class="keypad-btn func-btn" (click)="clearLockCode()">
+          <mat-icon>clear</mat-icon>
+        </button>
+        <button class="keypad-btn" (click)="onLockCodeKeyPress('0')">
+          <span class="key-number">0</span>
+        </button>
+        <button class="keypad-btn func-btn" (click)="onLockCodeBackspace()">
+          <mat-icon>backspace</mat-icon>
+        </button>
+      </div>
+
+      <!-- Footer actions -->
+      <div class="lock-footer">
+        @if (isSettingNewCode() && newCodeStep() === 2) {
+        <button class="lock-action-btn" (click)="newCodeStep.set(1); lockCodeInput.set('')">
+          <mat-icon>arrow_back</mat-icon>
+          Retour
+        </button>
+        }
+        @if (isLocked()) {
+        <button class="lock-action-btn danger" (click)="disconnectAndClearLock()">
+          <mat-icon>logout</mat-icon>
+          Désactiver le verrouillage
+        </button>
+        }
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- CHAT AREA -->
+  <main class="chat-area">
+    @if (selectedUser()) {
+    <header class="chat-header">
+      <div class="chat-user-info">
+        <div class="contact-avatar">
+          @if (selectedUser()?.avatar) {
+          <img [src]="selectedUser()?.avatar" [alt]="selectedUser()?.name" />
+          } @else {
+          <div class="avatar-placeholder">{{ getInitials(selectedUser()!) }}</div>
+          }
+        </div>
+        <div class="user-details">
+          <h3>{{ selectedUser()?.name }}</h3>
+          <span class="user-status">
+            @if (isReceiverTyping()) {
+            <span class="typing-status">
+              <span class="typing-text">écrit</span>
+              <span class="typing-dots"><span></span><span></span><span></span></span>
+            </span>
+            } @else {
+            {{ getLastSeenText(selectedUser()!) }}
+            }
+          </span>
+        </div>
+      </div>
+      <div class="chat-actions">
+        <!-- DEBUG: Bouton pour tester le typing -->
+        <button matTooltip="Tester typing (3s)" (click)="simulateTyping()" class="debug-btn">
+          <mat-icon>keyboard</mat-icon>
+        </button>
+        <button matTooltip="Appel vocal"><mat-icon>phone</mat-icon></button>
+        <button matTooltip="Appel vidéo"><mat-icon>videocam</mat-icon></button>
+        <button [matMenuTriggerFor]="chatMenu"><mat-icon>more_vert</mat-icon></button>
+        <mat-menu #chatMenu="matMenu">
+          <button mat-menu-item><mat-icon>person</mat-icon><span>Voir le profil</span></button>
+          <button mat-menu-item><mat-icon>notifications_off</mat-icon><span>Muet</span></button>
+          <button mat-menu-item><mat-icon>delete</mat-icon><span>Supprimer</span></button>
+        </mat-menu>
+      </div>
+    </header>
+
+    <div class="messages-container" #messagesContainer>
+      @if (isLoadingMessages()) {
+      <div class="loading-messages"><mat-spinner diameter="40"></mat-spinner></div>
+      } @else {
+      <div class="messages-wrapper">
+        @for (group of groupedMessages(); track group.dateKey) {
+        <div class="date-separator"><span>{{ group.date }}</span></div>
+        @for (message of group.messages; track message.uniqueKey) {
+        <div class="message-row" [class.sent]="isMyMessage(message)" [class.received]="!isMyMessage(message)">
+          <div class="message-bubble" [class.sending]="message.sending" [class.failed]="message.failed">
+            @if (isVoiceMessage(message)) {
+            <!-- Voice Message -->
+            <div class="voice-message">
+              <button class="voice-play-btn" (click)="playVoice(message)">
+                <mat-icon>{{ message.isPlaying ? 'pause' : 'play_arrow' }}</mat-icon>
+              </button>
+              <div class="voice-waveform">
+                <div class="waveform-bars">
+                  @for (i of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; track i) {
+                  <span class="bar" [style.height.%]="20 + (i % 5) * 15"></span>
+                  }
+                </div>
+                <div class="voice-progress" [style.width.%]="message.playProgress || 0"></div>
+              </div>
+              <span class="voice-duration">{{ formatVoiceDuration(message.voice_duration) }}</span>
+            </div>
+            } @else {
+            @if (message.files?.length) {
+            <div class="message-files">
+              @for (file of message.files; track file.id) {
+              @if (isImage(file)) {
+              <div class="image-container" (click)="openFilePreview(file, message.files)">
+                <img [src]="file.path" [alt]="file.filename" class="message-image" loading="lazy" />
+                <div class="image-overlay"><mat-icon>zoom_in</mat-icon></div>
+              </div>
+              } @else if (isPdf(file)) {
+              <div class="file-attachment pdf-file" (click)="openFilePreview(file, message.files)">
+                <div class="file-icon-wrapper pdf"><mat-icon>picture_as_pdf</mat-icon></div>
+                <div class="file-info">
+                  <span class="file-name">{{ file.filename }}</span>
+                  <span class="file-type">Document PDF</span>
+                </div>
+                <mat-icon class="preview-icon">visibility</mat-icon>
+              </div>
+              } @else {
+              <div class="file-attachment" (click)="downloadFile(file)">
+                <div class="file-icon-wrapper"><mat-icon>description</mat-icon></div>
+                <div class="file-info">
+                  <span class="file-name">{{ file.filename }}</span>
+                  <span class="file-type">Document</span>
+                </div>
+                <mat-icon class="download-icon">download</mat-icon>
+              </div>
+              }
+              }
+            </div>
+            }
+            @if (message.message) {
+            <p class="message-text">{{ message.message }}</p>
+            }
+            }
+            <div class="message-meta">
+              <span class="message-time">{{ formatTime(message.created_at) }}</span>
+              @if (isMyMessage(message)) {
+              @if (message.sending) {
+              <mat-icon class="message-status sending">schedule</mat-icon>
+              } @else if (message.failed) {
+              <mat-icon class="message-status failed">error</mat-icon>
+              } @else {
+              <mat-icon class="message-status" [class.read]="isMessageRead(message)">
+                {{ isMessageRead(message) ? 'done_all' : 'done' }}
+              </mat-icon>
+              }
+              }
+            </div>
+            @if (message.failed && message.tempId) {
+            <div class="retry-actions">
+              <button class="retry-btn" (click)="retryMessage(message.tempId)">
+                <mat-icon>refresh</mat-icon> Réessayer
+              </button>
+              <button class="delete-btn" (click)="deleteFailedMessage(message.tempId)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+            }
+            <!-- Message Actions (visible on hover) -->
+            @if (!message.sending && !message.failed) {
+            <div class="message-actions">
+              <button class="msg-action-btn share" (click)="openShareModal(message); $event.stopPropagation()" matTooltip="Transférer ce message">
+                <mat-icon>shortcut</mat-icon>
+              </button>
+              <button class="msg-action-btn copy" (click)="copyMessageToClipboard(message); $event.stopPropagation()" matTooltip="Copier">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+            }
+          </div>
+        </div>
+        }
+        }
+        @if (isReceiverTyping()) {
+        <div class="message-row received typing-row">
+          <div class="message-bubble typing-bubble">
+            <div class="typing-indicator"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </div>
+
+    @if (selectedFiles().length > 0) {
+    <div class="selected-files-preview">
+      @for (file of selectedFiles(); track file.name; let i = $index) {
+      <div class="file-preview-card">
+        @if (file.preview) {
+        <img [src]="file.preview" [alt]="file.name" class="preview-thumbnail" />
+        } @else {
+        <div class="file-icon-large"><mat-icon>description</mat-icon></div>
+        }
+        <div class="file-details">
+          <span class="file-name">{{ file.name }}</span>
+          <span class="file-size">{{ formatFileSize(file.size) }}</span>
+        </div>
+        <button class="remove-file" (click)="removeFile(i)"><mat-icon>close</mat-icon></button>
+      </div>
+      }
+    </div>
+    }
+
+    <footer class="input-area">
+      <input type="file" #fileInput hidden multiple (change)="onFileSelected($event)" />
+
+      @if (isRecording()) {
+      <!-- Recording UI -->
+      <div class="recording-container">
+        <button class="cancel-recording-btn" (click)="cancelRecording()" matTooltip="Annuler">
+          <mat-icon>delete</mat-icon>
+        </button>
+        <div class="recording-indicator">
+          <span class="recording-dot"></span>
+          <span class="recording-time">{{ formatRecordingDuration(recordingDuration()) }}</span>
+        </div>
+        <div class="recording-wave">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <button class="stop-recording-btn" (click)="stopRecording()" matTooltip="Envoyer">
+          <mat-icon>send</mat-icon>
+        </button>
+      </div>
+      } @else {
+      <!-- Normal Input UI -->
+      <button class="input-btn attach-btn" (click)="openFileSelector()" matTooltip="Joindre">
+        <mat-icon>attach_file</mat-icon>
+      </button>
+      <div class="message-input-wrapper">
+        <input #messageInput type="text" placeholder="Écrivez un message..." [value]="newMessage()"
+          (input)="newMessage.set($any($event.target).value); onMessageInput()" (keypress)="onKeyPress($event)"
+          [disabled]="isSending()" />
+        <button class="emoji-btn" (click)="toggleEmojiPicker()" matTooltip="Emoji">
+          <mat-icon>sentiment_satisfied_alt</mat-icon>
+        </button>
+        @if (showEmojiPicker()) {
+        <div class="emoji-picker">
+          <div class="emoji-picker-header">
+            <span>Emojis</span>
+            <button class="close-emoji-btn" (click)="closeEmojiPicker()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+          <div class="emoji-categories">
+            @for (cat of emojiCategories; track cat.name; let i = $index) {
+            <button class="emoji-cat-btn" [class.active]="selectedEmojiCategory() === i" (click)="selectEmojiCategory(i)">
+              {{ cat.emojis[0] }}
+            </button>
+            }
+          </div>
+          <div class="emoji-grid">
+            @for (emoji of emojiCategories[selectedEmojiCategory()].emojis; track emoji) {
+            <button class="emoji-item" (click)="selectEmoji(emoji)">{{ emoji }}</button>
+            }
+          </div>
+        </div>
+        }
+      </div>
+      @if (newMessage().trim() || selectedFiles().length > 0) {
+      <button class="send-btn" [disabled]="isSending()" (click)="sendMessage()">
+        @if (isSending()) {
+        <mat-spinner diameter="20"></mat-spinner>
+        } @else {
+        <mat-icon>send</mat-icon>
+        }
+      </button>
+      } @else {
+      <button class="mic-btn" (click)="startRecording()" matTooltip="Message vocal">
+        <mat-icon>mic</mat-icon>
+      </button>
+      }
+      }
+    </footer>
+    } @else if (isBroadcastMode()) {
+    <!-- Broadcast Mode UI - Design amélioré -->
+    <div class="broadcast-panel">
+      <div class="broadcast-wrapper">
+        <!-- Header avec gradient -->
+        <div class="broadcast-header-panel">
+          <div class="broadcast-header-bg"></div>
+          <div class="broadcast-header-content">
+            <div class="broadcast-icon-large">
+              <mat-icon>campaign</mat-icon>
+              <div class="pulse-ring"></div>
+              <div class="pulse-ring delay"></div>
+            </div>
+            <h2>Diffusion de message</h2>
+            <p>Envoyez un message à <strong>{{ selectedUsersForBroadcast().size }}</strong> utilisateur(s) simultanément</p>
+          </div>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="broadcast-main">
+          @if (isBroadcasting()) {
+          <!-- Progress State -->
+          <div class="broadcast-progress-panel">
+            <div class="progress-circle">
+              <svg viewBox="0 0 100 100">
+                <circle class="progress-bg" cx="50" cy="50" r="45"></circle>
+                <circle class="progress-fill-circle" cx="50" cy="50" r="45"
+                  [style.stroke-dashoffset]="283 - (283 * (broadcastProgress().sent + broadcastProgress().failed) / broadcastProgress().total)">
+                </circle>
+              </svg>
+              <div class="progress-text">
+                <span class="progress-number">{{ broadcastProgress().sent }}</span>
+                <span class="progress-total">/ {{ broadcastProgress().total }}</span>
+              </div>
+            </div>
+            <div class="progress-details">
+              <h3>Envoi en cours...</h3>
+              <div class="progress-stats-row">
+                <div class="stat-item success">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>{{ broadcastProgress().sent }} envoyé(s)</span>
+                </div>
+                @if (broadcastProgress().failed > 0) {
+                <div class="stat-item error">
+                  <mat-icon>error</mat-icon>
+                  <span>{{ broadcastProgress().failed }} échec(s)</span>
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+          } @else {
+          <!-- Input Form -->
+          <div class="broadcast-form-panel">
+            <!-- Selected Users Preview -->
+            @if (selectedUsersForBroadcast().size > 0) {
+            <div class="selected-users-preview">
+              <div class="users-avatars">
+                @for (userId of Array.from(selectedUsersForBroadcast()).slice(0, 5); track userId) {
+                  @let user = getUserById(userId);
+                  @if (user) {
+                  <div class="mini-avatar" [matTooltip]="user.name">
+                    @if (user.avatar) {
+                    <img [src]="user.avatar" [alt]="user.name" />
+                    } @else {
+                    <span>{{ getInitials(user) }}</span>
+                    }
+                  </div>
+                  }
+                }
+                @if (selectedUsersForBroadcast().size > 5) {
+                <div class="mini-avatar more">+{{ selectedUsersForBroadcast().size - 5 }}</div>
+                }
+              </div>
+              <span class="users-count">{{ selectedUsersForBroadcast().size }} destinataire(s)</span>
+            </div>
+            } @else {
+            <div class="no-users-selected">
+              <mat-icon>group_add</mat-icon>
+              <span>Sélectionnez des utilisateurs dans la liste à gauche</span>
+            </div>
+            }
+
+            <!-- Files Preview -->
+            @if (selectedFiles().length > 0) {
+            <div class="broadcast-files">
+              @for (file of selectedFiles(); track file.name; let i = $index) {
+              <div class="broadcast-file-item">
+                @if (file.preview) {
+                <img [src]="file.preview" [alt]="file.name" />
+                } @else {
+                <div class="file-icon-box">
+                  <mat-icon>{{ file.type.includes('pdf') ? 'picture_as_pdf' : 'description' }}</mat-icon>
+                </div>
+                }
+                <span class="file-name">{{ file.name }}</span>
+                <button class="remove-file-btn" (click)="removeFile(i)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+              }
+            </div>
+            }
+
+            <!-- Message Input -->
+            <div class="broadcast-compose">
+              <div class="compose-input-row">
+                <button class="compose-btn attach" (click)="openFileSelector()" matTooltip="Joindre un fichier">
+                  <mat-icon>attach_file</mat-icon>
+                </button>
+                <div class="compose-input">
+                  <textarea placeholder="Rédigez votre message de diffusion..." [value]="newMessage()"
+                    (input)="newMessage.set($any($event.target).value)" rows="3"></textarea>
+                </div>
+                <button class="compose-btn emoji" matTooltip="Emoji">
+                  <mat-icon>sentiment_satisfied_alt</mat-icon>
+                </button>
+              </div>
+              <div class="compose-actions">
+                <button class="cancel-broadcast-btn" (click)="toggleBroadcastMode()">
+                  <mat-icon>close</mat-icon>
+                  Annuler
+                </button>
+                <button class="send-broadcast-btn"
+                  [disabled]="selectedUsersForBroadcast().size === 0 || (!newMessage().trim() && selectedFiles().length === 0)"
+                  (click)="sendBroadcastMessage()">
+                  <mat-icon>send</mat-icon>
+                  Diffuser le message
+                </button>
+              </div>
+            </div>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
+    } @else {
+    <div class="empty-state">
+      <div class="empty-content">
+        <div class="empty-icon"><mat-icon>chat_bubble_outline</mat-icon></div>
+        <h2>Messagerie</h2>
+        <p>Sélectionnez une conversation pour commencer</p>
+      </div>
+    </div>
+    }
+  </main>
+
+  <!-- SHARE MESSAGE MODAL -->
+  @if (isShareMode()) {
+  <div class="share-modal-overlay" (click)="closeShareModal()">
+    <div class="share-modal" (click)="$event.stopPropagation()">
+      <header class="share-modal-header">
+        <h3><mat-icon>shortcut</mat-icon> Transférer le message</h3>
+        <button class="close-modal-btn" (click)="closeShareModal()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+
+      <!-- Message Preview -->
+      <div class="share-message-preview">
+        @if (messageToShare()?.type === 'voice') {
+        <div class="preview-voice">
+          <mat-icon>mic</mat-icon>
+          <span>Message vocal ({{ formatVoiceDuration(messageToShare()?.voice_duration) }})</span>
+        </div>
+        } @else if (messageToShare()?.files?.length) {
+        <div class="preview-files">
+          <mat-icon>attach_file</mat-icon>
+          <span>{{ messageToShare()?.files?.length }} fichier(s)</span>
+        </div>
+        }
+        @if (messageToShare()?.message) {
+        <p class="preview-text">{{ messageToShare()?.message }}</p>
+        }
+      </div>
+
+      <!-- User Selection -->
+      <div class="share-user-selection">
+        <div class="selection-header">
+          <span>Sélectionnez les destinataires</span>
+          <div class="selection-actions">
+            <button (click)="selectAllUsersForShare()">Tout</button>
+            <button (click)="deselectAllUsersForShare()">Aucun</button>
+          </div>
+        </div>
+        <div class="share-users-list">
+          @for (user of getUsersForShare(); track user.id) {
+          <div class="share-user-item" [class.selected]="isUserSelectedForShare(user.id)" (click)="toggleUserForShare(user.id)">
+            <div class="share-checkbox">
+              <mat-icon>{{ isUserSelectedForShare(user.id) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+            </div>
+            <div class="share-user-avatar">
+              @if (user.avatar) {
+              <img [src]="user.avatar" [alt]="user.name" />
+              } @else {
+              <div class="avatar-placeholder">{{ getInitials(user) }}</div>
+              }
+            </div>
+            <span class="share-user-name">{{ user.name }}</span>
+          </div>
+          }
+        </div>
+      </div>
+
+      <!-- Share Progress -->
+      @if (isSharing()) {
+      <div class="share-progress">
+        <mat-spinner diameter="30"></mat-spinner>
+        <span>Partage en cours... {{ shareProgress().sent }}/{{ shareProgress().total }}</span>
+      </div>
+      }
+
+      <!-- Footer -->
+      <footer class="share-modal-footer">
+        <button class="cancel-btn" (click)="closeShareModal()" [disabled]="isSharing()">Annuler</button>
+        <button class="share-btn" (click)="shareMessage()" [disabled]="selectedUsersForShare().size === 0 || isSharing()">
+          <mat-icon>send</mat-icon>
+          Transférer à {{ selectedUsersForShare().size }} utilisateur(s)
+        </button>
+      </footer>
+    </div>
+  </div>
+  }
+
+  <!-- FILE PREVIEW MODAL -->
+  @if (previewOpen()) {
+  <div class="file-preview-modal">
+    <div class="preview-overlay" (click)="closePreview()"></div>
+    <header class="preview-header">
+      <div class="preview-file-info">
+        <div class="file-type-icon">
+          <mat-icon>{{ isImage(previewFile()) ? 'image' : 'picture_as_pdf' }}</mat-icon>
+        </div>
+        <div class="file-details">
+          <span class="file-name">{{ previewFile()?.filename || 'Fichier' }}</span>
+          <span class="file-meta">
+            {{ previewIndex() + 1 }} / {{ previewFiles().length }}
+            @if (isPdf(previewFile())) {
+            <span class="zoom-level">• Zoom: {{ pdfZoom() }}%</span>
+            }
+          </span>
+        </div>
+      </div>
+      <div class="preview-actions">
+        @if (isPdf(previewFile())) {
+        <button class="action-btn" (click)="zoomOut()" matTooltip="Zoom -"><mat-icon>zoom_out</mat-icon></button>
+        <button class="action-btn" (click)="zoomIn()" matTooltip="Zoom +"><mat-icon>zoom_in</mat-icon></button>
+        }
+        <button class="action-btn" (click)="downloadFile(previewFile())"
+          matTooltip="Télécharger"><mat-icon>download</mat-icon></button>
+        <button class="action-btn close-btn" (click)="closePreview()"
+          matTooltip="Fermer"><mat-icon>close</mat-icon></button>
+      </div>
+    </header>
+    <div class="preview-content">
+      @if (previewFiles().length > 1 && previewIndex() > 0) {
+      <button class="nav-btn prev-btn" (click)="prevPreview()"><mat-icon>chevron_left</mat-icon></button>
+      }
+      <div class="preview-viewport">
+        @if (isImage(previewFile())) {
+        <img [src]="previewFile()?.path" [alt]="previewFile()?.filename" class="preview-image" />
+        } @else if (isPdf(previewFile())) {
+        <div class="pdf-container" [style.transform]="'scale(' + pdfZoom() / 100 + ')'">
+          <iframe [src]="previewFile()?.path" class="pdf-viewer"></iframe>
+        </div>
+        }
+      </div>
+      @if (previewFiles().length > 1 && previewIndex() < previewFiles().length - 1) { <button class="nav-btn next-btn"
+        (click)="nextPreview()"><mat-icon>chevron_right</mat-icon></button>
+        }
+    </div>
+    @if (previewFiles().length > 1) {
+    <div class="preview-thumbnails">
+      @for (file of previewFiles(); track file.id; let i = $index) {
+      <div class="thumb-item" [class.active]="i === previewIndex()"
+        (click)="previewIndex.set(i); previewFile.set(file)">
+        @if (isImage(file)) {
+        <img [src]="file.path" [alt]="file.filename" />
+        } @else {
+        <div class="thumb-pdf"><mat-icon>picture_as_pdf</mat-icon></div>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+  }
+</div>

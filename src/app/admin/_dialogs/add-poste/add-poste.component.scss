@@ -1,0 +1,63 @@
+:host {
+  display: block;
+  font-family: "Poppins", sans-serif;
+}
+
+mat-dialog-content {
+  background-color: #f8f9fa;
+}
+
+.card {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.card-header {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  background: linear-gradient(90deg, #0d47a1, #1976d2);
+  color: #fff;
+}
+
+.task-item {
+  background-color: #fafafa;
+  border-left: 4px solid #1976d2;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-left-color: #42a5f5;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+  }
+}
+
+mat-form-field {
+  background-color: #fff;
+  border-radius: 6px;
+
+  .mat-form-field-outline {
+    border-color: rgba(0, 0, 0, 0.1);
+  }
+
+  mat-icon {
+    opacity: 0.8;
+  }
+}
+
+hr {
+  border-top: 2px solid #1976d2;
+  width: 60%;
+  margin: 0 auto 10px auto;
+}
+
+mat-dialog-actions {
+  background-color: #f1f3f5;
+  padding: 10px 15px;
+  border-top: 1px solid #e0e0e0;
+  border-radius: 0 0 10px 10px;
+}
+
+.animate__fadeIn {
+  animation-duration: 0.4s;
+}

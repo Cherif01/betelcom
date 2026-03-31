@@ -1,0 +1,194 @@
+<div class="app-body">
+  <div class="page-container">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">directions_walk</mat-icon>
+        <div>
+          <h1 class="page-title">Commissions & Permissions</h1>
+          <p class="page-subtitle">Suivi des sorties temporaires du personnel</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="openAddCommissionDialog()">
+          <mat-icon>add_circle</mat-icon>
+          Nouvelle Commission
+        </button>
+        <button mat-stroked-button color="primary" (click)="exportToExcel()">
+          <mat-icon>table_chart</mat-icon>
+          Excel
+        </button>
+        <button mat-stroked-button color="accent" (click)="printList()">
+          <mat-icon>print</mat-icon>
+          Imprimer
+        </button>
+      </div>
+    </div>
+
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><mat-icon>assignment</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.total }}</div>
+          <div class="stat-label">Total Commissions</div>
+        </div>
+      </div>
+      <div class="stat-card stat-noncommence">
+        <div class="stat-icon"><mat-icon>schedule</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.nonCommencees }}</div>
+          <div class="stat-label">Non Commencées</div>
+        </div>
+      </div>
+      <div class="stat-card stat-encours">
+        <div class="stat-icon"><mat-icon>directions_run</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.enCours }}</div>
+          <div class="stat-label">En Cours</div>
+        </div>
+      </div>
+      <div class="stat-card stat-termine">
+        <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.terminees }}</div>
+          <div class="stat-label">Terminées</div>
+        </div>
+      </div>
+      <div class="stat-card stat-depassement">
+        <div class="stat-icon"><mat-icon>warning</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.depassement }}</div>
+          <div class="stat-label">Dépassements</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="table-card">
+      <div class="table-toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher...</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Nom, code, motif..." />
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+        <div class="results-info">
+          <mat-icon>info</mat-icon>
+          <span>{{ dataSource.filteredData.length || 0 }} résultat(s)</span>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="commission-table">
+          <!-- Employé -->
+          <ng-container matColumnDef="employe">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Employé</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="employee-cell">
+                <img [src]="element.employee?.photo || defaultPhoto" class="employee-avatar" alt="photo" />
+                <div class="employee-info">
+                  <strong>{{ element.employee?.prenom }} {{ element.employee?.nom }}</strong>
+                  <small>{{ element.employee?.code_employee }}</small>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Heure départ -->
+          <ng-container matColumnDef="heure_depart">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Départ</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="time-badge" [class.time-empty]="!element.heure_depart">
+                {{ element.heure_depart || 'Non marqué' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Heure retour -->
+          <ng-container matColumnDef="heure_retour">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Retour</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="time-badge" [class.time-empty]="!element.heure_retour">
+                {{ element.heure_retour || 'Non marqué' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Temps prévu -->
+          <ng-container matColumnDef="temps_prevu">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Temps Prévu</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="badge badge-temps">{{ element.temps_prevu || 'N/A' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Temps restant -->
+          <ng-container matColumnDef="temps_restant">
+            <th mat-header-cell *matHeaderCellDef>Temps Restant</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="countdown" [ngClass]="{
+                'countdown-danger': getTempsRestant(element) === 'Dépassement',
+                'countdown-success': getTempsRestant(element) === 'Terminé'
+              }">
+                {{ getTempsRestant(element) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Motif -->
+          <ng-container matColumnDef="motif">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Motif</th>
+            <td mat-cell *matCellDef="let element" class="motif-cell">
+              {{ element.motif || '-' }}
+            </td>
+          </ng-container>
+
+          <!-- Statut -->
+          <ng-container matColumnDef="statut">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="badge" [ngClass]="getStatutClass(element)">
+                {{ getStatut(element) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions -->
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+            <td mat-cell *matCellDef="let element" class="text-center">
+              <button mat-icon-button [matMenuTriggerFor]="menu" color="primary">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="confirmRetour(element)"
+                  *ngIf="element.heure_depart && !element.heure_retour">
+                  <mat-icon color="primary">check_circle</mat-icon>
+                  <span>Confirmer le retour</span>
+                </button>
+                <button mat-menu-item (click)="sendMessage(element)">
+                  <mat-icon color="accent">send</mat-icon>
+                  <span>Envoyer un rappel</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <!-- Header et Rows -->
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
+        </table>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="dataSource.data.length === 0">
+          <div class="empty-icon"><mat-icon>directions_walk</mat-icon></div>
+          <h3>Aucune commission aujourd'hui</h3>
+          <p>Aucune permission ou commission enregistrée</p>
+        </div>
+      </div>
+
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons>
+      </mat-paginator>
+    </div>
+  </div>
+</div>

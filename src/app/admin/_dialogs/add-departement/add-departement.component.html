@@ -1,0 +1,26 @@
+<h4 mat-dialog-title class="text-center text-dark fw-bold text-uppercase">Ajouter un département</h4>
+<hr>
+<mat-dialog-content class="p-4">
+  <form [formGroup]="form" class="">
+    <!-- Ref -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <mat-label>Référence</mat-label>
+      <input matInput formControlName="reference" placeholder="DEP-001" />
+      <mat-error *ngIf="form.get('reference')?.hasError('required')">Référence requise</mat-error>
+    </mat-form-field>
+
+    <!-- Nom -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <mat-label>Nom du département</mat-label>
+      <input matInput formControlName="libelle" placeholder="Ressources Humaines" />
+      <mat-error *ngIf="form.get('libelle')?.hasError('required')">Libelle</mat-error>
+    </mat-form-field>
+
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()">Enregistrer</button>
+</mat-dialog-actions>

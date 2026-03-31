@@ -1,0 +1,36 @@
+<h4 mat-dialog-title class="text-center text-dark fw-bold text-uppercase">Ajouter un Status</h4>
+<hr>
+<mat-dialog-content class="p-4">
+  <form [formGroup]="form" class="">
+
+
+    <!-- Nom -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <mat-label>Nom du statut</mat-label>
+      <input matInput formControlName="libelle" placeholder="CDD" />
+      <mat-error *ngIf="form.get('libelle')?.hasError('required')">Libelle</mat-error>
+    </mat-form-field>
+
+    <!-- Champ Description (avec Material Form Field) -->
+    <mat-form-field appearance="outline" class="w-100 mb-3">
+      <!-- Étiquette affichée au-dessus du champ -->
+      <mat-label>Description</mat-label>
+
+      <!-- Champ de saisie lié au FormControl "description" -->
+      <input matInput formControlName="description" placeholder="Description du statut" />
+
+      <!-- Message d’erreur si le champ est vide (required) -->
+      <mat-error *ngIf="form.get('description')?.hasError('required')">
+        Description requise
+      </mat-error>
+    </mat-form-field>
+
+
+
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Annuler</button>
+  <button mat-flat-button color="primary" (click)="onSave()">Enregistrer</button>
+</mat-dialog-actions>

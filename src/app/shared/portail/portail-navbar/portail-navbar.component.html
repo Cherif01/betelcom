@@ -1,0 +1,163 @@
+<nav class="portail-navbar">
+  <div class="navbar-container">
+    <!-- Left Section - Menu Toggle & Brand -->
+    <div class="navbar-left">
+      <!-- Sidebar Toggle Button -->
+      <button class="menu-toggle-btn" (click)="onToggleSidebar()" [class.active]="isSidebarOpen" title="Menu">
+        <mat-icon>{{ isSidebarOpen ? 'menu_open' : 'menu' }}</mat-icon>
+      </button>
+
+      <!-- Brand Name -->
+      <div class="brand-name">
+        <span class="brand-text">GROUPE</span>
+        <span class="brand-sub">BETELCOM</span>
+      </div>
+    </div>
+
+    <!-- Center Section - Search -->
+    <div class="navbar-center">
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input type="text" placeholder="Rechercher..." />
+        <kbd class="search-shortcut">Ctrl+K</kbd>
+      </div>
+    </div>
+
+    <!-- Right Section - Icons, Service & Profile -->
+    <div class="navbar-right">
+      <!-- Home Button -->
+      <button class="nav-icon-btn" routerLink="/apps" title="Retour aux applications">
+        <mat-icon>apps</mat-icon>
+      </button>
+
+      <!-- Clear Cache Button -->
+      <button class="nav-icon-btn" (click)="clearCache()" title="Vider le cache">
+        <mat-icon>cached</mat-icon>
+      </button>
+
+      <!-- Notifications -->
+      <button class="nav-icon-btn" [matMenuTriggerFor]="notifMenu" [class.has-badge]="notificationCount > 0">
+        <mat-icon>notifications</mat-icon>
+        <span class="icon-badge" *ngIf="notificationCount > 0">{{ notificationCount > 9 ? '9+' : notificationCount
+          }}</span>
+      </button>
+
+      <mat-menu #notifMenu="matMenu" class="custom-menu notifications-menu">
+        <div class="menu-header">
+          <h4>Notifications</h4>
+          <button class="mark-all-btn" *ngIf="notificationCount > 0"
+            (click)="markAllAsRead(); $event.stopPropagation()">
+            Tout marquer lu
+          </button>
+        </div>
+        <mat-divider></mat-divider>
+
+        <div class="notifications-list" *ngIf="notifications.length > 0">
+          <div class="notification-item" *ngFor="let notif of notifications" (click)="markNotificationAsRead(notif)">
+            <div class="notif-icon" [style.background]="notif.color + '20'" [style.color]="notif.color">
+              <mat-icon>{{ notif.icon }}</mat-icon>
+            </div>
+            <div class="notif-content">
+              <p class="notif-title">{{ notif.title }}</p>
+              <span class="notif-time">{{ notif.time }}</span>
+            </div>
+            <button class="notif-clear-btn" (click)="clearNotification(notif, $event)" title="Supprimer">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="empty-notifications" *ngIf="notifications.length === 0">
+          <mat-icon>notifications_none</mat-icon>
+          <p>Aucune notification</p>
+        </div>
+
+        <mat-divider></mat-divider>
+        <button mat-menu-item class="view-all" routerLink="/portail-admin/achat-process">
+          <mat-icon>visibility</mat-icon>
+          Voir toutes les demandes
+        </button>
+      </mat-menu>
+
+      <!-- Messages -->
+      <button class="nav-icon-btn" [matMenuTriggerFor]="messageMenu" [class.has-badge]="messageCount > 0">
+        <mat-icon>chat_bubble</mat-icon>
+        <span class="icon-badge message" *ngIf="messageCount > 0">{{ messageCount > 9 ? '9+' : messageCount }}</span>
+      </button>
+
+      <mat-menu #messageMenu="matMenu" class="custom-menu">
+        <div class="menu-header">
+          <h4>Messages</h4>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item class="notification-item">
+          <div class="avatar">AM</div>
+          <div class="notif-content">
+            <p class="notif-title">Nouveau message de l'admin</p>
+            <span class="notif-time">Il y a 5 min</span>
+          </div>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item class="view-all" routerLink="/portail-admin/messagerie">
+          <mat-icon>forum</mat-icon>
+          Voir tous les messages
+        </button>
+      </mat-menu>
+
+      <div class="separator"></div>
+
+      <!-- Service Badge -->
+      <div class="service-badge">
+        <mat-icon>business</mat-icon>
+        <span>{{ userService }}</span>
+      </div>
+
+      <!-- User Profile -->
+      <button class="profile-btn" [matMenuTriggerFor]="userMenu">
+        <div class="profile-info">
+          <span class="profile-name">{{ userName }}</span>
+          <span class="profile-role">{{ userRole }}</span>
+        </div>
+        <div class="profile-avatar initials-avatar">
+          <span class="avatar-text">{{ userInitials }}</span>
+          <span class="online-indicator"></span>
+        </div>
+        <mat-icon class="arrow-icon">expand_more</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu" class="custom-menu user-menu">
+        <div class="user-menu-header">
+          <div class="user-avatar-large initials-avatar">
+            <span class="avatar-text">{{ userInitials }}</span>
+          </div>
+          <div class="user-details">
+            <h4>{{ userName }}</h4>
+            <p>{{ userEmail }}</p>
+          </div>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item routerLink="/portail-admin/mon-profil">
+          <mat-icon>person</mat-icon>
+          <span>Mon Profil</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>settings</mat-icon>
+          <span>Paramètres</span>
+        </button>
+        <button mat-menu-item>
+          <mat-icon>help</mat-icon>
+          <span>Aide</span>
+        </button>
+        <button mat-menu-item (click)="clearCache()" class="clear-cache-btn">
+          <mat-icon>cached</mat-icon>
+          <span>Vider le cache</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()" class="logout-btn">
+          <mat-icon>logout</mat-icon>
+          <span>Déconnexion</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</nav>

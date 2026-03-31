@@ -1,0 +1,306 @@
+<div class="paiement-container">
+
+  <!-- ALERTE - Utilisateur non autorisé -->
+  <div class="alert-banner warning" *ngIf="!canInitiatePayment()">
+    <mat-icon>warning</mat-icon>
+    <div class="alert-content">
+      <strong>Accès limité</strong>
+      <span>{{ getUnauthorizedMessage() }} Vous pouvez consulter les demandes mais pas initier de paiement.</span>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="icon-circle">
+        <mat-icon>payments</mat-icon>
+      </div>
+      <div>
+        <h1>Gestion des Paiements</h1>
+        <p class="subtitle">Demandes en attente de paiement (Initiation par le DAF)</p>
+      </div>
+    </div>
+
+    <button mat-raised-button color="primary" class="btn-paiement"
+      [disabled]="selection.selected.length === 0 || !canInitiatePayment()"
+      (click)="openPaiementDialog()"
+      [matTooltip]="!canInitiatePayment() ? getUnauthorizedMessage() : ''">
+      <mat-icon>add_card</mat-icon>
+      <span>Initier le Paiement ({{ selection.selected.length }})</span>
+    </button>
+  </div>
+
+  <!-- STATISTIQUES GLOBALES -->
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-icon">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Total Demandes</span>
+        <span class="stat-value">{{ stats.total }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card selected">
+      <div class="stat-icon">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Sélectionnées</span>
+        <span class="stat-value">{{ stats.selected }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card amount">
+      <div class="stat-icon">
+        <mat-icon>account_balance_wallet</mat-icon>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Montant Total</span>
+        <span class="stat-value">{{ formatMontant(stats.montantTotal) }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card selected-amount">
+      <div class="stat-icon">
+        <mat-icon>attach_money</mat-icon>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">À Payer</span>
+        <span class="stat-value">{{ formatMontant(stats.montantSelected) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATISTIQUES PAR TYPE (Toutes les demandes) -->
+  <div class="type-stats-section" *ngIf="statsByType.length > 0">
+    <div class="section-header">
+      <mat-icon>pie_chart</mat-icon>
+      <span>Répartition par type</span>
+    </div>
+    <div class="type-stats-grid">
+      <div class="type-stat-card" *ngFor="let typeStat of statsByType" [style.border-left-color]="typeStat.color">
+        <div class="type-icon" [style.background]="typeStat.color + '20'" [style.color]="typeStat.color">
+          <mat-icon>{{ typeStat.icon }}</mat-icon>
+        </div>
+        <div class="type-info">
+          <span class="type-name">{{ getTypeLabel(typeStat.type) }}</span>
+          <span class="type-count">{{ typeStat.count }} demande(s)</span>
+        </div>
+        <div class="type-amount" [style.color]="typeStat.color">
+          {{ formatMontant(typeStat.montant) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATISTIQUES PAR TYPE (Sélectionnées) -->
+  <div class="selected-type-stats-section" *ngIf="selectedStatsByType.length > 0">
+    <div class="section-header selected-header">
+      <mat-icon>shopping_cart_checkout</mat-icon>
+      <span>Sélection par type</span>
+      <span class="total-badge">{{ formatMontant(stats.montantSelected) }}</span>
+    </div>
+    <div class="selected-type-stats-grid">
+      <div class="selected-type-card" *ngFor="let typeStat of selectedStatsByType">
+        <div class="selected-type-icon" [style.background]="typeStat.color">
+          <mat-icon>{{ typeStat.icon }}</mat-icon>
+        </div>
+        <div class="selected-type-content">
+          <div class="selected-type-header">
+            <span class="selected-type-name">{{ getTypeLabel(typeStat.type) }}</span>
+            <span class="selected-type-count">{{ typeStat.count }}</span>
+          </div>
+          <div class="selected-type-amount">{{ formatMontant(typeStat.montant) }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRE DE RECHERCHE -->
+  <div class="search-bar">
+    <div class="search-input-wrapper">
+      <mat-icon>search</mat-icon>
+      <input type="text" [(ngModel)]="searchText" (input)="applyFilter()"
+        placeholder="Rechercher par référence, description, type..." />
+      <button *ngIf="searchText" class="clear-btn" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <button mat-stroked-button (click)="loadDemandes()" class="refresh-btn">
+      <mat-icon>refresh</mat-icon>
+      Actualiser
+    </button>
+  </div>
+
+  <!-- TABLEAU -->
+  <div class="table-container">
+    <div class="table-wrapper" *ngIf="!isLoading && filteredDemandes.length > 0">
+      <table mat-table [dataSource]="filteredDemandes" class="demandes-table" id="maTable">
+
+        <!-- Colonne Sélection -->
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef class="checkbox-col">
+            <mat-checkbox [checked]="isAllSelected()" [indeterminate]="selection.hasValue() && !isAllSelected()"
+              (change)="masterToggle()" color="primary">
+            </mat-checkbox>
+          </th>
+          <td mat-cell *matCellDef="let row" class="checkbox-col">
+            <mat-checkbox [checked]="selection.isSelected(row)" (change)="toggleSelection(row)" color="primary"
+              (click)="$event.stopPropagation()">
+            </mat-checkbox>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Référence -->
+        <ng-container matColumnDef="reference">
+          <th mat-header-cell *matHeaderCellDef>Référence</th>
+          <td mat-cell *matCellDef="let row" class="reference-cell">
+            <div class="reference-badge">
+              <mat-icon>tag</mat-icon>
+              <span>{{ row.reference || 'N/A' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Description -->
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Description</th>
+          <td mat-cell *matCellDef="let row" class="description-cell">
+            <span class="description-text">{{ row.description || 'Sans description' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Type -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="type-badge" [style.background]="getTypeColor(row.type_demande) + '15'"
+              [style.color]="getTypeColor(row.type_demande)" [style.border-color]="getTypeColor(row.type_demande)">
+              <mat-icon>{{ getTypeIcon(row.type_demande) }}</mat-icon>
+              {{ getTypeLabel(row.type_demande) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Demandeur -->
+        <ng-container matColumnDef="demandeur">
+          <th mat-header-cell *matHeaderCellDef>Demandeur</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="user-info">
+              <mat-icon>person</mat-icon>
+              <span>{{ row.createdBy?.name || 'N/A' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Date -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="date-info">
+              <mat-icon>event</mat-icon>
+              <span>{{ row.created_at }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Montant -->
+        <ng-container matColumnDef="montant">
+          <th mat-header-cell *matHeaderCellDef class="amount-col">Montant</th>
+          <td mat-cell *matCellDef="let row" class="amount-col">
+            <span class="amount-value">{{ formatMontant(row.total_brut || row.montant_total) }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-col">Actions</th>
+          <td mat-cell *matCellDef="let row" class="actions-col">
+            <div class="action-buttons">
+              <!-- Bouton Voir Facture -->
+              <button mat-icon-button class="btn-view-invoice" (click)="viewDetails(row); $event.stopPropagation()"
+                [matTooltip]="row.type_demande === 'ACHAT' ? 'Voir Bon d\'achat' : 'Voir Réquisition'">
+                <mat-icon>{{ row.type_demande === 'ACHAT' ? 'receipt' : 'request_quote' }}</mat-icon>
+              </button>
+
+              <!-- Menu Actions -->
+              <button mat-icon-button [matMenuTriggerFor]="menu" class="action-btn" (click)="$event.stopPropagation()">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="viewDetails(row)">
+                  <mat-icon>{{ row.type_demande === 'ACHAT' ? 'receipt' : 'request_quote' }}</mat-icon>
+                  <span>{{ row.type_demande === 'ACHAT' ? 'Voir Bon d\'achat' : 'Voir Réquisition' }}</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="selection.toggle(row)">
+                  <mat-icon>{{ selection.isSelected(row) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+                  <span>{{ selection.isSelected(row) ? 'Désélectionner' : 'Sélectionner' }}</span>
+                </button>
+              </mat-menu>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.selected-row]="selection.isSelected(row)"
+          (click)="toggleSelection(row)"></tr>
+      </table>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-container" *ngIf="isLoading">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p>Chargement des demandes...</p>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" *ngIf="!isLoading && filteredDemandes.length === 0">
+      <div class="empty-icon">
+        <mat-icon>inbox</mat-icon>
+      </div>
+      <h3>Aucune demande en attente</h3>
+      <p *ngIf="searchText">Aucun résultat pour "{{ searchText }}"</p>
+      <p *ngIf="!searchText">Toutes les demandes ont été payées</p>
+      <button mat-raised-button color="primary" (click)="clearSearch()" *ngIf="searchText">
+        <mat-icon>clear</mat-icon>
+        Réinitialiser la recherche
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIONS FLOTTANTES -->
+  <div class="floating-actions" *ngIf="selection.selected.length > 0 && canInitiatePayment()">
+    <div class="floating-card">
+      <div class="floating-info">
+        <mat-icon>shopping_cart</mat-icon>
+        <div class="floating-details">
+          <span class="count">{{ selection.selected.length }} demande(s) sélectionnée(s)</span>
+          <div class="floating-types">
+            <span class="floating-type-badge" *ngFor="let t of selectedStatsByType" [style.background]="t.color">
+              {{ t.count }} {{ getTypeLabel(t.type) }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="floating-total">
+        <span class="floating-total-label">Total</span>
+        <span class="floating-total-value">{{ formatMontant(stats.montantSelected) }}</span>
+      </div>
+      <div class="floating-buttons">
+        <button mat-stroked-button (click)="selection.clear()">
+          <mat-icon>clear</mat-icon>
+          Annuler
+        </button>
+        <button mat-raised-button color="primary" (click)="openPaiementDialog()">
+          <mat-icon>payment</mat-icon>
+          Initier le paiement
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

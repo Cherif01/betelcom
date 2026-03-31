@@ -1,0 +1,184 @@
+<div class="paiement-dialog">
+
+  <!-- HEADER -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <div class="icon-circle">
+        <mat-icon>payment</mat-icon>
+      </div>
+      <div>
+        <h2>Enregistrer un Paiement</h2>
+        <p class="subtitle">{{ demandes.length }} demande(s) sélectionnée(s)</p>
+      </div>
+    </div>
+    <button class="close-btn" (click)="close()" [disabled]="isLoading">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="dialog-content">
+
+    <!-- RÉSUMÉ PAR TYPE -->
+    <div class="type-summary-section" *ngIf="statsByType.length > 0">
+      <h3>
+        <mat-icon>pie_chart</mat-icon>
+        Récapitulatif par type
+      </h3>
+      <div class="type-summary-grid">
+        <div class="type-summary-card" *ngFor="let typeStat of statsByType" [style.border-left-color]="typeStat.color">
+          <div class="type-icon-small" [style.background]="typeStat.color">
+            <mat-icon>{{ typeStat.icon }}</mat-icon>
+          </div>
+          <div class="type-info">
+            <span class="type-name">{{ getTypeLabel(typeStat.type) }}</span>
+            <span class="type-count">{{ typeStat.count }} demande(s)</span>
+          </div>
+          <span class="type-montant" [style.color]="typeStat.color">{{ formatMontant(typeStat.montant) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEMANDES SÉLECTIONNÉES -->
+    <div class="demandes-section">
+      <h3>
+        <mat-icon>receipt_long</mat-icon>
+        Détail des demandes à payer
+      </h3>
+
+      <div class="demandes-list">
+        <div class="demande-item" *ngFor="let demande of demandes; let i = index">
+          <div class="demande-number">{{ i + 1 }}</div>
+          <div class="demande-main">
+            <div class="demande-header-row">
+              <span class="demande-ref">{{ demande.reference || 'N/A' }}</span>
+              <span class="demande-type-badge" [style.background]="getTypeColor(demande.type_demande) + '15'"
+                [style.color]="getTypeColor(demande.type_demande)"
+                [style.border-color]="getTypeColor(demande.type_demande)">
+                <mat-icon>{{ getTypeIcon(demande.type_demande) }}</mat-icon>
+                {{ getTypeLabel(demande.type_demande) }}
+              </span>
+            </div>
+            <span class="demande-desc">{{ demande.description || 'Sans description' }}</span>
+            <span class="demande-demandeur" *ngIf="demande.createdBy?.name">
+              <mat-icon>person</mat-icon>
+              {{ demande.createdBy.name }}
+            </span>
+          </div>
+          <div class="demande-montant-wrapper">
+            <span class="demande-montant">{{ formatMontant(getMontant(demande)) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOTAL -->
+      <div class="total-summary">
+        <div class="total-left">
+          <mat-icon>calculate</mat-icon>
+          <span class="total-label">Montant Total à Payer</span>
+        </div>
+        <span class="total-value">{{ formatMontant(totalMontant) }}</span>
+      </div>
+    </div>
+
+    <!-- FORMULAIRE -->
+    <form [formGroup]="paiementForm" (ngSubmit)="submitPaiement()" class="paiement-form">
+
+      <!-- Référence -->
+      <div class="form-field">
+        <label>
+          <mat-icon>tag</mat-icon>
+          <span>Référence du Paiement *</span>
+        </label>
+        <input type="text" formControlName="reference" placeholder="Ex: PAY-2025-001" />
+        <div class="error" *ngIf="paiementForm.get('reference')?.invalid && paiementForm.get('reference')?.touched">
+          Référence requise (min 3 caractères)
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-field">
+        <label>
+          <mat-icon>description</mat-icon>
+          <span>Description <span class="optional">(optionnel)</span></span>
+        </label>
+        <textarea formControlName="description" rows="3"
+          placeholder="Notes ou informations complémentaires..."></textarea>
+      </div>
+
+      <!-- Montant -->
+      <div class="form-field montant-field">
+        <label>
+          <mat-icon>attach_money</mat-icon>
+          <span>Montant (GNF) *</span>
+        </label>
+        <div class="montant-input-wrapper">
+          <input type="text" formControlName="montant" appFormatNumber="currency" placeholder="0" />
+          <span class="montant-suffix">GNF</span>
+        </div>
+        <div class="montant-hint" *ngIf="paiementForm.get('montant')?.value !== totalMontant">
+          <mat-icon>info</mat-icon>
+          <span>Montant original: {{ formatMontant(totalMontant) }}</span>
+        </div>
+        <div class="error" *ngIf="paiementForm.get('montant')?.invalid && paiementForm.get('montant')?.touched">
+          Montant requis
+        </div>
+      </div>
+
+      <!-- Upload Chèque -->
+      <div class="form-field">
+        <label>
+          <mat-icon>attach_file</mat-icon>
+          <span>Chèque / Justificatif *</span>
+        </label>
+
+        <input type="file" #fileInput (change)="onFileSelect($event)" accept="image/*,.pdf" hidden />
+
+        <div class="drop-zone" [class.dragging]="isDragging" [class.has-file]="selectedFile" (click)="fileInput.click()"
+          (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+          <mat-icon class="upload-icon">cloud_upload</mat-icon>
+          <p class="upload-text">Glissez votre fichier ici ou cliquez</p>
+          <span class="upload-hint">JPG, PNG ou PDF (Max 10 Mo)</span>
+        </div>
+
+        <!-- Fichier sélectionné -->
+        <div class="file-preview" *ngIf="selectedFile">
+          <div class="preview-content">
+            <!-- Image -->
+            <img *ngIf="filePreview" [src]="filePreview" alt="Aperçu" class="preview-image" />
+
+            <!-- PDF ou autre -->
+            <div *ngIf="!filePreview" class="preview-placeholder">
+              <mat-icon>{{ getFileIcon(selectedFile) }}</mat-icon>
+            </div>
+
+            <div class="preview-info">
+              <div class="file-name">{{ selectedFile.name }}</div>
+              <div class="file-size">{{ formatFileSize(selectedFile.size) }}</div>
+            </div>
+
+            <button type="button" class="remove-file-btn" (click)="removeFile()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="dialog-actions">
+    <button mat-stroked-button (click)="close()" [disabled]="isLoading" class="btn-cancel">
+      <mat-icon>close</mat-icon>
+      Annuler
+    </button>
+    <button mat-raised-button color="primary" (click)="submitPaiement()"
+      [disabled]="paiementForm.invalid || !selectedFile || isLoading" class="btn-submit">
+      <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+      <mat-icon *ngIf="!isLoading">check</mat-icon>
+      <span>{{ isLoading ? 'Enregistrement...' : 'Enregistrer le Paiement' }}</span>
+    </button>
+  </div>
+
+</div>

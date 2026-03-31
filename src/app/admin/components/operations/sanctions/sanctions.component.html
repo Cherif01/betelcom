@@ -1,0 +1,262 @@
+<div class="app-body">
+  <div class="page-container">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div class="header-content">
+        <mat-icon class="header-icon">gavel</mat-icon>
+        <div>
+          <h1 class="page-title">Gestion des Sanctions</h1>
+          <p class="page-subtitle">Suivi des mesures disciplinaires</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="openDialogSanction()">
+          <mat-icon>add_circle</mat-icon>
+          Nouvelle sanction
+        </button>
+      </div>
+    </div>
+
+    <!-- STATISTIQUES -->
+    <div class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon"><mat-icon>assignment</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.total }}</div>
+          <div class="stat-label">Total Sanctions</div>
+        </div>
+      </div>
+      <div class="stat-card stat-pending">
+        <div class="stat-icon"><mat-icon>warning</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.enCours }}</div>
+          <div class="stat-label">En Cours</div>
+        </div>
+      </div>
+      <div class="stat-card stat-completed">
+        <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.terminees }}</div>
+          <div class="stat-label">Terminées</div>
+        </div>
+      </div>
+      <div class="stat-card stat-avertissement">
+        <div class="stat-icon"><mat-icon>report_problem</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.avertissements }}</div>
+          <div class="stat-label">Avertissements</div>
+        </div>
+      </div>
+      <div class="stat-card stat-suspension">
+        <div class="stat-icon"><mat-icon>block</mat-icon></div>
+        <div class="stat-content">
+          <div class="stat-value">{{ stats.suspensions }}</div>
+          <div class="stat-label">Suspensions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <mat-tab-group class="sanctions-tabs">
+      <!-- TAB SANCTIONS EN COURS -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">hourglass_empty</mat-icon>
+          Sanctions en cours ({{ sanctionsEnCoursDataSource.data.length }})
+        </ng-template>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher...</mat-label>
+              <input matInput (keyup)="applyFilterEnCours($event)" placeholder="Employé, motif, type..." />
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+            <div class="toolbar-actions">
+              <button mat-stroked-button color="primary" (click)="exportEnCoursToExcel()">
+                <mat-icon>table_chart</mat-icon>
+                Excel
+              </button>
+              <button mat-stroked-button color="accent" (click)="printEnCours()">
+                <mat-icon>print</mat-icon>
+                Imprimer
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table mat-table [dataSource]="sanctionsEnCoursDataSource" matSort #sortEnCours="matSort" class="excel-table">
+              <!-- Employé -->
+              <ng-container matColumnDef="employe">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Employé</th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="employee-cell">
+                    <img [src]="element.employee?.photo" class="employee-avatar" alt="photo" />
+                    <div class="employee-info">
+                      <strong>{{ element.employee?.prenom }} {{ element.employee?.nom }}</strong>
+                      <small class="text-muted">{{ element.employee?.code_employee }}</small>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Type -->
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-type">{{ element.typeSanction?.libelle || 'N/A' }}</span>
+                </td>
+              </ng-container>
+
+              <!-- Motif -->
+              <ng-container matColumnDef="motif">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Motif</th>
+                <td mat-cell *matCellDef="let element" class="motif-cell">
+                  {{ element.motif || 'Non spécifié' }}
+                </td>
+              </ng-container>
+
+              <!-- Date Début -->
+              <ng-container matColumnDef="dateDebut">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Date Début</th>
+                <td mat-cell *matCellDef="let element">{{ element.created_at }}</td>
+              </ng-container>
+
+              <!-- Jours -->
+              <ng-container matColumnDef="jours">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Durée</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-jours">{{ element.jours || 0 }} jours</span>
+                </td>
+              </ng-container>
+
+              <!-- Actions -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="text-center">Actions</th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                  <button mat-icon-button [matMenuTriggerFor]="menuEnCours" color="primary">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #menuEnCours="matMenu">
+                    <button mat-menu-item (click)="terminerSanction(element.id)">
+                      <mat-icon color="primary">check_circle</mat-icon>
+                      <span>Terminer la sanction</span>
+                    </button>
+                    <button mat-menu-item (click)="deleteFunction(element.id)">
+                      <mat-icon color="warn">delete</mat-icon>
+                      <span>Supprimer</span>
+                    </button>
+                  </mat-menu>
+                </td>
+              </ng-container>
+
+              <!-- Header et Rows -->
+              <tr mat-header-row *matHeaderRowDef="displayedColumnsEnCours"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumnsEnCours" class="table-row"></tr>
+            </table>
+
+            <!-- Empty State -->
+            <div class="empty-state" *ngIf="sanctionsEnCoursDataSource.data.length === 0">
+              <div class="empty-icon"><mat-icon>gavel</mat-icon></div>
+              <h3>Aucune sanction en cours</h3>
+              <p>Aucune mesure disciplinaire active</p>
+            </div>
+          </div>
+
+          <mat-paginator #paginatorEnCours [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      </mat-tab>
+
+      <!-- TAB HISTORIQUE -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">history</mat-icon>
+          Historique ({{ historiqueDataSource.data.length }})
+        </ng-template>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher dans l'historique...</mat-label>
+              <input matInput (keyup)="applyFilterHistorique($event)" placeholder="Employé, motif..." />
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+            <div class="toolbar-actions">
+              <button mat-stroked-button color="primary" (click)="exportHistoriqueToExcel()">
+                <mat-icon>table_chart</mat-icon>
+                Excel
+              </button>
+              <button mat-stroked-button color="accent" (click)="printHistorique()">
+                <mat-icon>print</mat-icon>
+                Imprimer
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table mat-table [dataSource]="historiqueDataSource" matSort #sortHistorique="matSort" class="excel-table">
+              <!-- Employé -->
+              <ng-container matColumnDef="employe">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Employé</th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="employee-cell">
+                    <img [src]="element.employee?.photo" class="employee-avatar" alt="photo" />
+                    <div class="employee-info">
+                      <strong>{{ element.employee?.prenom }} {{ element.employee?.nom }}</strong>
+                      <small class="text-muted">{{ element.employee?.code_employee }}</small>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Type -->
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-type">{{ element.typeSanction?.libelle || 'N/A' }}</span>
+                </td>
+              </ng-container>
+
+              <!-- Motif -->
+              <ng-container matColumnDef="motif">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Motif</th>
+                <td mat-cell *matCellDef="let element" class="motif-cell">
+                  {{ element.motif || 'Non spécifié' }}
+                </td>
+              </ng-container>
+
+              <!-- Date Fin -->
+              <ng-container matColumnDef="dateFin">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Date Fin</th>
+                <td mat-cell *matCellDef="let element">{{ element.updated_at }}</td>
+              </ng-container>
+
+              <!-- Statut -->
+              <ng-container matColumnDef="statut">
+                <th mat-header-cell *matHeaderCellDef>Statut</th>
+                <td mat-cell *matCellDef="let element">
+                  <span class="badge badge-terminee">Terminée</span>
+                </td>
+              </ng-container>
+
+              <!-- Header et Rows -->
+              <tr mat-header-row *matHeaderRowDef="displayedColumnsHistorique"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumnsHistorique" class="table-row"></tr>
+            </table>
+
+            <!-- Empty State -->
+            <div class="empty-state" *ngIf="historiqueDataSource.data.length === 0">
+              <div class="empty-icon"><mat-icon>history</mat-icon></div>
+              <h3>Aucun historique</h3>
+              <p>Aucune sanction terminée</p>
+            </div>
+          </div>
+
+          <mat-paginator #paginatorHistorique [pageSize]="10" [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

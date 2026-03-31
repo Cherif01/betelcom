@@ -1,0 +1,102 @@
+<div class="training-dialog">
+  <header class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">school</mat-icon>
+      <div>
+        <h2>{{ data ? 'Modifier la formation' : 'Nouvelle formation' }}</h2>
+        <p>{{ data ? 'Modifiez les informations de la formation' : 'Remplissez les informations de la formation' }}</p>
+      </div>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <mat-dialog-content>
+    <form [formGroup]="form" class="form-grid">
+      <!-- Code formation & Catégorie -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half">
+          <mat-label>Code formation</mat-label>
+          <input matInput formControlName="code_formation" placeholder="Ex: FORM-001">
+          <mat-icon matPrefix>tag</mat-icon>
+          <mat-error *ngIf="form.get('code_formation')?.hasError('minlength')">
+            Minimum 3 caractères
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half">
+          <mat-label>Catégorie *</mat-label>
+          <mat-select formControlName="category_id" placeholder="Sélectionner une catégorie">
+            <mat-option *ngFor="let cat of categories" [value]="cat.id">
+              {{ cat.name }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>category</mat-icon>
+          <mat-error *ngIf="form.get('category_id')?.hasError('required')">
+            Catégorie requise
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Libellé -->
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Libellé *</mat-label>
+        <input matInput formControlName="libelle" placeholder="Titre de la formation">
+        <mat-icon matPrefix>title</mat-icon>
+        <mat-error *ngIf="form.get('libelle')?.hasError('required')">
+          Libellé requis
+        </mat-error>
+      </mat-form-field>
+
+      <!-- Description -->
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="3" formControlName="description" placeholder="Description de la formation"></textarea>
+        <mat-icon matPrefix>notes</mat-icon>
+      </mat-form-field>
+
+      <!-- Dates -->
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half">
+          <mat-label>Date début</mat-label>
+          <input matInput [matDatepicker]="dp1" formControlName="date_debut">
+          <mat-datepicker-toggle matSuffix [for]="dp1"></mat-datepicker-toggle>
+          <mat-datepicker #dp1></mat-datepicker>
+          <mat-icon matPrefix>event</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half">
+          <mat-label>Date fin</mat-label>
+          <input matInput [matDatepicker]="dp2" formControlName="date_fin">
+          <mat-datepicker-toggle matSuffix [for]="dp2"></mat-datepicker-toggle>
+          <mat-datepicker #dp2></mat-datepicker>
+          <mat-icon matPrefix>event</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Statut -->
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Statut</mat-label>
+        <mat-select formControlName="status">
+          <mat-option *ngFor="let s of statusOptions" [value]="s.value">
+            {{ s.label }}
+          </mat-option>
+        </mat-select>
+        <mat-icon matPrefix>flag</mat-icon>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button (click)="close()">
+      <mat-icon>close</mat-icon>
+      Annuler
+    </button>
+    <button mat-flat-button color="primary" (click)="save()" [disabled]="saving || form.invalid">
+      <mat-spinner *ngIf="saving" diameter="18"></mat-spinner>
+      <mat-icon *ngIf="!saving">save</mat-icon>
+      <span>{{ saving ? 'Enregistrement...' : 'Enregistrer' }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>
