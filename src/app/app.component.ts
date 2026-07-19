@@ -5,11 +5,12 @@ import { ConnectivityServiceService } from './shared/services/connectivity/conne
 import { Location } from '@angular/common';
 import { SHARED_IMPORTS } from './shared/shared-imports';
 import { SpinnerComponent } from './shared/spinner/spinner.component';
+import { ToastrComponent } from './shared/components/toastr/toastr.component';
 import printJS from 'print-js';
 
 @Component({
   selector: 'app-root',
-  imports: [SHARED_IMPORTS, SpinnerComponent],
+  imports: [SHARED_IMPORTS, SpinnerComponent, ToastrComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })

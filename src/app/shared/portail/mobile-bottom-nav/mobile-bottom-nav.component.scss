@@ -1,14 +1,21 @@
 @use "sass:color";
 
-$primary: #ff6b35;
-$secondary: #f77f00;
-$sky-blue: #0ea5e9;
-$dark-blue: #1e3a5f;
-$gray-100: #f3f4f6;
-$gray-400: #9ca3af;
-$gray-600: #4b5563;
-$gray-800: #1f2937;
-$white: #ffffff;
+// Charte officielle
+$orange-50:  #FFF5EE;
+$orange-100: #FFE5D6;
+$orange-300: #FFAB7D;
+$orange-500: #FF6B35;
+$orange-700: #C9491A;
+
+$primary:   $orange-500;
+$secondary: $orange-700;
+$sky-blue:  $orange-500;  // alias retro-compat
+$dark-blue: $orange-700;
+$gray-100:  #FAFAF7;
+$gray-400:  #888780;
+$gray-600:  #4a4944;
+$gray-800:  #2A2A2A;
+$white:     #FFFFFF;
 
 // Floating Messaging Button
 .floating-message-btn {

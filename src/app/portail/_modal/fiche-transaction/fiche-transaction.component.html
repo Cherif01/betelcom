@@ -25,6 +25,9 @@
             </span>
           </div>
         </div>
+        <div class="logo-center">
+          <img src="public/logo.png" alt="Logo" class="header-logo" />
+        </div>
         <div class="fiche-title-zone">
           <h1 class="fiche-title">FICHE DE TRANSACTION</h1>
           <div class="title-underline"></div>
@@ -37,8 +40,8 @@
         <!-- Infos principales -->
         <div class="info-grid">
           <div class="info-item">
-            <span class="info-label">Paye a</span>
-            <span class="info-value highlight">{{ transaction.payeA }}</span>
+            <span class="info-label">Paye par</span>
+            <span class="info-value highlight">DAF</span>
           </div>
           <div class="info-item">
             <span class="info-label">Date</span>
@@ -60,12 +63,16 @@
             <span class="total-label">MONTANT TOTAL</span>
             <span class="total-value">{{ formatMontant(transaction.totalMontant) }} {{ transaction.devise }}</span>
           </div>
+          <div class="montant-lettres">
+            <span class="lettres-label">Montant en lettres :</span>
+            <div class="lettres-zone"></div>
+          </div>
         </div>
 
         <!-- Tableau des demandes -->
         <div class="demandes-section">
           <h3 class="section-title">Demandes concernees</h3>
-          <table class="demandes-table">
+          <table class="demandes-table" [class.compact]="isCompactMode()">
             <thead>
               <tr>
                 <th class="col-num">#</th>
@@ -87,6 +94,30 @@
 
         <!-- Separateur -->
         <div class="section-divider"></div>
+
+        <!-- Bandeau d'authenticité (lignes argent transparentes) -->
+        <div class="authenticity-band" aria-hidden="true">
+          <svg class="auth-lines" viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="fx-silver" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#94a3b8" stop-opacity="0" />
+                <stop offset="0.15" stop-color="#94a3b8" stop-opacity="0.35" />
+                <stop offset="0.5" stop-color="#64748b" stop-opacity="0.55" />
+                <stop offset="0.85" stop-color="#94a3b8" stop-opacity="0.35" />
+                <stop offset="1" stop-color="#94a3b8" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M0,14 Q150,4 300,14 T600,14 T900,14 T1200,14" stroke="url(#fx-silver)" stroke-width="0.7" fill="none" />
+            <path d="M0,22 Q150,32 300,22 T600,22 T900,22 T1200,22" stroke="url(#fx-silver)" stroke-width="0.6" fill="none" />
+            <path d="M0,38 Q150,28 300,38 T600,38 T900,38 T1200,38" stroke="url(#fx-silver)" stroke-width="0.6" fill="none" />
+            <path d="M0,46 Q150,56 300,46 T600,46 T900,46 T1200,46" stroke="url(#fx-silver)" stroke-width="0.7" fill="none" />
+          </svg>
+          <span class="auth-label">
+            <span class="auth-mark">◆</span>
+            <span class="auth-text">Document authentique · Vérifié</span>
+            <span class="auth-mark">◆</span>
+          </span>
+        </div>
 
         <!-- Signatures en tableau -->
         <div class="signatures-section">
@@ -117,7 +148,7 @@
         <div class="beneficiaire-section">
           <div class="benef-info">
             <span class="benef-label">Recu par</span>
-            <span class="benef-name">{{ transaction.beneficiaire }}</span>
+            <span class="benef-name">Service de Comptabilite</span>
             <span class="benef-date">Le {{ transaction.dateBeneficiaire }}</span>
           </div>
           <div class="benef-sig">

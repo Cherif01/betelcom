@@ -1,0 +1,305 @@
+<div class="achats-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Achats</h1>
+      <p class="page-subtitle">Gérer les bons de commande</p>
+    </div>
+    <button class="btn-primary" (click)="openForm()" [disabled]="loading">
+      <mat-icon>add</mat-icon>
+      <span>Nouvelle commande</span>
+    </button>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="search-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher une commande..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+      />
+    </div>
+    <div class="filter-box">
+      <select [(ngModel)]="filterStatus" (change)="onFilterStatus()">
+        <option value="">Tous les statuts</option>
+        <option value="en_attente">En attente</option>
+        <option value="partiellement_recu">Partiellement reçu</option>
+        <option value="recu">Reçu</option>
+        <option value="annule">Annulé</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Achats Table -->
+  <div class="table-container" *ngIf="!loading">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Fournisseur</th>
+          <th>Date</th>
+          <th>Montant total</th>
+          <th>Statut</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let achat of filteredAchats">
+          <td><strong>{{ achat.reference }}</strong></td>
+          <td>{{ achat.fournisseur.name }}</td>
+          <td>{{ achat.date_achat | date: 'dd/MM/yyyy' }}</td>
+          <td><strong>{{ achat.total | number: '1.0-0' }} GNF</strong></td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(achat.status)">
+              {{ getStatusLabel(achat.status) }}
+            </span>
+          </td>
+          <td class="actions-column">
+            <button class="btn-icon" (click)="viewDetails(achat)" title="Voir les détails">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button class="btn-icon" *ngIf="achat.status === 'en_attente'" (click)="editAchat(achat)" title="Modifier">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button class="btn-icon btn-danger" *ngIf="achat.status === 'en_attente'" (click)="deleteAchat(achat)" title="Supprimer">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredAchats.length === 0">
+          <td colspan="6" class="no-data">
+            <mat-icon>inbox</mat-icon>
+            <p>Aucune commande trouvée</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-content modal-xlarge" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEditMode ? 'Modifier la commande' : 'Nouvelle commande' }}</h2>
+        <button class="btn-close" (click)="closeForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="achatForm" (ngSubmit)="saveAchat()">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fournisseur_id">Fournisseur <span class="required">*</span></label>
+              <select
+                id="fournisseur_id"
+                formControlName="fournisseur_id"
+                [class.error]="achatForm.get('fournisseur_id')?.invalid && achatForm.get('fournisseur_id')?.touched"
+              >
+                <option value="">Sélectionner un fournisseur</option>
+                <option *ngFor="let fournisseur of fournisseurs" [value]="fournisseur.id">
+                  {{ fournisseur.name }}
+                </option>
+              </select>
+              <span class="error-message" *ngIf="achatForm.get('fournisseur_id')?.invalid && achatForm.get('fournisseur_id')?.touched">
+                Le fournisseur est obligatoire
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="date_achat">Date <span class="required">*</span></label>
+              <input
+                type="date"
+                id="date_achat"
+                formControlName="date_achat"
+                [class.error]="achatForm.get('date_achat')?.invalid && achatForm.get('date_achat')?.touched"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea
+              id="notes"
+              formControlName="notes"
+              placeholder="Notes ou commentaires..."
+              rows="2"
+            ></textarea>
+          </div>
+
+          <!-- Details Section -->
+          <div class="details-section">
+            <div class="section-header">
+              <h3>Articles commandés</h3>
+              <button type="button" class="btn-secondary" (click)="addDetailLine()">
+                <mat-icon>add</mat-icon>
+                Ajouter un article
+              </button>
+            </div>
+
+            <div class="details-table-container" formArrayName="details">
+              <table class="details-table">
+                <thead>
+                  <tr>
+                    <th style="width: 35%">Produit</th>
+                    <th style="width: 15%">Quantité</th>
+                    <th style="width: 15%">Prix unitaire</th>
+                    <th style="width: 15%">Unité</th>
+                    <th style="width: 15%">Total</th>
+                    <th style="width: 5%"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let detail of details.controls; let i = index" [formGroupName]="i">
+                    <td>
+                      <select formControlName="product_id" (change)="onProductChange(i)" [class.error]="detail.get('product_id')?.invalid && detail.get('product_id')?.touched">
+                        <option value="">Sélectionner un produit</option>
+                        <option *ngFor="let product of products" [value]="product.id">
+                          {{ product.name }} ({{ product.reference }})
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        formControlName="quantite"
+                        placeholder="Qté"
+                        min="1"
+                        [class.error]="detail.get('quantite')?.invalid && detail.get('quantite')?.touched"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        formControlName="prix_unitaire"
+                        placeholder="Prix"
+                        [appFormatNumber]="'number'"
+                        [class.error]="detail.get('prix_unitaire')?.invalid && detail.get('prix_unitaire')?.touched"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        formControlName="unite"
+                        placeholder="Unité"
+                        readonly
+                      />
+                    </td>
+                    <td>
+                      <strong>{{ calculateDetailTotal(detail) | number: '1.0-0' }} GNF</strong>
+                    </td>
+                    <td>
+                      <button type="button" class="btn-icon btn-danger" (click)="removeDetailLine(i)" title="Supprimer">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="details.length === 0">
+                    <td colspan="6" class="no-data">
+                      <p>Aucun article ajouté</p>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot *ngIf="details.length > 0">
+                  <tr>
+                    <td colspan="4" class="text-right"><strong>Total:</strong></td>
+                    <td colspan="2"><strong>{{ calculateTotal() | number: '1.0-0' }} GNF</strong></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="achatForm.invalid || details.length === 0 || loading">
+            <span *ngIf="!loading">{{ isEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div class="modal-overlay" *ngIf="showDetails" (click)="closeDetails()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Détails de la commande {{ selectedAchat?.reference }}</h2>
+        <button class="btn-close" (click)="closeDetails()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body" *ngIf="selectedAchat">
+        <div class="details-info">
+          <div class="info-row">
+            <span class="label">Fournisseur:</span>
+            <span class="value">{{ selectedAchat.fournisseur.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Date:</span>
+            <span class="value">{{ selectedAchat.date_achat | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Statut:</span>
+            <span class="value">
+              <span class="status-badge" [ngClass]="getStatusClass(selectedAchat.status)">
+                {{ getStatusLabel(selectedAchat.status) }}
+              </span>
+            </span>
+          </div>
+          <div class="info-row" *ngIf="selectedAchat.notes">
+            <span class="label">Notes:</span>
+            <span class="value">{{ selectedAchat.notes }}</span>
+          </div>
+        </div>
+
+        <h3 class="section-title">Articles commandés</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Quantité</th>
+              <th>Prix unitaire</th>
+              <th>Unité</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let detail of selectedAchat.details">
+              <td>{{ detail.product?.name }}</td>
+              <td>{{ detail.quantite }}</td>
+              <td>{{ detail.prix_unitaire | number: '1.0-0' }} GNF</td>
+              <td>{{ detail.unite }}</td>
+              <td><strong>{{ (detail.quantite * detail.prix_unitaire) | number: '1.0-0' }} GNF</strong></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-right"><strong>Total:</strong></td>
+              <td><strong>{{ selectedAchat.total | number: '1.0-0' }} GNF</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeDetails()">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

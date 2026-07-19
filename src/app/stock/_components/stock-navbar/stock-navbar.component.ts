@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { Router, RouterModule } from '@angular/router';
 import { PublicServiceService } from '../../../shared/services/public/public-service.service';
-import { StockCategory, StockCategoryService } from '../../_services/stock-category.service';
+import { ActiveStockService } from '../../_services/stock-category-context.service';
 
 @Component({
   selector: 'app-stock-navbar',
@@ -24,8 +24,9 @@ import { StockCategory, StockCategoryService } from '../../_services/stock-categ
 })
 export class StockNavbarComponent {
   @Input() isSidebarOpen = true;
-  @Input() selectedCategory: StockCategory | null = null;
+  @Input() category: ActiveStockService | null = null;
   @Output() toggleSidebar = new EventEmitter<void>();
+  @Output() changeCategory = new EventEmitter<void>();
 
   userName = 'Utilisateur';
   userRole = 'Employé';
@@ -33,8 +34,7 @@ export class StockNavbarComponent {
 
   constructor(
     private router: Router,
-    private service: PublicServiceService,
-    private categoryService: StockCategoryService
+    private service: PublicServiceService
   ) {
     this.loadUserData();
   }
@@ -62,14 +62,13 @@ export class StockNavbarComponent {
     this.toggleSidebar.emit();
   }
 
+  onChangeCategory() {
+    this.changeCategory.emit();
+  }
+
   logout() {
     localStorage.clear();
     sessionStorage.clear();
     this.router.navigate(['/home']);
-  }
-
-  changeCategory() {
-    this.categoryService.clearSelection();
-    this.router.navigate(['/stock/categories']);
   }
 }

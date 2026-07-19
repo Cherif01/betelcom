@@ -9,26 +9,23 @@
         <span class="hamburger-line"></span>
       </button>
 
-      <div class="brand">
+      <button
+        type="button"
+        class="brand"
+        [class.brand-themed]="!!category"
+        (click)="onChangeCategory()"
+        [title]="category ? 'Changer de service de stock' : ''">
         <div class="brand-logo-wrapper">
           <div class="brand-logo-fallback">
-            <mat-icon>inventory</mat-icon>
+            <mat-icon>{{ category?.palette?.icon || 'inventory' }}</mat-icon>
           </div>
         </div>
         <div class="brand-text">
-          <span class="brand-name">Gestion de Stock</span>
-          <span class="brand-subtitle">Inventaire & Suivi</span>
+          <span class="brand-tag">Service de stock</span>
+          <span class="brand-name">{{ category?.libelle || 'Sélectionner un service' }}</span>
         </div>
-      </div>
-
-      <!-- Category Badge -->
-      <div class="category-badge" *ngIf="selectedCategory" (click)="changeCategory()" [style.--category-color]="selectedCategory.color">
-        <div class="category-icon">
-          <mat-icon>{{ selectedCategory.icon }}</mat-icon>
-        </div>
-        <span class="category-name">{{ selectedCategory.name }}</span>
-        <mat-icon class="change-icon">swap_horiz</mat-icon>
-      </div>
+        <mat-icon *ngIf="category" class="brand-swap">swap_horiz</mat-icon>
+      </button>
     </div>
 
     <!-- Center Section - Search -->

@@ -1,89 +1,148 @@
-<div class="login-container">
-  <!-- Bulles animées orange & bleu -->
-  <div class="bubbles-bg">
-    <span class="bubble bubble-1"></span>
-    <span class="bubble bubble-2"></span>
-    <span class="bubble bubble-3"></span>
-    <span class="bubble bubble-4"></span>
-    <span class="bubble bubble-5"></span>
-    <span class="bubble bubble-6"></span>
-    <span class="bubble bubble-7"></span>
-    <span class="bubble bubble-8"></span>
-    <span class="bubble bubble-9"></span>
-    <span class="bubble bubble-10"></span>
+<div class="auth-page">
+  <!-- Background : bulles transparentes animées -->
+  <div class="auth-bg" aria-hidden="true">
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+    <span class="bubble b4"></span>
+    <span class="bubble b5"></span>
+    <span class="bubble b6"></span>
+    <span class="bubble b7"></span>
+    <span class="bubble b8"></span>
+    <span class="bubble b9"></span>
+    <span class="bubble b10"></span>
+    <span class="bg-grid"></span>
   </div>
 
-  <!-- Carte login -->
-  <div class="login-card mat-elevation-z6">
-    <!-- Logo / Titre -->
-    <div class="logo-entreprise text-center mb-3">
-      <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" alt="Logo" class="logo" />
-      <h2 class="title">Bienvenue</h2>
-      <p class="subtitle">
-        Connectez-vous pour <span class="highlight">demarrer votre journee</span>
-      </p>
-    </div>
+  <main class="auth-center">
+    <!-- Card de connexion centrée -->
+    <section
+      class="auth-card"
+      (mousemove)="onCardMouseMove($event)"
+      (mouseleave)="onCardMouseLeave()"
+    >
+      <!-- Reflet dynamique suivant la souris -->
+      <span class="card-glow" aria-hidden="true"></span>
 
-    <!-- Formulaire -->
-    <form [formGroup]="formLogin" (ngSubmit)="onSubmit()">
-      <!-- Telephone -->
-      <mat-form-field appearance="outline">
-        <mat-label>Téléphone</mat-label>
-        <mat-icon matTextPrefix class="input-icon">phone</mat-icon>
-        <input
-          #telephoneInput
-          type="tel"
-          formControlName="telephone"
-          matInput
-          placeholder="Ex: 620123456"
-          autocomplete="tel"
-          (keydown.enter)="onEnterPress('telephone')" />
-        <mat-error *ngIf="formLogin.get('telephone')?.hasError('required')">
-          Le numéro est requis
-        </mat-error>
-        <mat-error *ngIf="formLogin.get('telephone')?.hasError('minlength')">
-          Minimum 9 chiffres
-        </mat-error>
-      </mat-form-field>
+      <!-- Brand mark centré -->
+      <a routerLink="/home" class="brand-mark">
+        <span class="brand-logo">
+          <img src="logo.png" alt="SGRH" onerror="this.style.display='none'" />
+        </span>
+        <span class="brand-name">SGRH</span>
+        <span class="brand-tag">Human Resources OS</span>
+      </a>
 
-      <!-- Mot de passe -->
-      <mat-form-field appearance="outline">
-        <mat-label>Mot de passe</mat-label>
-        <mat-icon matTextPrefix class="input-icon">lock</mat-icon>
-        <input
-          #passwordInput
-          [type]="hidePassword ? 'password' : 'text'"
-          formControlName="password"
-          matInput
-          placeholder="Entrez votre mot de passe"
-          autocomplete="current-password"
-          (keydown.enter)="onEnterPress('password')" />
-        <button type="button" mat-icon-button matTextSuffix (click)="hidePassword = !hidePassword" tabindex="-1">
-          <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+      <!-- Head -->
+      <header class="form-head">
+        <h2>Connexion à votre espace</h2>
+        <p>Entrez vos identifiants pour accéder à votre tableau de bord.</p>
+      </header>
+
+      <!-- Form -->
+      <form [formGroup]="formLogin" (ngSubmit)="onSubmit()" class="form">
+        <!-- Téléphone -->
+        <mat-form-field appearance="outline" class="field">
+          <mat-label>Téléphone</mat-label>
+          <mat-icon matPrefix class="input-icon">phone_iphone</mat-icon>
+          <input
+            #telephoneInput
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="9"
+            formControlName="telephone"
+            matInput
+            placeholder="Ex : 620123456"
+            autocomplete="tel"
+            (keypress)="onlyNumbers($event)"
+            (paste)="onPasteNumbers($event)"
+            (keydown.enter)="onEnterPress('telephone')"
+          />
+          <mat-error *ngIf="formLogin.get('telephone')?.hasError('required')">
+            Le numéro est requis
+          </mat-error>
+          <mat-error *ngIf="formLogin.get('telephone')?.hasError('minlength')">
+            Minimum 9 chiffres
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Mot de passe -->
+        <mat-form-field appearance="outline" class="field">
+          <mat-label>Mot de passe</mat-label>
+          <mat-icon matPrefix class="input-icon">lock</mat-icon>
+          <input
+            #passwordInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            matInput
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            (keydown.enter)="onEnterPress('password')"
+          />
+          <button
+            type="button"
+            mat-icon-button
+            matSuffix
+            (click)="hidePassword = !hidePassword"
+            tabindex="-1"
+            [attr.aria-label]="hidePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="formLogin.get('password')?.hasError('required')">
+            Le mot de passe est requis
+          </mat-error>
+          <mat-error *ngIf="formLogin.get('password')?.hasError('minlength')">
+            Minimum 4 caractères
+          </mat-error>
+        </mat-form-field>
+
+        <div class="form-helpers">
+          <label class="remember">
+            <input type="checkbox" />
+            <span>Se souvenir de moi</span>
+          </label>
+          <a href="tel:+224626370138" class="link link-muted">
+            Mot de passe oublié&nbsp;?
+          </a>
+        </div>
+
+        <!-- CTA -->
+        <button type="submit" class="btn-cta" [disabled]="loading">
+          <mat-spinner *ngIf="loading" diameter="20" strokeWidth="3"></mat-spinner>
+          <ng-container *ngIf="!loading">
+            <span>Se connecter</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </ng-container>
         </button>
-        <mat-error *ngIf="formLogin.get('password')?.hasError('required')">
-          Le mot de passe est requis
-        </mat-error>
-        <mat-error *ngIf="formLogin.get('password')?.hasError('minlength')">
-          Minimum 4 caractères
-        </mat-error>
-      </mat-form-field>
+      </form>
 
-      <!-- Bouton -->
-      <button type="submit" class="btn-login" [disabled]="loading">
-        <mat-spinner *ngIf="loading" diameter="22"></mat-spinner>
-        <ng-container *ngIf="!loading">
-          <mat-icon class="btn-icon">login</mat-icon>
-          <span>Se connecter</span>
-        </ng-container>
-      </button>
-    </form>
+      <!-- Foot -->
+      <footer class="form-foot">
+        <p>
+          Pas encore de compte ?
+          <a href="tel:+224626370138" class="link">Demander un accès</a>
+        </p>
 
-    <!-- Footer -->
-    <div class="login-footer text-center mt-3">
-      <p class="text-muted small">
-        Vous n'avez pas de compte ? <a href="tel:+224626370138" class="link">Creer un compte</a>
-      </p>
-    </div>
-  </div>
+        <!-- Badge Made in Guinea -->
+        <div class="made-in-guinea" title="Fièrement conçu en Guinée">
+          <span class="gn-flag" aria-hidden="true">
+            <span class="gn-stripe gn-red"></span>
+            <span class="gn-stripe gn-yellow"></span>
+            <span class="gn-stripe gn-green"></span>
+          </span>
+          <span class="mig-text">
+            <small>Fièrement</small>
+            <strong>Made in Guinea 🇬🇳</strong>
+          </span>
+        </div>
+
+        <div class="trust-line">
+          <mat-icon>verified_user</mat-icon>
+          <span>Session sécurisée · Chiffrement TLS</span>
+        </div>
+      </footer>
+    </section>
+  </main>
 </div>

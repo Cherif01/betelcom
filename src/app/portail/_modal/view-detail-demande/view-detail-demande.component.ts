@@ -71,14 +71,33 @@ export class ViewDetailDemandeComponent implements OnInit {
     });
   }
 
+  // Normalise un libellé de service (uppercase, sans accents, trim, "SERVICE " retiré)
+  private normalizeServiceName(label: any): string {
+    return (label || '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toUpperCase()
+      .trim()
+      .replace(/^SERVICE\s+/, '')
+      .replace(/\s+/g, ' ');
+  }
+
   // Vérifier si l'utilisateur est du service actuel
+  // Correspond par ID OU par libellé normalisé (tolérant accents/casse/préfixe SERVICE)
   isCurrentServiceMine(): boolean {
-    if (!this.currentUser?.services || !this.data.currentService?.id) {
-      return false;
-    }
-    return this.currentUser.services.some(
-      (srv: any) => srv.id === this.data.currentService.id
-    );
+    const services = this.currentUser?.services;
+    const current = this.data?.currentService;
+    if (!services || !current) return false;
+
+    const currentId = current.id;
+    const currentName = this.normalizeServiceName(current.libelle);
+
+    return services.some((srv: any) => {
+      if (currentId && srv.id === currentId) return true;
+      const name = this.normalizeServiceName(srv.libelle);
+      return !!name && name === currentName;
+    });
   }
 
   // Vérifier si l'utilisateur est admin
@@ -91,7 +110,7 @@ export class ViewDetailDemandeComponent implements OnInit {
   isServiceAchat(): boolean {
     if (!this.currentUser?.services) return false;
     return this.currentUser.services.some(
-      (srv: any) => srv.libelle?.toUpperCase() === 'SERVICE ACHAT'
+      (srv: any) => this.normalizeServiceName(srv.libelle) === 'ACHAT'
     );
   }
 
@@ -100,16 +119,21 @@ export class ViewDetailDemandeComponent implements OnInit {
     return this.data.currentService?.status || '';
   }
 
-  // Peut valider
+  // Peut valider — accessible à tout acteur du process dont le service est le
+  // service courant de la demande, tant que la demande n'a pas déjà été traitée.
   canValidate(): boolean {
     if (!this.userLoaded) return false;
-    const result = this.isCurrentServiceMine() && this.getLastStatus() === 'en attente';
-    console.log('canValidate check:', {
-      isCurrentServiceMine: this.isCurrentServiceMine(),
-      lastStatus: this.getLastStatus(),
-      result
-    });
-    return result;
+    if (!this.isCurrentServiceMine()) return false;
+
+    const status = this.getLastStatus().toString().trim().toLowerCase();
+    const alreadyProcessed = [
+      'accepter', 'accepte', 'accepté',
+      'valider', 'valide', 'validé',
+      'rejeter', 'rejete', 'rejeté',
+      'paye', 'payé',
+      'termine', 'terminé',
+    ];
+    return !alreadyProcessed.includes(status);
   }
 
   // Peut modifier (service ACHAT seulement)
@@ -119,16 +143,15 @@ export class ViewDetailDemandeComponent implements OnInit {
       this.isServiceAchat() &&
       this.data.status === 'soumis' &&
       this.data.type_demande === 'ACHAT' &&
-      this.isCurrentServiceMine() &&
-      this.getLastStatus() === 'en attente'
+      this.canValidate()
     );
   }
 
   // Peut envoyer
   canSend(): boolean {
     if (!this.userLoaded) return false;
-    const status = this.getLastStatus();
-    return this.isCurrentServiceMine() && status === 'accepter';
+    const status = (this.getLastStatus() || '').toString().trim().toLowerCase();
+    return this.isCurrentServiceMine() && (status === 'accepter' || status === 'accepté' || status === 'accepte');
   }
 
   ngOnInit(): void {

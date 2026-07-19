@@ -18,82 +18,85 @@ export class HomeComponent implements OnInit {
   _USER_AUTH_: any = null;
   nbService: any = 0;
 
-  // Expertise Items
-  expertiseItems = [
+  // Features
+  features = [
     {
-      icon: 'engineering',
-      title: 'Équipe Qualifiée',
-      description: 'Ingénieurs et techniciens certifiés avec plus de 10 ans d\'expérience terrain.',
-      stat: '50+',
-      statLabel: 'Experts',
+      icon: 'people',
+      title: 'Gestion du Personnel',
+      description: 'Gérez les informations de vos employés, leurs contrats et leurs documents administratifs.',
     },
     {
-      icon: 'precision_manufacturing',
-      title: 'Équipements Modernes',
-      description: 'Parc matériel de dernière génération pour des interventions précises et efficaces.',
-      stat: '100%',
-      statLabel: 'Équipé',
-    },
-    {
-      icon: 'verified',
-      title: 'Qualité Certifiée',
-      description: 'Respect des normes internationales et certifications de qualité.',
-      stat: 'ISO',
-      statLabel: 'Certifié',
+      icon: 'event_available',
+      title: 'Congés & Absences',
+      description: 'Suivi des congés, permissions et absences avec un système de validation intégré.',
     },
     {
       icon: 'schedule',
-      title: 'Délais Respectés',
-      description: 'Engagement sur les délais de livraison avec un suivi rigoureux des projets.',
-      stat: '98%',
-      statLabel: 'À temps',
+      title: 'Pointage & Présences',
+      description: 'Contrôle des présences et gestion du temps de travail de vos équipes.',
     },
     {
-      icon: 'support_agent',
-      title: 'Support 24/7',
-      description: 'Équipe de maintenance disponible en permanence pour vos urgences.',
-      stat: '24h',
-      statLabel: 'Réponse',
+      icon: 'payments',
+      title: 'Paie & Bulletins',
+      description: 'Génération automatique des bulletins de paie et gestion des éléments variables.',
+    },
+    {
+      icon: 'school',
+      title: 'Formations',
+      description: 'Planification et suivi des formations pour le développement des compétences.',
+    },
+    {
+      icon: 'analytics',
+      title: 'Tableaux de bord',
+      description: 'Statistiques et indicateurs RH pour un pilotage efficace de vos ressources.',
     },
   ];
 
-  // Recent Projects
-  recentProjects = [
+  // Portail Features
+  portailFeatures = [
     {
-      title: 'Backbone Fibre Conakry',
-      description: 'Déploiement de 120km de fibre optique pour le réseau backbone urbain.',
-      type: 'fiber',
-      typeLabel: 'Fibre Optique',
-      icon: 'cable',
-      location: 'Conakry',
-      year: '2024',
+      title: 'Demandes de congés',
+      description: 'Soumettez vos demandes de congés et suivez leur validation en temps réel.',
     },
     {
-      title: 'Sites 4G/5G Orange',
-      description: 'Installation de 35 pylônes télécom pour le déploiement 4G/5G.',
-      type: 'tower',
-      typeLabel: 'Pylônes',
-      icon: 'cell_tower',
-      location: 'Guinée',
-      year: '2024',
+      title: 'Consultation des bulletins',
+      description: 'Accédez à vos bulletins de paie et téléchargez-les à tout moment.',
     },
     {
-      title: 'Data Center Kaloum',
-      description: 'Construction du bâtiment technique et infrastructure électrique.',
-      type: 'btp',
-      typeLabel: 'BTP',
-      icon: 'domain',
-      location: 'Kaloum',
-      year: '2023',
+      title: 'Informations personnelles',
+      description: 'Consultez et mettez à jour vos informations personnelles et professionnelles.',
     },
     {
-      title: 'Réseau FTTH Kipé',
-      description: 'Câblage fibre optique pour 2000 foyers en zone résidentielle.',
-      type: 'fiber',
-      typeLabel: 'Fibre Optique',
-      icon: 'router',
-      location: 'Ratoma',
-      year: '2024',
+      title: 'Historique des demandes',
+      description: 'Retrouvez l\'historique complet de toutes vos demandes et leur statut.',
+    },
+  ];
+
+  // Modules
+  modules = [
+    {
+      icon: 'dashboard',
+      title: 'Administration',
+      description: 'Gestion complète du système RH',
+      color: 'blue',
+    },
+    {
+      icon: 'verified_user',
+      title: 'Portail Validation',
+      description: 'Espace personnel employé',
+      color: 'green',
+    },
+    {
+      icon: 'folder',
+      title: 'Gestion de Projets',
+      description: 'Suivi des projets et tâches',
+      color: 'orange',
+    },
+    {
+      icon: 'inventory',
+      title: 'Gestion de Stock',
+      description: 'Inventaire et mouvements',
+      color: 'blue',
     },
   ];
 

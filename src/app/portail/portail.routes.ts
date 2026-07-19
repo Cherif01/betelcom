@@ -11,6 +11,7 @@ import { MonProfilComponent } from './_pages/mon-profil/mon-profil.component';
 import { FicheEmployerComponent } from './_pages/fiche-employer/fiche-employer.component';
 import { MonProfilCompletComponent } from './_pages/mon-profil-complet/mon-profil-complet.component';
 import { RechercheEmployerComponent } from './_pages/recherche-employer/recherche-employer.component';
+import { PaiementFactureComponent } from './_pages/paiement-facture/paiement-facture.component';
 
 export const PORTAIL_ROUTES: Routes = [
   {
@@ -65,5 +66,9 @@ export const PORTAIL_ROUTES: Routes = [
   {
     path: 'mon-profil-complet',
     component: MonProfilCompletComponent,
+  },
+  {
+    path: 'paiement-facture',
+    component: PaiementFactureComponent,
   },
 ];

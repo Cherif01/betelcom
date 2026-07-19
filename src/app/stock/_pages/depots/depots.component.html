@@ -1,0 +1,415 @@
+<div class="depots-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Dépôts</h1>
+      <p class="page-subtitle">Gérer les dépôts de stockage</p>
+    </div>
+    <button class="btn-primary" (click)="openForm()" [disabled]="loading">
+      <mat-icon>add</mat-icon>
+      <span>Nouveau dépôt</span>
+    </button>
+  </div>
+
+  <!-- Search + view toggle -->
+  <div class="search-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher un dépôt..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+      />
+    </div>
+
+    <div class="view-toggle" role="tablist" aria-label="Mode d'affichage">
+      <button
+        type="button"
+        class="view-btn"
+        [class.active]="viewMode === 'grid'"
+        (click)="setViewMode('grid')"
+        role="tab"
+        [attr.aria-selected]="viewMode === 'grid'"
+        title="Vue carte"
+      >
+        <mat-icon>grid_view</mat-icon>
+        <span>Cartes</span>
+      </button>
+      <button
+        type="button"
+        class="view-btn"
+        [class.active]="viewMode === 'list'"
+        (click)="setViewMode('list')"
+        role="tab"
+        [attr.aria-selected]="viewMode === 'list'"
+        title="Vue liste"
+      >
+        <mat-icon>view_list</mat-icon>
+        <span>Liste</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Depots Grid -->
+  <div class="depots-grid" *ngIf="!loading && viewMode === 'grid'">
+    <div class="depot-card" *ngFor="let depot of filteredDepots" [class.inactive]="!depot.status">
+      <!-- Card Header with Icon -->
+      <div class="card-header">
+        <div class="depot-icon">
+          <mat-icon>warehouse</mat-icon>
+        </div>
+        <div class="status-badge" [class.active]="depot.status" [class.inactive]="!depot.status">
+          <mat-icon>{{ depot.status ? 'check_circle' : 'cancel' }}</mat-icon>
+          <span>{{ depot.status ? 'Actif' : 'Inactif' }}</span>
+        </div>
+      </div>
+
+      <!-- Card Body -->
+      <div class="card-body">
+        <div class="depot-reference">{{ depot.reference }}</div>
+        <h3 class="depot-name">{{ depot.name }}</h3>
+
+        <div class="depot-info">
+          <div class="info-item">
+            <mat-icon>location_on</mat-icon>
+            <div class="info-content">
+              <span class="label">Localisation</span>
+              <span class="value">{{ depot.localisation }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>person</mat-icon>
+            <div class="info-content">
+              <span class="label">Responsable</span>
+              <span class="value" *ngIf="depot.responsable">
+                {{ depot.responsable.firstname }} {{ depot.responsable.lastname }}
+              </span>
+              <span class="value text-muted" *ngIf="!depot.responsable">Non assigné</span>
+            </div>
+          </div>
+
+          <div class="info-item" *ngIf="depot.capacite_max">
+            <mat-icon>straighten</mat-icon>
+            <div class="info-content">
+              <span class="label">Capacité maximale</span>
+              <span class="value">{{ depot.capacite_max }} m³</span>
+            </div>
+          </div>
+
+          <div class="info-item" *ngIf="depot.description">
+            <mat-icon>description</mat-icon>
+            <div class="info-content">
+              <span class="label">Description</span>
+              <span class="value description-text">{{ depot.description }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Footer Actions -->
+      <div class="card-footer">
+        <button class="action-btn view" (click)="viewStock(depot)" title="Voir le stock" aria-label="Voir le stock">
+          <mat-icon>inventory</mat-icon>
+          <span>Stock</span>
+        </button>
+        <button class="action-btn edit" (click)="editDepot(depot)" title="Modifier" aria-label="Modifier">
+          <mat-icon>edit</mat-icon>
+          <span>Modifier</span>
+        </button>
+        <button class="action-btn toggle" (click)="toggleStatus(depot)" [title]="depot.status ? 'Désactiver' : 'Activer'" [attr.aria-label]="depot.status ? 'Désactiver' : 'Activer'">
+          <mat-icon>{{ depot.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+          <span>{{ depot.status ? 'Désactiver' : 'Activer' }}</span>
+        </button>
+        <button class="action-btn delete" (click)="deleteDepot(depot)" title="Supprimer" aria-label="Supprimer">
+          <mat-icon>delete</mat-icon>
+          <span>Supprimer</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredDepots.length === 0" class="no-data">
+      <mat-icon>inbox</mat-icon>
+      <p>Aucun dépôt trouvé</p>
+      <button class="btn-primary" (click)="openForm()">
+        <mat-icon>add</mat-icon>
+        <span>Créer un dépôt</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Depots List (Table) -->
+  <div class="depots-list" *ngIf="!loading && viewMode === 'list'">
+    <ng-container *ngIf="filteredDepots.length; else listEmpty">
+      <div class="table-wrapper">
+        <table class="depots-table">
+          <thead>
+            <tr>
+              <th class="col-ref">Référence</th>
+              <th class="col-name">Dépôt</th>
+              <th class="col-loc">Localisation</th>
+              <th class="col-resp">Responsable</th>
+              <th class="col-cap">Capacité</th>
+              <th class="col-status">Statut</th>
+              <th class="col-actions" aria-label="Actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let depot of filteredDepots"
+              [class.row-inactive]="!depot.status"
+            >
+              <td class="col-ref">
+                <span class="ref-pill">{{ depot.reference }}</span>
+              </td>
+              <td class="col-name">
+                <div class="name-cell">
+                  <span class="name-icon">
+                    <mat-icon>warehouse</mat-icon>
+                  </span>
+                  <div class="name-text">
+                    <strong>{{ depot.name }}</strong>
+                    <small *ngIf="depot.description">{{ depot.description }}</small>
+                  </div>
+                </div>
+              </td>
+              <td class="col-loc">
+                <span class="cell-with-icon">
+                  <mat-icon>location_on</mat-icon>
+                  {{ depot.localisation }}
+                </span>
+              </td>
+              <td class="col-resp">
+                <ng-container *ngIf="depot.responsable; else noResp">
+                  <span class="cell-with-icon">
+                    <mat-icon>person</mat-icon>
+                    {{ depot.responsable.firstname }} {{ depot.responsable.lastname }}
+                  </span>
+                </ng-container>
+                <ng-template #noResp>
+                  <span class="muted">Non assigné</span>
+                </ng-template>
+              </td>
+              <td class="col-cap">
+                <ng-container *ngIf="depot.capacite_max; else noCap">
+                  {{ depot.capacite_max }} m³
+                </ng-container>
+                <ng-template #noCap>
+                  <span class="muted">—</span>
+                </ng-template>
+              </td>
+              <td class="col-status">
+                <span
+                  class="status-pill"
+                  [class.active]="depot.status"
+                  [class.inactive]="!depot.status"
+                >
+                  <span class="dot"></span>
+                  {{ depot.status ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+              <td class="col-actions">
+                <div class="row-actions">
+                  <button
+                    type="button"
+                    class="icon-btn view"
+                    (click)="viewStock(depot)"
+                    title="Voir le stock"
+                    aria-label="Voir le stock"
+                  >
+                    <mat-icon>inventory</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn edit"
+                    (click)="editDepot(depot)"
+                    title="Modifier"
+                    aria-label="Modifier"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn toggle"
+                    (click)="toggleStatus(depot)"
+                    [title]="depot.status ? 'Désactiver' : 'Activer'"
+                    [attr.aria-label]="depot.status ? 'Désactiver' : 'Activer'"
+                  >
+                    <mat-icon>{{ depot.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn delete"
+                    (click)="deleteDepot(depot)"
+                    title="Supprimer"
+                    aria-label="Supprimer"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+
+    <ng-template #listEmpty>
+      <div class="no-data">
+        <mat-icon>inbox</mat-icon>
+        <p>Aucun dépôt trouvé</p>
+        <button class="btn-primary" (click)="openForm()">
+          <mat-icon>add</mat-icon>
+          <span>Créer un dépôt</span>
+        </button>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEditMode ? 'Modifier le dépôt' : 'Nouveau dépôt' }}</h2>
+        <button class="btn-close" (click)="closeForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="depotForm" (ngSubmit)="saveDepot()">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reference">Référence</label>
+              <input
+                type="text"
+                id="reference"
+                formControlName="reference"
+                placeholder="Générée automatiquement si vide"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="name">Nom <span class="required">*</span></label>
+              <input
+                type="text"
+                id="name"
+                formControlName="name"
+                placeholder="Nom du dépôt"
+                [class.error]="depotForm.get('name')?.invalid && depotForm.get('name')?.touched"
+              />
+              <span class="error-message" *ngIf="depotForm.get('name')?.invalid && depotForm.get('name')?.touched">
+                Le nom est obligatoire (min 2 caractères)
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="localisation">Localisation <span class="required">*</span></label>
+            <input
+              type="text"
+              id="localisation"
+              formControlName="localisation"
+              placeholder="Adresse ou emplacement du dépôt"
+              [class.error]="depotForm.get('localisation')?.invalid && depotForm.get('localisation')?.touched"
+            />
+            <span class="error-message" *ngIf="depotForm.get('localisation')?.invalid && depotForm.get('localisation')?.touched">
+              La localisation est obligatoire
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              formControlName="description"
+              placeholder="Description du dépôt..."
+              rows="3"
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="responsable_id">Responsable</label>
+              <div class="searchable-select">
+                <div class="select-input-wrapper">
+                  <input
+                    type="text"
+                    class="select-search-input"
+                    [(ngModel)]="userSearchTerm"
+                    [ngModelOptions]="{standalone: true}"
+                    (input)="onUserSearch()"
+                    (focus)="toggleUserDropdown()"
+                    placeholder="Rechercher un responsable..."
+                  />
+                  <button
+                    type="button"
+                    class="clear-btn"
+                    *ngIf="userSearchTerm"
+                    (click)="clearUserSelection()"
+                    title="Effacer"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="dropdown-toggle-btn"
+                    (click)="toggleUserDropdown()"
+                  >
+                    <mat-icon>{{ showUserDropdown ? 'expand_less' : 'expand_more' }}</mat-icon>
+                  </button>
+                </div>
+
+                <div class="dropdown-list" *ngIf="showUserDropdown">
+                  <div class="dropdown-item" *ngFor="let user of filteredUsers" (click)="selectUser(user)">
+                    <div class="user-info">
+                      <mat-icon>person</mat-icon>
+                      <div class="user-details">
+                        <span class="user-name">{{ user.firstname }} {{ user.lastname }}</span>
+                        <span class="user-email" *ngIf="user.email">{{ user.email }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="dropdown-item no-results" *ngIf="filteredUsers.length === 0">
+                    <mat-icon>search_off</mat-icon>
+                    <span>Aucun utilisateur trouvé</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="capacite_max">Capacité maximale</label>
+              <input
+                type="number"
+                id="capacite_max"
+                formControlName="capacite_max"
+                placeholder="Capacité en m³ ou unités"
+                min="1"
+                [class.error]="depotForm.get('capacite_max')?.invalid && depotForm.get('capacite_max')?.touched"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="depotForm.invalid || loading">
+            <span *ngIf="!loading">{{ isEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

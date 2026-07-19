@@ -1,0 +1,358 @@
+<div class="mouvements-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Mouvements de stock</h1>
+      <p class="page-subtitle">Gérer les transferts et consommations</p>
+    </div>
+    <button class="btn-primary" (click)="openForm()" [disabled]="loading">
+      <mat-icon>add</mat-icon>
+      <span>Nouveau mouvement</span>
+    </button>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="search-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher un mouvement..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+      />
+    </div>
+    <div class="filter-box">
+      <select [(ngModel)]="filterType" (change)="onFilterChange()">
+        <option value="">Tous les types</option>
+        <option value="transfert">Transfert</option>
+        <option value="consommation">Consommation</option>
+      </select>
+    </div>
+    <div class="filter-box">
+      <select [(ngModel)]="filterStatus" (change)="onFilterChange()">
+        <option value="">Tous les statuts</option>
+        <option value="en_attente">En attente</option>
+        <option value="valide">Validé</option>
+        <option value="annule">Annulé</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Mouvements Table -->
+  <div class="table-container" *ngIf="!loading">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Type</th>
+          <th>Dépôt source</th>
+          <th>Dépôt destination</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let mouvement of filteredMouvements">
+          <td><strong>{{ mouvement.reference }}</strong></td>
+          <td>
+            <span class="type-badge" [class.type-transfert]="mouvement.type === 'transfert'" [class.type-consommation]="mouvement.type === 'consommation'">
+              {{ getTypeLabel(mouvement.type) }}
+            </span>
+          </td>
+          <td>{{ mouvement.depotSource.name }}</td>
+          <td>
+            <span *ngIf="mouvement.depotDestination">{{ mouvement.depotDestination.name }}</span>
+            <span *ngIf="!mouvement.depotDestination && mouvement.motif" class="text-muted">{{ mouvement.motif }}</span>
+          </td>
+          <td>{{ mouvement.date_mouvement | date: 'dd/MM/yyyy' }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(mouvement.status)">
+              {{ getStatusLabel(mouvement.status) }}
+            </span>
+          </td>
+          <td class="actions-column">
+            <button class="btn-icon" (click)="viewDetails(mouvement)" title="Voir les détails">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button class="btn-icon" *ngIf="mouvement.status === 'en_attente'" (click)="editMouvement(mouvement)" title="Modifier">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button class="btn-icon btn-success" *ngIf="mouvement.status === 'en_attente'" (click)="validateMouvement(mouvement)" title="Valider">
+              <mat-icon>check_circle</mat-icon>
+            </button>
+            <button class="btn-icon btn-warning" *ngIf="mouvement.status === 'en_attente'" (click)="cancelMouvement(mouvement)" title="Annuler">
+              <mat-icon>cancel</mat-icon>
+            </button>
+            <button class="btn-icon btn-danger" *ngIf="mouvement.status === 'en_attente'" (click)="deleteMouvement(mouvement)" title="Supprimer">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredMouvements.length === 0">
+          <td colspan="7" class="no-data">
+            <mat-icon>inbox</mat-icon>
+            <p>Aucun mouvement trouvé</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-content modal-xlarge" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEditMode ? 'Modifier le mouvement' : 'Nouveau mouvement' }}</h2>
+        <button class="btn-close" (click)="closeForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="mouvementForm" (ngSubmit)="saveMouvement()">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="type">Type <span class="required">*</span></label>
+              <select
+                id="type"
+                formControlName="type"
+                [class.error]="mouvementForm.get('type')?.invalid && mouvementForm.get('type')?.touched"
+              >
+                <option value="transfert">Transfert</option>
+                <option value="consommation">Consommation</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="depot_source_id">Dépôt source <span class="required">*</span></label>
+              <select
+                id="depot_source_id"
+                formControlName="depot_source_id"
+                [class.error]="mouvementForm.get('depot_source_id')?.invalid && mouvementForm.get('depot_source_id')?.touched"
+              >
+                <option value="">Sélectionner un dépôt</option>
+                <option *ngFor="let depot of depots" [value]="depot.id">
+                  {{ depot.name }} - {{ depot.localisation }}
+                </option>
+              </select>
+              <span class="error-message" *ngIf="mouvementForm.get('depot_source_id')?.invalid && mouvementForm.get('depot_source_id')?.touched">
+                Le dépôt source est obligatoire
+              </span>
+            </div>
+
+            <div class="form-group" *ngIf="mouvementForm.get('type')?.value === 'transfert'">
+              <label for="depot_destination_id">Dépôt destination <span class="required">*</span></label>
+              <select
+                id="depot_destination_id"
+                formControlName="depot_destination_id"
+                [class.error]="mouvementForm.get('depot_destination_id')?.invalid && mouvementForm.get('depot_destination_id')?.touched"
+              >
+                <option value="">Sélectionner un dépôt</option>
+                <option *ngFor="let depot of depots" [value]="depot.id">
+                  {{ depot.name }} - {{ depot.localisation }}
+                </option>
+              </select>
+              <span class="error-message" *ngIf="mouvementForm.get('depot_destination_id')?.invalid && mouvementForm.get('depot_destination_id')?.touched">
+                Le dépôt destination est obligatoire
+              </span>
+            </div>
+
+            <div class="form-group" *ngIf="mouvementForm.get('type')?.value === 'consommation'">
+              <label for="motif">Motif <span class="required">*</span></label>
+              <input
+                type="text"
+                id="motif"
+                formControlName="motif"
+                placeholder="Ex: Production, Maintenance..."
+                [class.error]="mouvementForm.get('motif')?.invalid && mouvementForm.get('motif')?.touched"
+              />
+              <span class="error-message" *ngIf="mouvementForm.get('motif')?.invalid && mouvementForm.get('motif')?.touched">
+                Le motif est obligatoire
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="date_mouvement">Date <span class="required">*</span></label>
+              <input
+                type="date"
+                id="date_mouvement"
+                formControlName="date_mouvement"
+                [class.error]="mouvementForm.get('date_mouvement')?.invalid && mouvementForm.get('date_mouvement')?.touched"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea
+              id="notes"
+              formControlName="notes"
+              placeholder="Notes ou commentaires..."
+              rows="2"
+            ></textarea>
+          </div>
+
+          <!-- Details Section -->
+          <div class="details-section">
+            <div class="section-header">
+              <h3>Produits</h3>
+              <div class="header-actions">
+                <button type="button" class="btn-scan" (click)="openScanner()" title="Scanner un QR code">
+                  <mat-icon>qr_code_scanner</mat-icon>
+                  Scanner
+                </button>
+                <button type="button" class="btn-secondary" (click)="addDetailLine()">
+                  <mat-icon>add</mat-icon>
+                  Ajouter un produit
+                </button>
+              </div>
+            </div>
+
+            <div class="details-table-container" formArrayName="details">
+              <table class="details-table">
+                <thead>
+                  <tr>
+                    <th style="width: 60%">Produit</th>
+                    <th style="width: 30%">Quantité</th>
+                    <th style="width: 10%"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let detail of details.controls; let i = index" [formGroupName]="i">
+                    <td>
+                      <select formControlName="product_id" [class.error]="detail.get('product_id')?.invalid && detail.get('product_id')?.touched">
+                        <option value="">Sélectionner un produit</option>
+                        <option *ngFor="let product of products" [value]="product.id">
+                          {{ product.name }} ({{ product.reference }})
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        formControlName="quantite"
+                        placeholder="Quantité"
+                        min="1"
+                        [class.error]="detail.get('quantite')?.invalid && detail.get('quantite')?.touched"
+                      />
+                    </td>
+                    <td>
+                      <button type="button" class="btn-icon btn-danger" (click)="removeDetailLine(i)" title="Supprimer">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="details.length === 0">
+                    <td colspan="3" class="no-data">
+                      <p>Aucun produit ajouté</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="mouvementForm.invalid || details.length === 0 || loading">
+            <span *ngIf="!loading">{{ isEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div class="modal-overlay" *ngIf="showDetails" (click)="closeDetails()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Détails du mouvement {{ selectedMouvement?.reference }}</h2>
+        <button class="btn-close" (click)="closeDetails()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body" *ngIf="selectedMouvement">
+        <div class="details-info">
+          <div class="info-row">
+            <span class="label">Type:</span>
+            <span class="value">
+              <span class="type-badge" [class.type-transfert]="selectedMouvement.type === 'transfert'" [class.type-consommation]="selectedMouvement.type === 'consommation'">
+                {{ getTypeLabel(selectedMouvement.type) }}
+              </span>
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="label">Dépôt source:</span>
+            <span class="value">{{ selectedMouvement.depotSource.name }}</span>
+          </div>
+          <div class="info-row" *ngIf="selectedMouvement.depotDestination">
+            <span class="label">Dépôt destination:</span>
+            <span class="value">{{ selectedMouvement.depotDestination.name }}</span>
+          </div>
+          <div class="info-row" *ngIf="selectedMouvement.motif">
+            <span class="label">Motif:</span>
+            <span class="value">{{ selectedMouvement.motif }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Date:</span>
+            <span class="value">{{ selectedMouvement.date_mouvement | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Statut:</span>
+            <span class="value">
+              <span class="status-badge" [ngClass]="getStatusClass(selectedMouvement.status)">
+                {{ getStatusLabel(selectedMouvement.status) }}
+              </span>
+            </span>
+          </div>
+          <div class="info-row" *ngIf="selectedMouvement.notes">
+            <span class="label">Notes:</span>
+            <span class="value">{{ selectedMouvement.notes }}</span>
+          </div>
+        </div>
+
+        <h3 class="section-title">Produits</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Quantité</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let detail of selectedMouvement.details">
+              <td>{{ detail.product?.name }} ({{ detail.product?.reference }})</td>
+              <td>{{ detail.quantite }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeDetails()">
+          Fermer
+        </button>
+        <button type="button" class="btn-success" *ngIf="selectedMouvement && selectedMouvement.status === 'en_attente'" (click)="validateMouvement(selectedMouvement); closeDetails()">
+          <mat-icon>check_circle</mat-icon>
+          Valider
+        </button>
+        <button type="button" class="btn-warning" *ngIf="selectedMouvement && selectedMouvement.status === 'en_attente'" (click)="cancelMouvement(selectedMouvement); closeDetails()">
+          <mat-icon>cancel</mat-icon>
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

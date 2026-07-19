@@ -1,0 +1,244 @@
+<div class="fournisseurs-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Fournisseurs</h1>
+      <p class="page-subtitle">Gérer les fournisseurs</p>
+    </div>
+    <button class="btn-primary" (click)="openForm()" [disabled]="loading">
+      <mat-icon>add</mat-icon>
+      <span>Nouveau fournisseur</span>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher un fournisseur..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+      />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Fournisseurs Table -->
+  <div class="table-container" *ngIf="!loading">
+    <table class="data-table" *ngIf="filteredFournisseurs.length > 0">
+      <thead>
+        <tr>
+          <th>Photo</th>
+          <th>Nom</th>
+          <th>Téléphone</th>
+          <th>Email</th>
+          <th>Localisation</th>
+          <th>Adresse</th>
+          <th>Statut</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let fournisseur of filteredFournisseurs">
+          <td>
+            <div class="avatar-cell">
+              <img *ngIf="fournisseur.avatar" [src]="fournisseur.avatar" [alt]="fournisseur.name" />
+              <mat-icon *ngIf="!fournisseur.avatar">store</mat-icon>
+            </div>
+          </td>
+          <td>
+            <span class="fournisseur-name-text">{{ fournisseur.name }}</span>
+          </td>
+          <td>
+            <div class="info-cell">
+              <mat-icon>phone</mat-icon>
+              <span>{{ fournisseur.telephone || '-' }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="info-cell" *ngIf="fournisseur.email">
+              <mat-icon>email</mat-icon>
+              <span>{{ fournisseur.email }}</span>
+            </div>
+            <span class="text-muted" *ngIf="!fournisseur.email">-</span>
+          </td>
+          <td>
+            <div class="info-cell" *ngIf="fournisseur.ville || fournisseur.pays">
+              <mat-icon>location_on</mat-icon>
+              <span>
+                <ng-container *ngIf="fournisseur.ville">{{ fournisseur.ville }}</ng-container>
+                <ng-container *ngIf="fournisseur.ville && fournisseur.pays">, </ng-container>
+                <ng-container *ngIf="fournisseur.pays">{{ fournisseur.pays }}</ng-container>
+              </span>
+            </div>
+            <span class="text-muted" *ngIf="!fournisseur.ville && !fournisseur.pays">-</span>
+          </td>
+          <td>
+            <span class="adresse-text" *ngIf="fournisseur.adresse">{{ fournisseur.adresse }}</span>
+            <span class="text-muted" *ngIf="!fournisseur.adresse">-</span>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="fournisseur.status" [class.inactive]="!fournisseur.status">
+              <mat-icon>{{ fournisseur.status ? 'check_circle' : 'cancel' }}</mat-icon>
+              <span>{{ fournisseur.status ? 'Actif' : 'Inactif' }}</span>
+            </span>
+          </td>
+          <td class="actions-col">
+            <div class="table-actions">
+              <button class="action-btn edit" (click)="editFournisseur(fournisseur)" title="Modifier">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button class="action-btn toggle" (click)="toggleStatus(fournisseur)" title="Changer le statut">
+                <mat-icon>{{ fournisseur.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+              </button>
+              <button class="action-btn delete" (click)="deleteFournisseur(fournisseur)" title="Supprimer">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="filteredFournisseurs.length === 0" class="no-data">
+      <mat-icon>inbox</mat-icon>
+      <p>Aucun fournisseur trouvé</p>
+    </div>
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isEditMode ? 'Modifier le fournisseur' : 'Nouveau fournisseur' }}</h2>
+        <button class="btn-close" (click)="closeForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="fournisseurForm" (ngSubmit)="saveFournisseur()">
+        <div class="modal-body">
+          <!-- Avatar Upload -->
+          <div class="form-group avatar-upload">
+            <label>Photo du fournisseur</label>
+            <div class="avatar-preview">
+              <div class="preview-container">
+                <img *ngIf="avatarPreview" [src]="avatarPreview" alt="Avatar" />
+                <mat-icon *ngIf="!avatarPreview">store</mat-icon>
+              </div>
+              <div class="upload-actions">
+                <input
+                  type="file"
+                  #avatarInput
+                  accept="image/*"
+                  (change)="onAvatarSelect($event)"
+                  style="display: none"
+                />
+                <button type="button" class="btn-secondary" (click)="avatarInput.click()">
+                  <mat-icon>upload</mat-icon>
+                  Choisir une image
+                </button>
+                <button type="button" class="btn-secondary" *ngIf="avatarPreview" (click)="removeAvatar()">
+                  <mat-icon>delete</mat-icon>
+                  Supprimer
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Nom <span class="required">*</span></label>
+              <input
+                type="text"
+                id="name"
+                formControlName="name"
+                placeholder="Nom du fournisseur"
+                [class.error]="fournisseurForm.get('name')?.invalid && fournisseurForm.get('name')?.touched"
+              />
+              <span class="error-message" *ngIf="fournisseurForm.get('name')?.invalid && fournisseurForm.get('name')?.touched">
+                Le nom est obligatoire (min 2 caractères)
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="telephone">Téléphone <span class="required">*</span></label>
+              <input
+                type="text"
+                id="telephone"
+                formControlName="telephone"
+                placeholder="Ex: +33 1 23 45 67 89"
+                [class.error]="fournisseurForm.get('telephone')?.invalid && fournisseurForm.get('telephone')?.touched"
+              />
+              <span class="error-message" *ngIf="fournisseurForm.get('telephone')?.invalid && fournisseurForm.get('telephone')?.touched">
+                Le téléphone est obligatoire
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              placeholder="contact@fournisseur.com"
+              [class.error]="fournisseurForm.get('email')?.invalid && fournisseurForm.get('email')?.touched"
+            />
+            <span class="error-message" *ngIf="fournisseurForm.get('email')?.invalid && fournisseurForm.get('email')?.touched">
+              Email invalide
+            </span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ville">Ville</label>
+              <input
+                type="text"
+                id="ville"
+                formControlName="ville"
+                placeholder="Ville"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="pays">Pays</label>
+              <input
+                type="text"
+                id="pays"
+                formControlName="pays"
+                placeholder="Pays"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="adresse">Adresse</label>
+            <textarea
+              id="adresse"
+              formControlName="adresse"
+              placeholder="Adresse complète..."
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="fournisseurForm.invalid || loading">
+            <span *ngIf="!loading">{{ isEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

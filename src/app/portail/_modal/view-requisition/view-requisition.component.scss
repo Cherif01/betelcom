@@ -4,10 +4,10 @@
 // ============================================
 
 // Variables - Seulement bleu et orange
-$primary-blue: #2563eb;
-$light-blue: #dbeafe;
-$accent-orange: #f97316;
-$light-orange: #ffedd5;
+$primary-blue: #FF6B35;
+$light-blue: #FFE5D6;
+$accent-orange: #FF6B35;
+$light-orange: #FFE5D6;
 $gray-50: #f9fafb;
 $gray-100: #f3f4f6;
 $gray-200: #e5e7eb;
@@ -690,11 +690,11 @@ $white: #ffffff;
 
     // Bouton Envoyer
     &.btn-send {
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      background: linear-gradient(135deg, #FF6B35, #C9491A);
       color: $white;
 
       &:hover:not(:disabled) {
-        background: linear-gradient(135deg, #0284c7, #0369a1);
+        background: linear-gradient(135deg, #C9491A, #C9491A);
       }
     }
 
@@ -752,6 +752,143 @@ $white: #ffffff;
       width: 18px;
       height: 18px;
     }
+  }
+}
+
+// ============================================
+// BADGE COUNT (dans le header)
+// ============================================
+.badge-count {
+  background: rgba(255, 255, 255, 0.2);
+  color: $white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+// ============================================
+// FACTURE CARD (pour affichage multiple)
+// ============================================
+.facture-card {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px dashed $gray-300;
+
+  &:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+}
+
+// ============================================
+// FACTURE SEPARATOR
+// ============================================
+.facture-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 24px;
+
+  .separator-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, $gray-300, transparent);
+  }
+
+  .separator-text {
+    font-size: 12px;
+    font-weight: 600;
+    color: $primary-blue;
+    background: $light-blue;
+    padding: 4px 12px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+}
+
+// ============================================
+// GLOBAL TOTAL BANNER
+// ============================================
+.global-total-banner {
+  margin: 24px;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, $primary-blue 0%, #1d4ed8 100%);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+
+  .total-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .total-label {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .total-value {
+    font-size: 24px;
+    font-weight: 900;
+    color: $white;
+    letter-spacing: 1px;
+  }
+}
+
+// ============================================
+// EMPTY STATE
+// ============================================
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: $gray-300;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: $gray-600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: $gray-500;
+  }
+}
+
+// ============================================
+// VALIDATIONS TABLE COMPACT
+// ============================================
+.validations-table.compact {
+  thead tr th {
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+
+  tbody .validation-row td {
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+
+  .col-signature {
+    display: none; // Hide signature column in compact mode
   }
 }
 

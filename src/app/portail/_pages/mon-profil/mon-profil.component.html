@@ -5,155 +5,392 @@
     <p>Chargement du profil...</p>
   </div>
 
-  <!-- Profile Card -->
-  <div class="profile-card" *ngIf="!loading && currentUser">
-    <!-- Cover & Avatar -->
-    <div class="profile-cover">
-      <div class="cover-pattern"></div>
-    </div>
+  <!-- Profile Content -->
+  <div class="profile-container" *ngIf="!loading && currentUser">
 
-    <div class="profile-avatar-wrapper">
-      <div class="avatar-container">
-        <img *ngIf="imagePreview" [src]="imagePreview" alt="Photo de profil" class="avatar-img">
-        <span *ngIf="!imagePreview" class="avatar-initials">{{ getInitials() }}</span>
-        <label class="avatar-edit-btn" matTooltip="Changer la photo">
-          <mat-icon>camera_alt</mat-icon>
-          <input type="file" accept="image/*" (change)="onFileChange($event)" hidden>
-        </label>
+    <!-- Compact Header -->
+    <div class="profile-header">
+      <div class="header-left">
+        <div class="avatar-wrapper">
+          <div class="avatar">
+            <img *ngIf="imagePreview" [src]="imagePreview" alt="Photo">
+            <span *ngIf="!imagePreview" class="initials">{{ getInitials() }}</span>
+          </div>
+          <label class="avatar-edit" matTooltip="Changer la photo">
+            <mat-icon>photo_camera</mat-icon>
+            <input type="file" accept="image/*" (change)="onFileChange($event)" hidden>
+          </label>
+          <span class="status-dot"></span>
+        </div>
+        <div class="user-info">
+          <h1>{{ currentUser.name }}</h1>
+          <span class="role-badge">
+            <mat-icon>verified_user</mat-icon>
+            {{ getRoleName() }}
+          </span>
+          <p class="email">{{ currentUser.email }}</p>
+        </div>
       </div>
-      <div class="online-indicator"></div>
-    </div>
-
-    <!-- User Identity -->
-    <div class="profile-identity">
-      <h1 class="user-name">{{ currentUser.name }}</h1>
-      <div class="user-role-badge">
-        <mat-icon>verified</mat-icon>
-        <span>{{ getRoleName() }}</span>
-      </div>
-    </div>
-
-    <!-- Quick Stats -->
-    <div class="profile-stats">
-      <div class="stat-item">
-        <mat-icon>business</mat-icon>
-        <div class="stat-content">
+      <div class="header-stats">
+        <div class="stat">
           <span class="stat-value">{{ getServiceName() }}</span>
           <span class="stat-label">Service</span>
         </div>
-      </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <mat-icon>event</mat-icon>
-        <div class="stat-content">
-          <span class="stat-value">{{ currentUser.created_at | date:'MMM yyyy' }}</span>
+        <div class="stat">
+          <span class="stat-value">{{ formatDate(currentUser.created_at, 'short') }}</span>
           <span class="stat-label">Membre depuis</span>
         </div>
       </div>
-      <div class="stat-divider"></div>
-      <div class="stat-item">
-        <mat-icon>check_circle</mat-icon>
-        <div class="stat-content">
-          <span class="stat-value status-active">Actif</span>
-          <span class="stat-label">Statut</span>
-        </div>
-      </div>
     </div>
 
-    <!-- Info Sections -->
-    <div class="profile-sections">
-      <!-- Personal Info -->
-      <div class="info-section">
-        <div class="section-header">
-          <mat-icon>person</mat-icon>
-          <h3>Informations Personnelles</h3>
-        </div>
-        <div class="info-grid">
-          <div class="info-item">
-            <div class="info-icon">
-              <mat-icon>badge</mat-icon>
-            </div>
-            <div class="info-content">
-              <span class="info-label">Nom complet</span>
-              <span class="info-value">{{ currentUser.name || '-' }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <div class="info-icon">
-              <mat-icon>email</mat-icon>
-            </div>
-            <div class="info-content">
-              <span class="info-label">Email</span>
-              <span class="info-value">{{ currentUser.email || '-' }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <div class="info-icon">
-              <mat-icon>phone</mat-icon>
-            </div>
-            <div class="info-content">
-              <span class="info-label">Téléphone</span>
-              <span class="info-value">{{ currentUser.telephone || '-' }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <div class="info-icon">
-              <mat-icon>location_on</mat-icon>
-            </div>
-            <div class="info-content">
-              <span class="info-label">Adresse</span>
-              <span class="info-value">{{ currentUser.adresse || '-' }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- Tabs Card -->
+    <div class="tabs-container">
+      <mat-tab-group [(selectedIndex)]="activeTab" animationDuration="150ms">
 
-      <!-- Professional Info -->
-      <div class="info-section">
-        <div class="section-header">
-          <mat-icon>work</mat-icon>
-          <h3>Informations Professionnelles</h3>
-        </div>
-        <div class="info-grid">
-          <div class="info-item">
-            <div class="info-icon professional">
-              <mat-icon>admin_panel_settings</mat-icon>
+        <!-- Tab 1: Mon Profil -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>person</mat-icon>
+            <span class="tab-label">Profil</span>
+          </ng-template>
+
+          <div class="tab-body">
+            <div class="info-cards">
+              <!-- Personal Info Card -->
+              <div class="info-card">
+                <div class="card-header">
+                  <mat-icon>account_circle</mat-icon>
+                  <h3>Informations personnelles</h3>
+                </div>
+                <div class="card-body">
+                  <div class="info-row">
+                    <mat-icon>badge</mat-icon>
+                    <div>
+                      <label>Nom complet</label>
+                      <span>{{ currentUser.name || '-' }}</span>
+                    </div>
+                  </div>
+                  <div class="info-row">
+                    <mat-icon>email</mat-icon>
+                    <div>
+                      <label>Email</label>
+                      <span>{{ currentUser.email || '-' }}</span>
+                    </div>
+                  </div>
+                  <div class="info-row">
+                    <mat-icon>phone</mat-icon>
+                    <div>
+                      <label>Téléphone</label>
+                      <span>{{ currentUser.telephone || '-' }}</span>
+                    </div>
+                  </div>
+                  <div class="info-row">
+                    <mat-icon>location_on</mat-icon>
+                    <div>
+                      <label>Adresse</label>
+                      <span>{{ currentUser.adresse || '-' }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Professional Info Card -->
+              <div class="info-card">
+                <div class="card-header">
+                  <mat-icon>work</mat-icon>
+                  <h3>Informations professionnelles</h3>
+                </div>
+                <div class="card-body">
+                  <div class="info-row">
+                    <mat-icon>admin_panel_settings</mat-icon>
+                    <div>
+                      <label>Rôle</label>
+                      <span>{{ getRoleName() }}</span>
+                    </div>
+                  </div>
+                  <div class="info-row">
+                    <mat-icon>domain</mat-icon>
+                    <div>
+                      <label>Service(s)</label>
+                      <span>{{ getServiceName() }}</span>
+                    </div>
+                  </div>
+                  <div class="info-row" *ngIf="currentUser.matricule">
+                    <mat-icon>assignment_ind</mat-icon>
+                    <div>
+                      <label>Matricule</label>
+                      <span>{{ currentUser.matricule }}</span>
+                    </div>
+                  </div>
+                  <div class="info-row">
+                    <mat-icon>calendar_today</mat-icon>
+                    <div>
+                      <label>Date d'inscription</label>
+                      <span>{{ formatDate(currentUser.created_at, 'full') }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="info-content">
-              <span class="info-label">Rôle</span>
-              <span class="info-value">{{ getRoleName() }}</span>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+              <button mat-flat-button color="primary" (click)="activeTab = 1">
+                <mat-icon>edit</mat-icon>
+                Modifier
+              </button>
+              <button mat-stroked-button color="warn" (click)="activeTab = 2">
+                <mat-icon>lock</mat-icon>
+                Mot de passe
+              </button>
+              <button mat-stroked-button (click)="activeTab = 3">
+                <mat-icon>draw</mat-icon>
+                Signature
+              </button>
             </div>
           </div>
-          <div class="info-item">
-            <div class="info-icon professional">
-              <mat-icon>domain</mat-icon>
-            </div>
-            <div class="info-content">
-              <span class="info-label">Service(s)</span>
-              <span class="info-value">{{ getServiceName() }}</span>
+        </mat-tab>
+
+        <!-- Tab 2: Modifier Profil -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>edit</mat-icon>
+            <span class="tab-label">Modifier</span>
+          </ng-template>
+
+          <div class="tab-body">
+            <div class="form-card">
+              <div class="card-header">
+                <mat-icon>edit_note</mat-icon>
+                <h3>Modifier mes informations</h3>
+              </div>
+
+              <form (ngSubmit)="updateProfile()" #profileForm="ngForm">
+                <div class="form-row">
+                  <div class="form-field">
+                    <label>Nom complet <span class="required">*</span></label>
+                    <mat-form-field appearance="outline">
+                      <mat-icon matPrefix>badge</mat-icon>
+                      <input matInput [(ngModel)]="currentUser.name" name="name"
+                        placeholder="Votre nom complet" required>
+                    </mat-form-field>
+                  </div>
+                  <div class="form-field">
+                    <label>Email <span class="required">*</span></label>
+                    <mat-form-field appearance="outline">
+                      <mat-icon matPrefix>email</mat-icon>
+                      <input matInput [(ngModel)]="currentUser.email" name="email"
+                        type="email" placeholder="votre@email.com" required>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label>Téléphone</label>
+                    <mat-form-field appearance="outline">
+                      <mat-icon matPrefix>phone</mat-icon>
+                      <input matInput [(ngModel)]="currentUser.telephone" name="telephone"
+                        placeholder="+224 XXX XXX XXX">
+                    </mat-form-field>
+                  </div>
+                  <div class="form-field">
+                    <label>Adresse</label>
+                    <mat-form-field appearance="outline">
+                      <mat-icon matPrefix>location_on</mat-icon>
+                      <input matInput [(ngModel)]="currentUser.adresse" name="adresse"
+                        placeholder="Votre adresse">
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-row single">
+                  <div class="form-field">
+                    <label>Rôle</label>
+                    <mat-form-field appearance="outline" class="readonly">
+                      <mat-icon matPrefix>admin_panel_settings</mat-icon>
+                      <input matInput [value]="getRoleName()" disabled>
+                      <mat-icon matSuffix>lock</mat-icon>
+                    </mat-form-field>
+                    <small class="hint">Le rôle ne peut pas être modifié</small>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button mat-flat-button color="primary" type="submit"
+                    [disabled]="profileForm.invalid || savingProfile">
+                    <mat-icon>{{ savingProfile ? 'sync' : 'save' }}</mat-icon>
+                    {{ savingProfile ? 'Enregistrement...' : 'Enregistrer' }}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-          <div class="info-item" *ngIf="currentUser.matricule">
-            <div class="info-icon professional">
-              <mat-icon>assignment_ind</mat-icon>
-            </div>
-            <div class="info-content">
-              <span class="info-label">Matricule</span>
-              <span class="info-value">{{ currentUser.matricule }}</span>
+        </mat-tab>
+
+        <!-- Tab 3: Sécurité -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>security</mat-icon>
+            <span class="tab-label">Sécurité</span>
+          </ng-template>
+
+          <div class="tab-body">
+            <div class="form-card">
+              <div class="card-header">
+                <mat-icon>lock_reset</mat-icon>
+                <h3>Changer mon mot de passe</h3>
+              </div>
+
+              <div class="alert alert-info">
+                <mat-icon>info</mat-icon>
+                <span>Vous serez déconnecté après le changement de mot de passe.</span>
+              </div>
+
+              <form #passwordForm="ngForm" (ngSubmit)="changePassword()">
+                <div class="form-row single">
+                  <div class="form-field">
+                    <label>Mot de passe actuel <span class="required">*</span></label>
+                    <mat-form-field appearance="outline">
+                      <mat-icon matPrefix>vpn_key</mat-icon>
+                      <input matInput [(ngModel)]="current_password" name="currentPassword"
+                        [type]="hideCurrentPwd ? 'password' : 'text'"
+                        placeholder="Mot de passe actuel" required>
+                      <button mat-icon-button matSuffix type="button" (click)="hideCurrentPwd = !hideCurrentPwd">
+                        <mat-icon>{{ hideCurrentPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                      </button>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-row single">
+                  <div class="form-field">
+                    <label>Nouveau mot de passe <span class="required">*</span></label>
+                    <mat-form-field appearance="outline">
+                      <mat-icon matPrefix>lock</mat-icon>
+                      <input matInput [(ngModel)]="new_password" name="newPassword"
+                        [type]="hideNewPwd ? 'password' : 'text'"
+                        placeholder="Minimum 6 caractères" minlength="6" required>
+                      <button mat-icon-button matSuffix type="button" (click)="hideNewPwd = !hideNewPwd">
+                        <mat-icon>{{ hideNewPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                      </button>
+                    </mat-form-field>
+                    <div class="password-meter" *ngIf="new_password">
+                      <div class="meter-bar" [class]="getPasswordStrength()"></div>
+                      <span [class]="getPasswordStrength()">{{ getPasswordStrengthText() }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-row single">
+                  <div class="form-field">
+                    <label>Confirmer <span class="required">*</span></label>
+                    <mat-form-field appearance="outline"
+                      [class.field-error]="new_password_confirmation && new_password !== new_password_confirmation">
+                      <mat-icon matPrefix>lock_outline</mat-icon>
+                      <input matInput [(ngModel)]="new_password_confirmation" name="confirmPassword"
+                        [type]="hideConfirmPwd ? 'password' : 'text'"
+                        placeholder="Confirmez le mot de passe" required>
+                      <button mat-icon-button matSuffix type="button" (click)="hideConfirmPwd = !hideConfirmPwd">
+                        <mat-icon>{{ hideConfirmPwd ? 'visibility_off' : 'visibility' }}</mat-icon>
+                      </button>
+                    </mat-form-field>
+                    <small class="field-message error" *ngIf="new_password_confirmation && new_password !== new_password_confirmation">
+                      <mat-icon>error</mat-icon> Les mots de passe ne correspondent pas
+                    </small>
+                    <small class="field-message success" *ngIf="new_password_confirmation && new_password === new_password_confirmation && new_password.length >= 6">
+                      <mat-icon>check_circle</mat-icon> Les mots de passe correspondent
+                    </small>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button mat-stroked-button type="button" (click)="resetPasswordFields()">
+                    <mat-icon>clear</mat-icon>
+                    Réinitialiser
+                  </button>
+                  <button mat-flat-button color="warn" type="submit"
+                    [disabled]="passwordForm.invalid || !current_password || new_password.length < 6 || new_password !== new_password_confirmation || changingPassword">
+                    <mat-icon>{{ changingPassword ? 'sync' : 'lock_reset' }}</mat-icon>
+                    {{ changingPassword ? 'Modification...' : 'Changer' }}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-          <div class="info-item">
-            <div class="info-icon professional">
-              <mat-icon>calendar_today</mat-icon>
+        </mat-tab>
+
+        <!-- Tab 4: Signature -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <mat-icon>draw</mat-icon>
+            <span class="tab-label">Signature</span>
+          </ng-template>
+
+          <div class="tab-body">
+            <div class="signature-container">
+              <!-- Preview -->
+              <div class="signature-card preview">
+                <div class="card-header">
+                  <mat-icon>visibility</mat-icon>
+                  <h3>Aperçu</h3>
+                </div>
+                <div class="signature-display" [class.has-signature]="signaturePreview">
+                  <img *ngIf="signaturePreview" [src]="signaturePreview" alt="Signature">
+                  <div *ngIf="!signaturePreview" class="no-signature">
+                    <mat-icon>gesture</mat-icon>
+                    <span>Aucune signature</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upload -->
+              <div class="signature-card upload">
+                <div class="card-header">
+                  <mat-icon>cloud_upload</mat-icon>
+                  <h3>{{ signaturePreview ? 'Modifier' : 'Ajouter' }}</h3>
+                </div>
+
+                <div class="upload-zone" [class.uploading]="uploadingSignature">
+                  <input type="file" id="sig-upload" accept="image/*"
+                    (change)="onSignatureFileChange($event)" hidden>
+
+                  <label for="sig-upload" *ngIf="!uploadingSignature">
+                    <mat-icon>add_photo_alternate</mat-icon>
+                    <span>{{ signaturePreview ? 'Changer' : 'Télécharger' }}</span>
+                    <small>PNG, JPG (max 2 Mo)</small>
+                  </label>
+
+                  <div class="uploading" *ngIf="uploadingSignature">
+                    <mat-spinner diameter="24"></mat-spinner>
+                    <span>Envoi...</span>
+                  </div>
+                </div>
+
+                <button mat-stroked-button color="warn" *ngIf="signaturePreview && !uploadingSignature"
+                  (click)="removeSignature()" class="delete-btn">
+                  <mat-icon>delete</mat-icon>
+                  Supprimer
+                </button>
+              </div>
             </div>
-            <div class="info-content">
-              <span class="info-label">Date d'inscription</span>
-              <span class="info-value">{{ currentUser.created_at | date:'dd MMMM yyyy' }}</span>
+
+            <!-- Tips -->
+            <div class="tips-card">
+              <mat-icon>tips_and_updates</mat-icon>
+              <div>
+                <strong>Conseils</strong>
+                <ul>
+                  <li>Fond blanc ou transparent</li>
+                  <li>Signature lisible et nette</li>
+                  <li>Format PNG recommandé</li>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        </mat-tab>
+
+      </mat-tab-group>
     </div>
-
   </div>
 </div>

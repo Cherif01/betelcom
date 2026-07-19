@@ -1,82 +1,27 @@
-// shared/components/spinner/spinner.component.scss
 .spinner-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(17, 24, 39, 0.85);
-  backdrop-filter: blur(8px);
+  inset: 0;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  animation: fadeIn 0.3s ease-in-out;
-
-  .spinner-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.5rem;
-    animation: slideUp 0.5s ease-out;
-  }
-
-  .spinner {
-    position: relative;
-    width: 80px;
-    height: 80px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    .spinner-circle {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      border: 4px solid transparent;
-      border-radius: 50%;
-      animation: spin 1.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
-
-      &:nth-child(1) {
-        border-top-color: #ff9800;
-        animation-delay: 0s;
-      }
-
-      &:nth-child(2) {
-        border-right-color: #f57c00;
-        animation-delay: 0.2s;
-        width: 70%;
-        height: 70%;
-      }
-
-      &:nth-child(3) {
-        border-bottom-color: #ff6f00;
-        animation-delay: 0.4s;
-        width: 50%;
-        height: 50%;
-      }
-    }
-  }
-
-  .spinner-text {
-    font-size: 2rem;
-    font-weight: 800;
-    color: white;
-    letter-spacing: 4px;
-    text-shadow: 0 0 20px rgba(255, 152, 0, 0.5);
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  .spinner-subtext {
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.8);
-    font-weight: 500;
-    animation: fadeInOut 2s ease-in-out infinite;
-  }
+  animation: spinnerFadeIn 0.15s ease-out;
+  pointer-events: all;
 }
 
-// Animations
-@keyframes fadeIn {
+.spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(99, 102, 241, 0.18);
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: spinnerRotate 0.7s linear infinite;
+  will-change: transform;
+}
+
+@keyframes spinnerFadeIn {
   from {
     opacity: 0;
   }
@@ -85,75 +30,8 @@
   }
 }
 
-@keyframes slideUp {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
+@keyframes spinnerRotate {
   to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05);
-  }
-}
-
-@keyframes fadeInOut {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-// Optimisation performance
-.spinner-overlay {
-  will-change: opacity;
-
-  .spinner-container {
-    will-change: transform;
-  }
-
-  .spinner-circle {
-    will-change: transform;
-  }
-}
-
-// Responsive
-@media (max-width: 768px) {
-  .spinner-overlay {
-    .spinner {
-      width: 60px;
-      height: 60px;
-    }
-
-    .spinner-text {
-      font-size: 1.5rem;
-    }
-
-    .spinner-subtext {
-      font-size: 0.85rem;
-    }
   }
 }

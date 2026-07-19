@@ -1,0 +1,215 @@
+<div class="af-dialog">
+  <!-- Header -->
+  <header class="af-header">
+    <div class="af-header-left">
+      <span class="af-icon-wrap">
+        <mat-icon>group_add</mat-icon>
+      </span>
+      <div class="af-titles">
+        <span class="af-eyebrow">Affectations</span>
+        <h2>{{ service.libelle }}</h2>
+        <p>
+          Gérez les responsables et gérants de ce service de stock.
+        </p>
+      </div>
+    </div>
+    <button type="button" class="af-close" (click)="close()" aria-label="Fermer">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Stats strip -->
+  <div class="af-stats">
+    <div class="af-stat">
+      <span class="af-stat-label">Total</span>
+      <span class="af-stat-value">{{ totalAffectations() }}</span>
+    </div>
+    <div class="af-stat success">
+      <span class="af-stat-label">Actives</span>
+      <span class="af-stat-value">{{ activeAffectations() }}</span>
+    </div>
+    <div class="af-stat muted">
+      <span class="af-stat-label">Utilisateurs disponibles</span>
+      <span class="af-stat-value">{{ availableUsers().length }}</span>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="af-toolbar">
+    <div class="af-search">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher par nom, email ou rôle…"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearch($event)"
+      />
+    </div>
+    <button
+      type="button"
+      class="af-cta"
+      (click)="openCreateForm()"
+      [disabled]="loading() || formOpen() || availableUsers().length === 0"
+    >
+      <mat-icon>person_add_alt</mat-icon>
+      <span>Nouvelle affectation</span>
+    </button>
+  </div>
+
+  <!-- Create / Edit form (inline) -->
+  <div class="af-form" *ngIf="formOpen()">
+    <div class="af-form-head">
+      <mat-icon>{{ editingId() ? 'edit' : 'add' }}</mat-icon>
+      <strong>{{ editingId() ? 'Modifier l\'affectation' : 'Nouvelle affectation' }}</strong>
+    </div>
+    <div class="af-form-grid">
+      <label class="af-field">
+        <span>Utilisateur</span>
+        <select
+          [ngModel]="form().user_id"
+          (ngModelChange)="updateForm('user_id', $event)"
+          [disabled]="submitting()"
+        >
+          <option [ngValue]="null">— Sélectionnez un utilisateur —</option>
+          <option *ngFor="let u of availableUsers()" [ngValue]="u.id">
+            {{ u.name }}{{ u.email ? ' · ' + u.email : '' }}
+          </option>
+        </select>
+      </label>
+
+      <label class="af-field">
+        <span>Rôle</span>
+        <div class="af-role-toggle">
+          <button
+            type="button"
+            [class.active]="form().role === 'responsable'"
+            (click)="updateForm('role', 'responsable')"
+            [disabled]="submitting()"
+          >
+            <mat-icon>verified_user</mat-icon>
+            Responsable
+          </button>
+          <button
+            type="button"
+            [class.active]="form().role === 'gerant'"
+            (click)="updateForm('role', 'gerant')"
+            [disabled]="submitting()"
+          >
+            <mat-icon>manage_accounts</mat-icon>
+            Gérant
+          </button>
+        </div>
+      </label>
+    </div>
+
+    <div class="af-form-info" *ngIf="availableUsers().length === 0 && !editingId()">
+      <mat-icon>info</mat-icon>
+      <span>Tous les utilisateurs sont déjà affectés à ce service.</span>
+    </div>
+
+    <div class="af-form-actions">
+      <button type="button" class="btn ghost" (click)="closeForm()" [disabled]="submitting()">
+        Annuler
+      </button>
+      <button
+        type="button"
+        class="btn primary"
+        (click)="submitForm()"
+        [disabled]="submitting() || !form().user_id"
+      >
+        <span class="af-spinner sm" *ngIf="submitting()"></span>
+        <mat-icon *ngIf="!submitting()">{{ editingId() ? 'save' : 'check' }}</mat-icon>
+        <span>{{ editingId() ? 'Enregistrer' : 'Affecter' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="af-body">
+    <!-- Loading -->
+    <div class="af-state" *ngIf="loading()">
+      <div class="af-spinner"></div>
+      <p>Chargement des affectations…</p>
+    </div>
+
+    <!-- Error -->
+    <div class="af-state error" *ngIf="!loading() && loadError()">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn primary" (click)="loadAll()">
+        Réessayer
+      </button>
+    </div>
+
+    <!-- Empty -->
+    <div class="af-state" *ngIf="!loading() && !loadError() && affectations().length === 0">
+      <mat-icon>group_off</mat-icon>
+      <p *ngIf="!searchTerm()">Aucune affectation pour ce service.</p>
+      <p *ngIf="searchTerm()">Aucun résultat pour « {{ searchTerm() }} ».</p>
+      <small *ngIf="!searchTerm() && !formOpen() && availableUsers().length > 0">
+        Cliquez sur « Nouvelle affectation » pour assigner un responsable ou un gérant.
+      </small>
+    </div>
+
+    <!-- List -->
+    <ul class="af-list" *ngIf="!loading() && !loadError() && affectations().length > 0">
+      <li class="af-item" *ngFor="let a of affectations()">
+        <div class="af-user">
+          <span
+            class="af-avatar"
+            [style.background]="getAvatarColor(a.user)"
+            [attr.title]="a.user.name"
+          >{{ getInitials(a.user) }}</span>
+          <div class="af-user-info">
+            <strong>{{ a.user.name || 'Utilisateur' }}</strong>
+            <small *ngIf="a.user.email">{{ a.user.email }}</small>
+            <small class="af-meta" *ngIf="a.user.telephone">
+              <mat-icon>phone</mat-icon>{{ a.user.telephone }}
+            </small>
+          </div>
+        </div>
+
+        <div class="af-role" [attr.data-role]="a.role">
+          <mat-icon>{{ a.role === 'responsable' ? 'verified_user' : 'manage_accounts' }}</mat-icon>
+          <span>{{ a.role === 'responsable' ? 'Responsable' : 'Gérant' }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="af-status"
+          [class.active]="a.status"
+          (click)="toggleStatus(a)"
+          [disabled]="togglingId() === a.id"
+          [attr.title]="a.status ? 'Désactiver' : 'Activer'"
+        >
+          <span class="dot"></span>
+          <span class="label">{{ a.status ? 'Active' : 'Inactive' }}</span>
+        </button>
+
+        <div class="af-row-actions">
+          <button
+            type="button"
+            class="row-btn"
+            (click)="openEditForm(a)"
+            [disabled]="formOpen() || togglingId() === a.id || deletingId() === a.id"
+            aria-label="Modifier le rôle"
+            title="Modifier"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            type="button"
+            class="row-btn danger"
+            (click)="remove(a)"
+            [disabled]="deletingId() === a.id || togglingId() === a.id"
+            aria-label="Supprimer"
+            title="Supprimer"
+          >
+            <span class="af-spinner sm" *ngIf="deletingId() === a.id"></span>
+            <mat-icon *ngIf="deletingId() !== a.id">delete_outline</mat-icon>
+          </button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>

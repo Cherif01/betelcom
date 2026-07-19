@@ -16,6 +16,7 @@ interface ServiceCard {
   badge?: string;
   requiresServices?: boolean;
   adminOnly?: boolean;
+  requiresStockServices?: boolean;
 }
 
 @Component({
@@ -55,7 +56,7 @@ export class ServicesHubComponent implements OnInit {
     },
     {
       id: 'sgrh',
-      title: 'SGRH',
+      title: 'Ressources Humaines',
       description:
         'Système de gestion des ressources humaines : employés, paie, congés et présences.',
       icon: 'groups',
@@ -78,7 +79,8 @@ export class ServicesHubComponent implements OnInit {
       enabled: true,
       badge: 'Actif',
       requiresServices: false,
-      adminOnly: true,
+      adminOnly: false,
+      requiresStockServices: true,
     },
     {
       id: 'projets',
@@ -142,7 +144,13 @@ export class ServicesHubComponent implements OnInit {
     this.authService.getList('auth', 'users/auth').subscribe({
       next: (res: any) => {
         if (res && res.data) {
-          this.currentUser = res.data;
+          // Préserver les stock_services du login si l'API users/auth ne les renvoie pas
+          const previousStockServices = this.currentUser?.stock_services;
+          this.currentUser = {
+            ...res.data,
+            stock_services:
+              res.data.stock_services ?? previousStockServices ?? [],
+          };
           this.userServices = res.data.services || [];
         }
         this.loading = false;
@@ -209,10 +217,12 @@ export class ServicesHubComponent implements OnInit {
     if (hasSpecialRole) {
       // Si le role_user.name contient admin, super, rh ou secrétaire, ce n'est pas un simple user
       const roleName = hasSpecialRole.toLowerCase();
-      return !roleName.includes('admin') &&
-             !roleName.includes('super') &&
-             !roleName.includes('rh') &&
-             !roleName.includes('secrétaire');
+      return (
+        !roleName.includes('admin') &&
+        !roleName.includes('super') &&
+        !roleName.includes('rh') &&
+        !roleName.includes('secrétaire')
+      );
     }
     return (
       this.effectiveRole === 'user' ||
@@ -256,14 +266,36 @@ export class ServicesHubComponent implements OnInit {
     );
   }
 
+  // Affectations de stock de l'utilisateur connecté (renvoyées par /api/auth/login)
+  private get userStockServices(): any[] {
+    const list = this.currentUser?.stock_services;
+    return Array.isArray(list) ? list : [];
+  }
+
+  // Vérifier si l'utilisateur a accès au module Stock
+  // Admin/SuperAdmin → toujours
+  // Sinon → au moins une affectation active dans stock_services
+  get hasAccessToStock(): boolean {
+    if (this.isAdmin || this.isSuperAdmin) return true;
+    return this.userStockServices.length > 0;
+  }
+
   // Afficher les applications disponibles selon le rôle
   get availableServices(): ServiceCard[] {
     // Les super_admin et admin voient toutes les apps
     if (this.isAdmin || this.isSuperAdmin) {
       return this.services;
     }
-    // Les autres utilisateurs ne voient pas les apps adminOnly
-    return this.services.filter((service) => !service.adminOnly);
+    // Filtrer :
+    //   - exclure les apps adminOnly
+    //   - exclure les apps requiresStockServices si pas d'affectation
+    return this.services.filter((service) => {
+      if (service.adminOnly) return false;
+      if (service.requiresStockServices && this.userStockServices.length === 0) {
+        return false;
+      }
+      return true;
+    });
   }
 
   // Vérifier si l'utilisateur a accès à une application spécifique
@@ -271,12 +303,17 @@ export class ServicesHubComponent implements OnInit {
     // Les super_admin ont accès à tout
     if (this.isSuperAdmin) return true;
 
-    // Pour les apps réservées aux admins (stock, projets)
+    // Pour les apps réservées aux admins
     if (service.adminOnly) {
       return this.isAdmin;
     }
 
-    // Les simples users n'ont accès qu'au portail
+    // Pour le Stock : admin OU utilisateur affecté à au moins un service de stock
+    if (service.requiresStockServices) {
+      return this.hasAccessToStock;
+    }
+
+    // Les simples users (sans affectation stock) n'ont accès qu'au portail
     if (this.isSimpleUser) {
       return service.id === 'portail';
     }
@@ -314,6 +351,18 @@ export class ServicesHubComponent implements OnInit {
       (!this.userServices || this.userServices.length === 0)
     ) {
       this.accessDeniedMessage = `Vous n'êtes affecté à aucun service. Veuillez contacter votre administrateur pour accéder au ${service.title}.`;
+      this.showAccessDenied = true;
+      return;
+    }
+
+    // Pour le Stock : non-admin doit être affecté à au moins un service de stock
+    if (
+      !this.isAdmin &&
+      !this.isSuperAdmin &&
+      service.requiresStockServices &&
+      this.userStockServices.length === 0
+    ) {
+      this.accessDeniedMessage = `Vous n'êtes affecté à aucun service de stock. Veuillez contacter votre administrateur.`;
       this.showAccessDenied = true;
       return;
     }
@@ -370,6 +419,10 @@ export class ServicesHubComponent implements OnInit {
     if (service.requiresServices) {
       return this.userServices && this.userServices.length > 0;
     }
+    // Vérifier les affectations stock
+    if (service.requiresStockServices) {
+      return this.isAdmin || this.userStockServices.length > 0;
+    }
     return true;
   }
 
@@ -387,12 +440,24 @@ export class ServicesHubComponent implements OnInit {
     if (!this.hasRoleAccessToService(service)) return true;
     // Les super_admin n'ont jamais de restrictions
     if (this.isSuperAdmin) return false;
-    // Vérifier les services assignés
-    return (
+    // Vérifier les services portail assignés
+    if (
       service.enabled &&
       service.requiresServices === true &&
       (!this.userServices || this.userServices.length === 0)
-    );
+    ) {
+      return true;
+    }
+    // Vérifier les affectations stock (sauf admin)
+    if (
+      !this.isAdmin &&
+      service.enabled &&
+      service.requiresStockServices === true &&
+      this.userStockServices.length === 0
+    ) {
+      return true;
+    }
+    return false;
   }
 
   logout(): void {

@@ -1,10 +1,12 @@
+@use "sass:color";
+
 // ============================================
 // GESTION DES PAIEMENTS - STYLES AMÉLIORÉS
 // ============================================
 
 // Variables
-$primary: #3b82f6;
-$primary-dark: #1e40af;
+$primary: #FF6B35;
+$primary-dark: #C9491A;
 $success: #10b981;
 $warning: #f59e0b;
 $danger: #ef4444;
@@ -88,7 +90,7 @@ $radius-sm: 8px;
   }
 
   &.info {
-    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    background: linear-gradient(135deg, #FFE5D6 0%, #FFE5D6 100%);
     border: 1px solid $primary;
     color: $gray-800;
 
@@ -452,6 +454,118 @@ $radius-sm: 8px;
       font-weight: 700;
       color: $success;
       margin-top: 4px;
+    }
+  }
+}
+
+// ============================================
+// FILTRE PÉRIODE
+// ============================================
+.periode-filter-card {
+  $navy: #1e3a8a;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  background: white;
+  border: 1px solid $gray-200;
+  border-radius: 12px;
+  box-shadow: $shadow;
+
+  .periode-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .periode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: white;
+      border: 1.5px solid $gray-200;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: $navy;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: $navy;
+      }
+
+      &:hover {
+        border-color: $navy;
+        background: rgba($navy, 0.05);
+      }
+
+      &.active {
+        background: $navy;
+        border-color: $navy;
+        color: white;
+        mat-icon { color: $primary; }
+      }
+    }
+  }
+
+  .periode-dates {
+    display: flex;
+    gap: 12px;
+
+    .date-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: $navy;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+
+        mat-icon {
+          font-size: 14px;
+          width: 14px;
+          height: 14px;
+          color: $primary;
+        }
+      }
+
+      input[type="date"] {
+        padding: 8px 12px;
+        border: 1.5px solid $gray-200;
+        border-radius: 8px;
+        font-size: 13px;
+        color: $navy;
+        background: white;
+        min-width: 140px;
+
+        &:focus {
+          outline: none;
+          border-color: $navy;
+          box-shadow: 0 0 0 3px rgba($navy, 0.1);
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    .periode-presets,
+    .periode-dates {
+      justify-content: center;
     }
   }
 }
@@ -925,5 +1039,425 @@ $radius-sm: 8px;
 
   .selected-type-card {
     width: 100%;
+  }
+}
+
+// ============================================
+// TABS PAIEMENT (mat-tab-group)
+// ============================================
+.paiement-container ::ng-deep .paiement-tabs {
+  .mat-mdc-tab-header {
+    background: white;
+    border-radius: $radius $radius 0 0;
+    border: 1px solid $gray-200;
+    border-bottom: none;
+  }
+
+  .mat-mdc-tab {
+    min-width: 180px;
+    height: 56px;
+    padding: 0 20px;
+  }
+
+  .mdc-tab__text-label {
+    color: $gray-600;
+    font-weight: 600;
+  }
+
+  .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+    color: $primary;
+  }
+
+  .mdc-tab-indicator__content--underline {
+    border-color: $primary !important;
+  }
+
+  .mat-mdc-tab-body-wrapper { min-height: 400px; }
+}
+
+.paiement-container .tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 8px;
+    background: $primary;
+    color: white;
+    border-radius: 11px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+.paiement-container .tab-panel {
+  padding: 20px 4px 4px;
+}
+
+// ============================================
+// STATUS FILTERS (chips desktop)
+// ============================================
+.paiement-container .status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: white;
+  border: 1px solid $gray-200;
+  border-radius: $radius;
+  box-shadow: $shadow-sm;
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: $gray-50;
+    border: 1px solid $gray-200;
+    border-radius: 20px;
+    color: $gray-600;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      opacity: 0.75;
+    }
+
+    .filter-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      background: $gray-200;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    &:hover {
+      background: $gray-100;
+      border-color: $gray-300;
+    }
+
+    &.active {
+      background: var(--chip-color, $primary);
+      border-color: var(--chip-color, $primary);
+      color: white;
+
+      mat-icon { opacity: 1; }
+
+      .filter-count {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+      }
+    }
+  }
+}
+
+// ============================================
+// STATUS FILTER SELECT (mobile / tablette)
+// ============================================
+.paiement-container .status-filter-select {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: white;
+  border: 1px solid $gray-200;
+  border-radius: $radius;
+  box-shadow: $shadow-sm;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e3a8a;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+
+    mat-icon {
+      font-size: 15px;
+      width: 15px;
+      height: 15px;
+      color: $primary;
+    }
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 100%;
+    padding: 11px 38px 11px 14px;
+    background-color: $gray-50;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231e3a8a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    border: 1.5px solid $gray-200;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e3a8a;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+    }
+  }
+}
+
+// ============================================
+// INIT STATUS BADGE (paiement initié)
+// ============================================
+.paiement-container .init-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+
+  &.status-warning {
+    background: rgba($warning, 0.1);
+    color: #b45309;
+    border-color: rgba($warning, 0.3);
+  }
+  &.status-info {
+    background: rgba(#3b82f6, 0.1);
+    color: #1e40af;
+    border-color: rgba(#3b82f6, 0.3);
+  }
+  &.status-primary {
+    background: rgba($purple, 0.1);
+    color: #6d28d9;
+    border-color: rgba($purple, 0.3);
+  }
+  &.status-danger {
+    background: rgba($danger, 0.1);
+    color: #b91c1c;
+    border-color: rgba($danger, 0.3);
+  }
+  &.status-default {
+    background: $gray-100;
+    color: $gray-600;
+    border-color: $gray-200;
+  }
+}
+
+// ============================================
+// ALIGNEMENT DES DATES (colonne date paiements initiés)
+// ============================================
+.paiement-container .init-date {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: 0.2px;
+  min-width: 108px;
+}
+
+// ============================================
+// LIGNE À TRAITER — surlignage "à votre validation"
+// ============================================
+.paiement-container .my-turn-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 2px 8px;
+  background: rgba($success, 0.12);
+  color: color.adjust($success, $lightness: -8%);
+  border-radius: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+
+  mat-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+.paiement-container ::ng-deep tr.row-my-turn {
+  background: linear-gradient(90deg, rgba($success, 0.08) 0%, transparent 60%) !important;
+  border-left: 3px solid $success;
+  animation: myTurnPulse 2.4s ease-in-out infinite;
+}
+@keyframes myTurnPulse {
+  0%, 100% { box-shadow: inset 0 0 0 0 rgba($success, 0); }
+  50%      { box-shadow: inset 0 0 0 2px rgba($success, 0.2); }
+}
+
+// Boutons Valider / Renvoyer
+.paiement-container .btn-validate {
+  color: $success !important;
+  &:hover { background: rgba($success, 0.12) !important; }
+}
+.paiement-container .btn-reject {
+  color: $danger !important;
+  &:hover { background: rgba($danger, 0.12) !important; }
+}
+
+// Mobile : bandeau + halo
+.paiement-container .init-card.card-my-turn {
+  border-color: $success;
+  box-shadow: 0 0 0 2px rgba($success, 0.15), $shadow;
+}
+.paiement-container .my-turn-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: linear-gradient(90deg, $success, color.adjust($success, $lightness: -8%));
+  color: white;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// ============================================
+// VUE MOBILE - CARTES PAIEMENTS INITIÉS
+// ============================================
+.paiement-container .mobile-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.paiement-container .init-card {
+  background: white;
+  border: 1px solid $gray-200;
+  border-radius: $radius;
+  box-shadow: $shadow-sm;
+  overflow: hidden;
+
+  .init-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: $gray-50;
+    border-bottom: 1px solid $gray-200;
+    flex-wrap: wrap;
+
+    .reference-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: white;
+      border: 1px solid $gray-200;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      color: $gray-800;
+
+      mat-icon {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        color: $primary;
+      }
+    }
+  }
+
+  .init-card-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .init-card-desc {
+      font-size: 13px;
+      color: $gray-700;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .init-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+
+      .meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11.5px;
+        color: $gray-500;
+
+        mat-icon {
+          font-size: 14px;
+          width: 14px;
+          height: 14px;
+        }
+      }
+    }
+
+    .init-card-amount {
+      font-weight: 800;
+      font-size: 15px;
+      color: $primary-dark;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .init-card-footer {
+    display: flex;
+    gap: 8px;
+    padding: 10px 14px;
+    background: $gray-50;
+    border-top: 1px solid $gray-200;
+
+    button {
+      flex: 1;
+      font-size: 12px !important;
+    }
   }
 }

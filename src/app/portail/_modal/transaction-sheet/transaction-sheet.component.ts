@@ -33,7 +33,6 @@ export class TransactionSheetComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    console.log('Données paiement reçues:', this.data);
     this.payment = this.data;
     this.extractDemandes();
     this.extractValidators();
@@ -50,23 +49,53 @@ export class TransactionSheetComponent implements OnInit {
 
   /**
    * Extraire les validateurs uniques de toutes les évolutions
+   * Affiche la fonction (service) au lieu du nom de la personne
    */
   private extractValidators(): void {
-    const validatorsMap = new Map<number, any>();
+    const validatorsMap = new Map<string, any>();
+
+    // Mapping service -> fonction affichée
+    const functionByService: { [key: string]: string } = {
+      'DAF': 'DAF',
+      'GESTION DE CONTROLE': 'Gestion de Contrôle',
+      'CONTROLE': 'Contrôle',
+      'G.CONTROLE': 'Gestion de Contrôle',
+      'G. CONTROLE': 'Gestion de Contrôle',
+      'DIRECTION TECHNIQUE': 'Direction Technique',
+      'D. TECHNIQUE': 'Direction Technique',
+      'D.TECHNIQUE': 'Direction Technique',
+      'DG': 'Directeur Général',
+      'DGA': 'Directeur Général Adjoint',
+      'DIRECTION GENERALE': 'Directeur Général',
+    };
 
     // Parcourir toutes les demandes et leurs évolutions
     this.demandes.forEach((demande) => {
       if (demande.evolutions && Array.isArray(demande.evolutions)) {
         demande.evolutions.forEach((evo: any) => {
-          if (evo.user && evo.status === 'accepter' && !validatorsMap.has(evo.user.id)) {
-            validatorsMap.set(evo.user.id, {
-              id: evo.user.id,
-              name: evo.user.name,
-              signature: evo.user.signature,
-              service: evo.service?.libelle || 'N/A',
-              date: evo.action_date,
-              status: evo.status
-            });
+          if (evo.service && evo.status === 'accepter') {
+            const serviceName = (evo.service?.libelle || evo.service?.name || '').toUpperCase().trim();
+            const uniqueKey = serviceName || `service_${evo.service?.id || 'default'}`;
+
+            if (!validatorsMap.has(uniqueKey)) {
+              // Déterminer la fonction à afficher
+              let fonction = serviceName;
+              for (const [key, value] of Object.entries(functionByService)) {
+                if (serviceName.includes(key) || key.includes(serviceName)) {
+                  fonction = value;
+                  break;
+                }
+              }
+
+              validatorsMap.set(uniqueKey, {
+                id: evo.service?.id,
+                name: fonction, // Afficher la fonction au lieu du nom
+                signature: evo.user?.signature,
+                service: evo.service?.libelle || 'N/A',
+                date: evo.action_date,
+                status: evo.status
+              });
+            }
           }
         });
       }

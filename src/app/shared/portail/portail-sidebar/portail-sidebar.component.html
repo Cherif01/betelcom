@@ -5,7 +5,7 @@
       <div class="profile-card">
         <div class="profile-avatar">
           <img src="public/logo.png" alt="Avatar"
-            onerror="this.src='https://ui-avatars.com/api/?name=User&background=FF6B35&color=fff'" />
+            onerror="this.src='https://ui-avatars.com/api/?name=User&background=000&color=fff'" />
           <div class="status-indicator"></div>
         </div>
         <div class="profile-details">
@@ -15,12 +15,18 @@
       </div>
     </div>
 
-    <!-- Navigation -->
+    <!-- Navigation Accordéon -->
     <nav class="sidebar-nav">
-      <!-- Menu Principal -->
-      <div class="nav-section">
-        <span class="section-title">Principal</span>
-        <ul class="nav-list">
+
+      <!-- Section Principal -->
+      <div class="nav-section" [class.expanded]="isSectionExpanded('principal')">
+        <button type="button" class="section-header" (click)="toggleSection('principal')">
+          <mat-icon class="section-icon">space_dashboard</mat-icon>
+          <span class="section-title">Principal</span>
+          <span class="section-count">{{ mainMenuItems.length }}</span>
+          <mat-icon class="chevron">expand_more</mat-icon>
+        </button>
+        <ul class="nav-list" *ngIf="isSectionExpanded('principal')">
           <li *ngFor="let item of mainMenuItems">
             <a [routerLink]="item.route"
                routerLinkActive="active"
@@ -37,10 +43,15 @@
         </ul>
       </div>
 
-      <!-- Menu Opérations -->
-      <div class="nav-section">
-        <span class="section-title">Opération</span>
-        <ul class="nav-list">
+      <!-- Section Opération -->
+      <div class="nav-section" [class.expanded]="isSectionExpanded('operation')">
+        <button type="button" class="section-header" (click)="toggleSection('operation')">
+          <mat-icon class="section-icon">work</mat-icon>
+          <span class="section-title">Opération</span>
+          <span class="section-count">{{ rhMenuItems.length }}</span>
+          <mat-icon class="chevron">expand_more</mat-icon>
+        </button>
+        <ul class="nav-list" *ngIf="isSectionExpanded('operation')">
           <li *ngFor="let item of rhMenuItems">
             <a [routerLink]="item.route"
                routerLinkActive="active"
@@ -63,10 +74,16 @@
         </ul>
       </div>
 
-      <!-- Menu Messagerie -->
-      <div class="nav-section">
-        <span class="section-title">Communication</span>
-        <ul class="nav-list">
+      <!-- Section Communication -->
+      <div class="nav-section" *ngIf="messagerieMenuItems.length > 0"
+           [class.expanded]="isSectionExpanded('communication')">
+        <button type="button" class="section-header" (click)="toggleSection('communication')">
+          <mat-icon class="section-icon">forum</mat-icon>
+          <span class="section-title">Communication</span>
+          <span class="section-count">{{ messagerieMenuItems.length }}</span>
+          <mat-icon class="chevron">expand_more</mat-icon>
+        </button>
+        <ul class="nav-list" *ngIf="isSectionExpanded('communication')">
           <li *ngFor="let item of messagerieMenuItems">
             <a [routerLink]="item.route"
                routerLinkActive="active"
@@ -84,10 +101,16 @@
         </ul>
       </div>
 
-      <!-- Menu Autres -->
-      <div class="nav-section" *ngIf="_USER_AUTH_?.role !== 'utilisateur'">
-        <span class="section-title">Autres</span>
-        <ul class="nav-list">
+      <!-- Section Autres -->
+      <div class="nav-section" *ngIf="_USER_AUTH_?.role !== 'utilisateur'"
+           [class.expanded]="isSectionExpanded('autres')">
+        <button type="button" class="section-header" (click)="toggleSection('autres')">
+          <mat-icon class="section-icon">more_horiz</mat-icon>
+          <span class="section-title">Autres</span>
+          <span class="section-count">{{ otherMenuItems.length }}</span>
+          <mat-icon class="chevron">expand_more</mat-icon>
+        </button>
+        <ul class="nav-list" *ngIf="isSectionExpanded('autres')">
           <li *ngFor="let item of otherMenuItems">
             <a [routerLink]="item.route"
                routerLinkActive="active"

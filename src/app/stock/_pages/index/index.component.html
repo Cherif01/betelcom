@@ -1,112 +1,317 @@
-<div class="dashboard-container">
-  <!-- Loading Overlay -->
-  <div class="loading-overlay" *ngIf="loading">
-    <div class="spinner"></div>
-    <span>Chargement...</span>
-  </div>
+<div class="dashboard">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-left">
+        <span class="eyebrow">
+          <mat-icon>auto_awesome</mat-icon>
+          Tableau de bord
+        </span>
+        <h1>{{ category()?.libelle || 'Gestion de Stock' }}</h1>
+        <p>
+          Vue d'ensemble des inventaires, mouvements et alertes pour le service
+          <strong>{{ category()?.libelle || 'sélectionné' }}</strong>.
+        </p>
 
-  <!-- Page Header -->
-  <div class="page-header">
-    <div class="header-content">
-      <h1 class="page-title">{{ greeting }}, {{ currentUser?.prenom || 'Utilisateur' }} !</h1>
-      <p class="page-subtitle">
-        <mat-icon>inventory</mat-icon>
-        Gestion de Stock
-      </p>
-    </div>
-  </div>
-
-  <!-- Stats Cards -->
-  <div class="stats-grid">
-    <div
-      class="stat-card"
-      *ngFor="let stat of stats"
-      [class.clickable]="stat.route"
-      (click)="stat.route ? navigateTo(stat.route) : null">
-      <div class="stat-icon" [style.background]="stat.color">
-        <mat-icon>{{ stat.icon }}</mat-icon>
-      </div>
-      <div class="stat-content">
-        <span class="stat-label">{{ stat.label }}</span>
-        <h3 class="stat-value">{{ stat.value }}</h3>
-        <div
-          class="stat-change"
-          [class.positive]="stat.changeType === 'positive'"
-          [class.negative]="stat.changeType === 'negative'"
-          [class.neutral]="stat.changeType === 'neutral'">
-          <span>{{ stat.change }}</span>
-        </div>
-      </div>
-      <mat-icon class="arrow-icon" *ngIf="stat.route">chevron_right</mat-icon>
-    </div>
-  </div>
-
-  <!-- Main Content Grid -->
-  <div class="content-grid">
-    <!-- Quick Actions -->
-    <div class="content-card">
-      <div class="card-header">
-        <div class="card-title">
-          <mat-icon>flash_on</mat-icon>
-          <h3>Actions Rapides</h3>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="quick-actions-grid">
-          <button
-            class="quick-action-item"
-            *ngFor="let action of quickActions"
-            (click)="onQuickAction(action)">
-            <div class="action-icon" [style.background]="action.color">
-              <mat-icon>{{ action.icon }}</mat-icon>
-            </div>
-            <span>{{ action.label }}</span>
+        <div class="hero-actions">
+          <button class="btn-primary" (click)="navigate('/stock/produits')">
+            <mat-icon>add</mat-icon>
+            Ajouter un produit
+          </button>
+          <button class="btn-ghost" (click)="changeCategory()">
+            <mat-icon>swap_horiz</mat-icon>
+            Changer de service
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- Mouvements Récents -->
-    <div class="content-card">
-      <div class="card-header">
-        <div class="card-title">
-          <mat-icon>swap_horiz</mat-icon>
-          <h3>Mouvements Récents</h3>
+      <div class="hero-right">
+        <div class="hero-card">
+          <span class="hero-card-icon">
+            <mat-icon>{{ category()?.palette?.icon || 'inventory' }}</mat-icon>
+          </span>
+          <span class="hero-card-label">Service actif</span>
+          <span class="hero-card-value">{{ category()?.libelle || '—' }}</span>
         </div>
-        <button class="btn-text" (click)="navigateTo('/stock/historique')">
-          Voir tout
-        </button>
       </div>
-      <div class="card-body">
-        <div class="movement-list" *ngIf="recentMovements.length > 0; else noMovements">
-          <div class="movement-item" *ngFor="let movement of recentMovements">
-            <div class="movement-icon" [class]="getMovementTypeClass(movement.type)">
-              <mat-icon>{{ getMovementIcon(movement.type) }}</mat-icon>
-            </div>
-            <div class="movement-info">
-              <h4 class="movement-article">{{ movement.article }}</h4>
-              <p class="movement-details">
-                <span class="movement-qty">{{ movement.quantite }} unités</span>
-                <span class="movement-user">par {{ movement.utilisateur }}</span>
-              </p>
-              <span class="movement-date">{{ formatDate(movement.date) }}</span>
-            </div>
-            <span class="movement-badge" [class]="getMovementTypeClass(movement.type)">
-              {{ getMovementTypeLabel(movement.type) }}
-            </span>
-          </div>
+    </div>
+  </section>
+
+  <!-- KPI Cards -->
+  <section class="kpis">
+    <article *ngFor="let kpi of kpis()" class="kpi-card">
+      <div class="kpi-icon">
+        <mat-icon>{{ kpi.icon }}</mat-icon>
+      </div>
+      <div class="kpi-body">
+        <span class="kpi-label">{{ kpi.label }}</span>
+        <span class="kpi-value">
+          <ng-container *ngIf="!loading(); else kpiSkel">
+            {{ kpi.value | number }}
+          </ng-container>
+          <ng-template #kpiSkel>
+            <span class="skel skel-value"></span>
+          </ng-template>
+        </span>
+        <span class="kpi-helper">{{ kpi.helper }}</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- Charts row -->
+  <section class="charts-row">
+    <article class="panel chart-panel">
+      <header class="panel-header">
+        <div>
+          <h3>Évolution des mouvements (6 mois)</h3>
+          <p>Transferts et consommations par mois</p>
         </div>
-        <ng-template #noMovements>
-          <div class="empty-state">
-            <mat-icon>swap_horiz</mat-icon>
-            <p>Aucun mouvement récent</p>
-            <button class="btn-primary small" (click)="navigateTo('/stock/entrees/nouveau')">
-              <mat-icon>add</mat-icon>
-              <span>Nouvelle entrée</span>
-            </button>
-          </div>
+      </header>
+      <div class="panel-body chart-body">
+        <google-chart *ngIf="!loading()" [type]="lineChartType" [data]="movementTrendChartData()"
+          [columns]="movementTrendChartColumns" [options]="movementTrendChartOptions" [height]="280"></google-chart>
+        <div *ngIf="loading()" class="chart-skel"></div>
+      </div>
+    </article>
+
+    <article class="panel chart-panel chart-panel-sm">
+      <header class="panel-header">
+        <div>
+          <h3>Type</h3>
+          <p>Répartition</p>
+        </div>
+      </header>
+      <div class="panel-body chart-body">
+        <google-chart *ngIf="!loading()" [type]="pieChartType" [data]="movementTypeChartData()"
+          [options]="movementTypeChartOptions" [height]="280"></google-chart>
+        <div *ngIf="loading()" class="chart-skel"></div>
+      </div>
+    </article>
+
+    <article class="panel chart-panel chart-panel-sm">
+      <header class="panel-header">
+        <div>
+          <h3>Statut</h3>
+          <p>Mouvements</p>
+        </div>
+      </header>
+      <div class="panel-body chart-body">
+        <google-chart *ngIf="!loading()" [type]="pieChartType" [data]="movementStatusChartData()"
+          [options]="movementStatusChartOptions" [height]="280"></google-chart>
+        <div *ngIf="loading()" class="chart-skel"></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Charts row 2 -->
+  <section class="charts-row">
+    <article class="panel chart-panel">
+      <header class="panel-header">
+        <div>
+          <h3>Mouvements par dépôt source</h3>
+          <p>Top 6 dépôts émetteurs</p>
+        </div>
+      </header>
+      <div class="panel-body chart-body">
+        <google-chart *ngIf="!loading()" [type]="barChartType" [data]="movementsPerDepotChartData()"
+          [options]="movementsPerDepotChartOptions" [height]="300"></google-chart>
+        <div *ngIf="loading()" class="chart-skel"></div>
+      </div>
+    </article>
+
+    <article class="panel chart-panel">
+      <header class="panel-header">
+        <div>
+          <h3>Top produits par stock</h3>
+          <p>Quantité disponible</p>
+        </div>
+      </header>
+      <div class="panel-body chart-body">
+        <google-chart *ngIf="!loading()" [type]="barChartType" [data]="topProductsChartData()"
+          [options]="topProductsChartOptions" [height]="300"></google-chart>
+        <div *ngIf="loading()" class="chart-skel"></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Two-column section -->
+  <section class="two-col">
+    <!-- Recent movements -->
+    <article class="panel">
+      <header class="panel-header">
+        <div>
+          <h3>Derniers mouvements</h3>
+          <p>Transferts et consommations récents</p>
+        </div>
+        <button class="link-btn" (click)="navigate('/stock/mouvements')">
+          Tout voir
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </header>
+
+      <div class="panel-body">
+        <ng-container *ngIf="!loading(); else listSkel">
+          <ul *ngIf="recentMouvements().length; else emptyMov" class="list">
+            <li *ngFor="let m of recentMouvements()" class="list-item">
+              <div class="list-item-icon" [attr.data-type]="m.type">
+                <mat-icon>
+                  {{ m.type === 'transfert' ? 'swap_horiz' : 'output' }}
+                </mat-icon>
+              </div>
+              <div class="list-item-body">
+                <span class="list-item-title">{{ m.reference }}</span>
+                <span class="list-item-sub">
+                  {{ m.depotSource.name }}
+                  <ng-container *ngIf="m.depotDestination">
+                    → {{ m.depotDestination.name }}
+                  </ng-container>
+                </span>
+              </div>
+              <div class="list-item-right">
+                <span class="chip" [attr.data-status]="m.status">
+                  {{ movementStatusLabel(m.status) }}
+                </span>
+                <span class="list-item-date">
+                  {{ m.date_mouvement | date: 'dd MMM' }}
+                </span>
+              </div>
+            </li>
+          </ul>
+
+          <ng-template #emptyMov>
+            <div class="empty">
+              <mat-icon>sync_problem</mat-icon>
+              <p>Aucun mouvement enregistré pour le moment.</p>
+            </div>
+          </ng-template>
+        </ng-container>
+
+        <ng-template #listSkel>
+          <ul class="list">
+            <li class="list-item" *ngFor="let i of [1,2,3,4]">
+              <span class="skel skel-icon"></span>
+              <div class="list-item-body">
+                <span class="skel skel-line"></span>
+                <span class="skel skel-line skel-line-sm"></span>
+              </div>
+            </li>
+          </ul>
         </ng-template>
       </div>
-    </div>
-  </div>
+    </article>
+
+    <!-- Stock alerts -->
+    <article class="panel">
+      <header class="panel-header">
+        <div>
+          <h3>Alertes de stock</h3>
+          <p>Produits sous le seuil minimum</p>
+        </div>
+        <button class="link-btn" (click)="navigate('/stock/produits')">
+          Voir
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </header>
+
+      <div class="panel-body">
+        <ng-container *ngIf="!loading(); else listSkel">
+          <ul *ngIf="stockAlerts().length; else emptyAlerts" class="list">
+            <li *ngFor="let p of stockAlerts()" class="list-item">
+              <div class="list-item-icon alert-icon">
+                <mat-icon>warning_amber</mat-icon>
+              </div>
+              <div class="list-item-body">
+                <span class="list-item-title">{{ p.name }}</span>
+                <span class="list-item-sub">
+                  Réf. {{ p.reference }} · {{ p.category.name }}
+                </span>
+              </div>
+              <div class="list-item-right">
+                <span class="stock-meter">
+                  <strong>{{ p.stock_actuel ?? 0 }}</strong>
+                  <small>/ {{ p.stock_minimum }} {{ p.unite_mesure }}</small>
+                </span>
+              </div>
+            </li>
+          </ul>
+
+          <ng-template #emptyAlerts>
+            <div class="empty">
+              <mat-icon>verified</mat-icon>
+              <p>Tous les niveaux de stock sont corrects.</p>
+            </div>
+          </ng-template>
+        </ng-container>
+      </div>
+    </article>
+  </section>
+
+  <!-- Recent purchases + Quick actions -->
+  <section class="two-col">
+    <article class="panel">
+      <header class="panel-header">
+        <div>
+          <h3>Derniers achats</h3>
+          <p>Commandes fournisseurs récentes</p>
+        </div>
+        <button class="link-btn" (click)="navigate('/stock/achats')">
+          Tout voir
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </header>
+
+      <div class="panel-body">
+        <ng-container *ngIf="!loading(); else listSkel">
+          <ul *ngIf="recentAchats().length; else emptyAchat" class="list">
+            <li *ngFor="let a of recentAchats()" class="list-item">
+              <div class="list-item-icon" data-type="achat">
+                <mat-icon>shopping_cart</mat-icon>
+              </div>
+              <div class="list-item-body">
+                <span class="list-item-title">{{ a.reference }}</span>
+                <span class="list-item-sub">{{ a.fournisseur.name }}</span>
+              </div>
+              <div class="list-item-right">
+                <span class="chip" [attr.data-status]="a.status">
+                  {{ achatStatusLabel(a.status) }}
+                </span>
+                <span class="list-item-date">
+                  {{ a.date_achat | date: 'dd MMM' }}
+                </span>
+              </div>
+            </li>
+          </ul>
+
+          <ng-template #emptyAchat>
+            <div class="empty">
+              <mat-icon>shopping_basket</mat-icon>
+              <p>Aucun achat enregistré.</p>
+            </div>
+          </ng-template>
+        </ng-container>
+      </div>
+    </article>
+
+    <article class="panel quick-actions-panel">
+      <header class="panel-header">
+        <div>
+          <h3>Actions rapides</h3>
+          <p>Opérations les plus fréquentes</p>
+        </div>
+      </header>
+
+      <div class="quick-actions-grid">
+        <button *ngFor="let action of quickActions" type="button" class="quick-action" (click)="navigate(action.route)">
+          <span class="qa-icon">
+            <mat-icon>{{ action.icon }}</mat-icon>
+          </span>
+          <span class="qa-text">
+            <strong>{{ action.label }}</strong>
+            <small>{{ action.description }}</small>
+          </span>
+          <mat-icon class="qa-arrow">arrow_forward</mat-icon>
+        </button>
+      </div>
+    </article>
+  </section>
 </div>

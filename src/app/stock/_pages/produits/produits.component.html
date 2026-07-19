@@ -1,0 +1,470 @@
+<div class="produits-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Produits</h1>
+      <p class="page-subtitle">Gérer les produits</p>
+    </div>
+    <button class="btn-primary" (click)="openForm()" [disabled]="loading">
+      <mat-icon>add</mat-icon>
+      <span>Nouveau produit</span>
+    </button>
+  </div>
+
+  <!-- KPI strip — statistiques stock -->
+  <div class="stats-strip" role="region" aria-label="Statistiques produits et stock">
+    <div class="stat-card stat-primary">
+      <div class="stat-icon"><mat-icon>inventory_2</mat-icon></div>
+      <div class="stat-info">
+        <span class="stat-label">Produits</span>
+        <strong class="stat-value">{{ totalProducts }}</strong>
+        <small class="stat-hint">{{ activeProducts }} actifs · {{ inactiveProducts }} inactifs</small>
+      </div>
+      <div class="stat-progress">
+        <span class="bar" [style.width.%]="activeRatio"></span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-danger" [class.dim]="!outOfStockProducts">
+      <div class="stat-icon"><mat-icon>error</mat-icon></div>
+      <div class="stat-info">
+        <span class="stat-label">Ruptures</span>
+        <strong class="stat-value">{{ outOfStockProducts }}</strong>
+        <small class="stat-hint">
+          {{ outOfStockProducts ? 'Réapprovisionner d\'urgence' : 'Aucun produit en rupture' }}
+        </small>
+      </div>
+    </div>
+
+    <div class="stat-card stat-warning" [class.dim]="!lowStockProducts">
+      <div class="stat-icon"><mat-icon>warning_amber</mat-icon></div>
+      <div class="stat-info">
+        <span class="stat-label">Sous seuil</span>
+        <strong class="stat-value">{{ lowStockProducts }}</strong>
+        <small class="stat-hint">
+          {{ lowStockProducts ? 'À surveiller (≤ minimum)' : 'Niveaux corrects' }}
+        </small>
+      </div>
+    </div>
+
+    <div class="stat-card stat-success">
+      <div class="stat-icon"><mat-icon>verified</mat-icon></div>
+      <div class="stat-info">
+        <span class="stat-label">Stock sain</span>
+        <strong class="stat-value">{{ healthyStockProducts }}</strong>
+        <small class="stat-hint">{{ healthRatio }}% au-dessus du seuil</small>
+      </div>
+      <div class="stat-progress">
+        <span class="bar" [style.width.%]="healthRatio"></span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-info">
+      <div class="stat-icon"><mat-icon>category</mat-icon></div>
+      <div class="stat-info">
+        <span class="stat-label">Couverture</span>
+        <strong class="stat-value">{{ distinctCategoriesCount }}</strong>
+        <small class="stat-hint">catégories · {{ distinctServicesCount }} services</small>
+      </div>
+    </div>
+
+    <div class="stat-card stat-accent">
+      <div class="stat-icon"><mat-icon>scale</mat-icon></div>
+      <div class="stat-info">
+        <span class="stat-label">Stock cumulé</span>
+        <strong class="stat-value">{{ totalStockUnits | number:'1.0-0' }}</strong>
+        <small class="stat-hint">unités tous produits confondus</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="search-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input type="text" placeholder="Rechercher un produit..." [(ngModel)]="searchTerm" (input)="onSearch()" />
+    </div>
+    <div class="filter-box">
+      <select [(ngModel)]="selectedCategoryFilter" (change)="onCategoryFilter()">
+        <option value="">Toutes les catégories</option>
+        <option *ngFor="let category of categories" [value]="category.id">
+          {{ category.name }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="table-container" *ngIf="!loading">
+    <table class="data-table" *ngIf="filteredProducts.length > 0">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Référence</th>
+          <th>Nom</th>
+          <th>Catégorie</th>
+          <th>Service</th>
+          <th>Description</th>
+          <th>Unité</th>
+          <th>Stock min.</th>
+          <th>Statut</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of filteredProducts">
+          <td>
+            <div class="product-image-cell">
+              <img *ngIf="product.image" [src]="product.image" [alt]="product.name" />
+              <mat-icon *ngIf="!product.image">inventory_2</mat-icon>
+            </div>
+          </td>
+          <td>
+            <span class="product-reference">{{ product.reference }}</span>
+          </td>
+          <td>
+            <span class="product-name-text">{{ product.name }}</span>
+          </td>
+          <td>
+            <span class="category-badge">{{ product.category.name }}</span>
+          </td>
+          <td>
+            <span class="service-badge" *ngIf="product.service">{{ product.service.libelle }}</span>
+            <span class="text-muted" *ngIf="!product.service">-</span>
+          </td>
+          <td>
+            <span class="description-text" *ngIf="product.description">{{ product.description }}</span>
+            <span class="text-muted" *ngIf="!product.description">-</span>
+          </td>
+          <td>
+            <span class="unite-text">{{ product.unite_mesure }}</span>
+          </td>
+          <td>
+            <span class="stock-min">{{ product.stock_minimum }}</span>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="product.status" [class.inactive]="!product.status">
+              <mat-icon>{{ product.status ? 'check_circle' : 'cancel' }}</mat-icon>
+              <span>{{ product.status ? 'Actif' : 'Inactif' }}</span>
+            </span>
+          </td>
+          <td class="actions-col">
+            <div class="table-actions">
+              <button class="action-btn view" (click)="viewProductDetails(product)" title="Voir détails">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button class="action-btn edit" (click)="editProduct(product)" title="Modifier">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button class="action-btn toggle" (click)="toggleStatus(product)" title="Changer le statut">
+                <mat-icon>{{ product.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+              </button>
+              <button class="action-btn delete" (click)="deleteProduct(product)" title="Supprimer">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div *ngIf="filteredProducts.length === 0" class="no-data">
+      <mat-icon>inbox</mat-icon>
+      <p>Aucun produit trouvé</p>
+    </div>
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-content product-form-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header pfm-header">
+        <div class="pfm-title">
+          <span class="pfm-eyebrow">{{ isEditMode ? 'Édition' : 'Nouveau' }}</span>
+          <h2>{{ isEditMode ? 'Modifier le produit' : 'Nouveau produit' }}</h2>
+        </div>
+        <button class="btn-close" (click)="closeForm()" aria-label="Fermer">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <div class="modal-body pfm-body">
+          <div class="pfm-grid">
+            <!-- ====== Colonne gauche : image ====== -->
+            <aside class="pfm-image-side">
+              <label class="pfm-label">Image du produit</label>
+              <div
+                class="pfm-dropzone"
+                [class.has-image]="imagePreview"
+                (click)="imageInput.click()"
+              >
+                <img *ngIf="imagePreview" [src]="imagePreview" alt="Aperçu" />
+                <div class="pfm-dropzone-empty" *ngIf="!imagePreview">
+                  <mat-icon>add_photo_alternate</mat-icon>
+                  <strong>Ajouter une photo</strong>
+                  <small>PNG · JPG · WebP — clic pour parcourir</small>
+                </div>
+              </div>
+              <input
+                type="file"
+                #imageInput
+                accept="image/*"
+                (change)="onImageSelect($event)"
+                hidden
+              />
+              <div class="pfm-image-actions">
+                <button type="button" class="pfm-action" (click)="imageInput.click()">
+                  <mat-icon>upload</mat-icon>
+                  <span>{{ imagePreview ? 'Remplacer' : 'Importer' }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="pfm-action danger"
+                  *ngIf="imagePreview"
+                  (click)="removeImage()"
+                >
+                  <mat-icon>delete_outline</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </div>
+            </aside>
+
+            <!-- ====== Colonne droite : champs ====== -->
+            <section class="pfm-fields-side">
+              <div class="pfm-row two">
+                <div class="form-group">
+                  <label for="reference">Référence</label>
+                  <input
+                    type="text"
+                    id="reference"
+                    formControlName="reference"
+                    placeholder="Auto si vide"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="name">Nom <span class="required">*</span></label>
+                  <input
+                    type="text"
+                    id="name"
+                    formControlName="name"
+                    placeholder="Nom du produit"
+                    [class.error]="productForm.get('name')?.invalid && productForm.get('name')?.touched"
+                  />
+                  <span class="error-message" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+                    Le nom est obligatoire
+                  </span>
+                </div>
+              </div>
+
+              <div class="pfm-row two">
+                <div class="form-group">
+                  <label for="category_id">Catégorie <span class="required">*</span></label>
+                  <select
+                    id="category_id"
+                    formControlName="category_id"
+                    [class.error]="productForm.get('category_id')?.invalid && productForm.get('category_id')?.touched"
+                  >
+                    <option value="">Sélectionner…</option>
+                    <option *ngFor="let category of categories" [value]="category.id">
+                      {{ category.name }}
+                    </option>
+                  </select>
+                  <span class="error-message"
+                    *ngIf="productForm.get('category_id')?.invalid && productForm.get('category_id')?.touched">
+                    Obligatoire
+                  </span>
+                </div>
+                <div class="form-group">
+                  <label for="service_id">Service de stock <span class="required">*</span></label>
+                  <select
+                    id="service_id"
+                    formControlName="service_id"
+                    [class.error]="productForm.get('service_id')?.invalid && productForm.get('service_id')?.touched"
+                  >
+                    <option value="">Sélectionner…</option>
+                    <option *ngFor="let s of stockServices" [value]="s.id">
+                      {{ s.libelle }}
+                    </option>
+                  </select>
+                  <span class="error-message"
+                    *ngIf="productForm.get('service_id')?.invalid && productForm.get('service_id')?.touched">
+                    Obligatoire
+                  </span>
+                </div>
+              </div>
+
+              <div class="pfm-row two">
+                <div class="form-group">
+                  <label for="unite_mesure">Unité de mesure <span class="required">*</span></label>
+                  <input
+                    type="text"
+                    id="unite_mesure"
+                    formControlName="unite_mesure"
+                    placeholder="Ex : pièce, kg, litre"
+                    [class.error]="productForm.get('unite_mesure')?.invalid && productForm.get('unite_mesure')?.touched"
+                  />
+                  <span class="error-message"
+                    *ngIf="productForm.get('unite_mesure')?.invalid && productForm.get('unite_mesure')?.touched">
+                    Obligatoire
+                  </span>
+                </div>
+                <div class="form-group">
+                  <label for="stock_minimum">Stock minimum <span class="required">*</span></label>
+                  <input
+                    type="number"
+                    id="stock_minimum"
+                    formControlName="stock_minimum"
+                    placeholder="0"
+                    min="0"
+                    [class.error]="productForm.get('stock_minimum')?.invalid && productForm.get('stock_minimum')?.touched"
+                  />
+                  <span class="error-message"
+                    *ngIf="productForm.get('stock_minimum')?.invalid && productForm.get('stock_minimum')?.touched">
+                    Obligatoire
+                  </span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="description">Description</label>
+                <textarea
+                  id="description"
+                  formControlName="description"
+                  placeholder="Description du produit…"
+                  rows="3"
+                ></textarea>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="modal-footer pfm-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="productForm.invalid || loading">
+            <span *ngIf="!loading">{{ isEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement…</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Product Details Modal -->
+  <div class="modal-overlay" *ngIf="showDetails" (click)="closeDetails()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Détails du produit</h2>
+        <button class="btn-close" (click)="closeDetails()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body" *ngIf="selectedProduct">
+        <div class="product-details">
+          <!-- Product Header (image + name + badges) -->
+          <div class="product-header">
+            <div class="product-image-large">
+              <img *ngIf="selectedProduct.image" [src]="selectedProduct.image" [alt]="selectedProduct.name" />
+              <mat-icon *ngIf="!selectedProduct.image">inventory_2</mat-icon>
+            </div>
+            <div class="product-header-info">
+              <span class="product-ref">{{ selectedProduct.reference }}</span>
+              <h2 class="product-name">{{ selectedProduct.name }}</h2>
+              <div class="product-badges">
+                <span class="badge-blue">{{ selectedProduct.category.name }}</span>
+                <span class="badge-blue" *ngIf="selectedProduct.service">{{ selectedProduct.service.libelle }}</span>
+                <span class="status-badge" [class.active]="selectedProduct.status"
+                  [class.inactive]="!selectedProduct.status">
+                  {{ selectedProduct.status ? 'Actif' : 'Inactif' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Information -->
+          <div class="detail-section">
+            <h3 class="section-title">Informations</h3>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <span class="label">
+                  <mat-icon>straighten</mat-icon>
+                  Unité de mesure
+                </span>
+                <span class="value">{{ selectedProduct.unite_mesure }}</span>
+              </div>
+
+              <div class="detail-item">
+                <span class="label">
+                  <mat-icon>storage</mat-icon>
+                  Stock minimum
+                </span>
+                <span class="value">{{ selectedProduct.stock_minimum }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Description -->
+          <div class="detail-section" *ngIf="selectedProduct.description">
+            <h3 class="section-title">Description</h3>
+            <p class="product-description-full">{{ selectedProduct.description }}</p>
+          </div>
+
+          <!-- Audit Information -->
+          <div class="detail-section" *ngIf="selectedProduct.createdBy || selectedProduct.created_at">
+            <h3 class="section-title">Informations de suivi</h3>
+            <div class="detail-grid">
+              <div class="detail-item" *ngIf="selectedProduct.createdBy">
+                <span class="label">
+                  <mat-icon>person</mat-icon>
+                  Créé par
+                </span>
+                <span class="value">{{ selectedProduct.createdBy.name }}</span>
+              </div>
+
+              <div class="detail-item" *ngIf="selectedProduct.created_at">
+                <span class="label">
+                  <mat-icon>schedule</mat-icon>
+                  Date de création
+                </span>
+                <span class="value">{{ selectedProduct.created_at }}</span>
+              </div>
+
+              <div class="detail-item" *ngIf="selectedProduct.updatedBy">
+                <span class="label">
+                  <mat-icon>person_outline</mat-icon>
+                  Modifié par
+                </span>
+                <span class="value">{{ selectedProduct.updatedBy.name }}</span>
+              </div>
+
+              <div class="detail-item" *ngIf="selectedProduct.updated_at">
+                <span class="label">
+                  <mat-icon>update</mat-icon>
+                  Dernière modification
+                </span>
+                <span class="value">{{ selectedProduct.updated_at }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeDetails()">
+          Fermer
+        </button>
+        <button type="button" class="btn-primary" (click)="editProduct(selectedProduct!)">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

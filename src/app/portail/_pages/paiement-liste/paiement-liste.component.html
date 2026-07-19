@@ -1,13 +1,23 @@
 <div class="paiement-container">
 
-  <!-- ALERTE - Utilisateur non autorisé -->
-  <div class="alert-banner warning" *ngIf="!canInitiatePayment()">
-    <mat-icon>warning</mat-icon>
-    <div class="alert-content">
-      <strong>Accès limité</strong>
-      <span>{{ getUnauthorizedMessage() }} Vous pouvez consulter les demandes mais pas initier de paiement.</span>
-    </div>
-  </div>
+  <mat-tab-group
+    [(selectedIndex)]="selectedTabIndex"
+    (selectedIndexChange)="onTabChange($event)"
+    class="paiement-tabs"
+    animationDuration="250ms">
+
+    <!-- ============================================
+         TAB 1 : Initier le paiement (DAF)
+         ============================================ -->
+    <mat-tab *ngIf="isDAF()">
+      <ng-template mat-tab-label>
+        <div class="tab-item">
+          <mat-icon>add_card</mat-icon>
+          <span>Initier le paiement</span>
+        </div>
+      </ng-template>
+
+      <div class="tab-panel">
 
   <!-- HEADER -->
   <div class="page-header">
@@ -302,5 +312,268 @@
       </div>
     </div>
   </div>
+
+      </div>
+    </mat-tab>
+
+    <!-- ============================================
+         TAB 2 : Paiements initiés (workflow multi-acteurs)
+         ============================================ -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="tab-item">
+          <mat-icon>fact_check</mat-icon>
+          <span>Paiements initiés</span>
+          <span class="count-badge" *ngIf="initStatusFilters[0].count > 0">
+            {{ initStatusFilters[0].count }}
+          </span>
+        </div>
+      </ng-template>
+
+      <div class="tab-panel">
+        <!-- HEADER onglet -->
+        <div class="page-header">
+          <div class="header-left">
+            <div class="icon-circle">
+              <mat-icon>fact_check</mat-icon>
+            </div>
+            <div>
+              <h1>Paiements initiés</h1>
+              <p class="subtitle">
+                <ng-container *ngIf="isDAF()">Vue globale (DAF) — Voir et renvoyer tous les paiements initiés</ng-container>
+                <ng-container *ngIf="isControleGestion() && !isDAF()">Contrôle de Gestion — Traiter les paiements de niveau 1</ng-container>
+                <ng-container *ngIf="isDirecteurTechnique() && !isDAF()">Direction Technique — Traiter les paiements de niveau 2</ng-container>
+                <ng-container *ngIf="isDGADG() && !isDAF() && !isControleGestion() && !isDirecteurTechnique()">Direction Générale — Valider les paiements de niveau 3</ng-container>
+              </p>
+            </div>
+          </div>
+          <button mat-stroked-button (click)="loadInitiatedPayments()" class="refresh-btn">
+            <mat-icon>refresh</mat-icon>
+            Actualiser
+          </button>
+        </div>
+
+        <!-- FILTRE PÉRIODE -->
+        <div class="periode-filter-card">
+          <div class="periode-presets">
+            <button *ngFor="let p of periodes" type="button" class="periode-btn"
+              [class.active]="initPeriode === p.key" (click)="setInitPeriode(p.key)">
+              <mat-icon>{{ p.icon }}</mat-icon>
+              <span>{{ p.label }}</span>
+            </button>
+          </div>
+          <div class="periode-dates">
+            <div class="date-field">
+              <label><mat-icon>date_range</mat-icon> Du</label>
+              <input type="date" [(ngModel)]="initDateDebut" (change)="onInitDateInputChange()" />
+            </div>
+            <div class="date-field">
+              <label><mat-icon>date_range</mat-icon> Au</label>
+              <input type="date" [(ngModel)]="initDateFin" (change)="onInitDateInputChange()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- FILTRES PAR STATUT (chips desktop) -->
+        <div class="status-filters" *ngIf="!isTabletOrMobile">
+          <button
+            *ngFor="let f of initStatusFilters"
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedInitStatus === f.key"
+            [style.--chip-color]="f.color"
+            (click)="setInitStatusFilter(f.key)">
+            <mat-icon>{{ f.icon }}</mat-icon>
+            <span class="filter-label">{{ f.label }}</span>
+            <span class="filter-count" *ngIf="f.count > 0">{{ f.count }}</span>
+          </button>
+        </div>
+
+        <!-- FILTRES PAR STATUT (select mobile / tablette) -->
+        <div class="status-filter-select" *ngIf="isTabletOrMobile">
+          <label>
+            <mat-icon>filter_list</mat-icon>
+            <span>Filtrer par statut</span>
+          </label>
+          <select [value]="selectedInitStatus" (change)="onInitStatusFilterChange($event)">
+            <option *ngFor="let f of initStatusFilters" [value]="f.key">
+              {{ f.label }}{{ f.count > 0 ? ' (' + f.count + ')' : '' }}
+            </option>
+          </select>
+        </div>
+
+        <!-- RECHERCHE -->
+        <div class="search-bar">
+          <div class="search-input-wrapper">
+            <mat-icon>search</mat-icon>
+            <input type="text" [(ngModel)]="initSearchText" (input)="applyInitFilter()"
+              placeholder="Rechercher par référence, description, demandeur..." />
+            <button *ngIf="initSearchText" class="clear-btn" (click)="clearInitSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- LOADING -->
+        <div class="loading-container" *ngIf="isLoadingInitiated">
+          <mat-spinner diameter="60"></mat-spinner>
+          <p>Chargement des paiements initiés...</p>
+        </div>
+
+        <!-- EMPTY -->
+        <div class="empty-state" *ngIf="!isLoadingInitiated && filteredInitiatedPayments.length === 0">
+          <div class="empty-icon">
+            <mat-icon>inbox</mat-icon>
+          </div>
+          <h3>Aucun paiement initié</h3>
+          <p *ngIf="selectedInitStatus !== 'all'">Aucun paiement pour ce statut sur la période</p>
+          <p *ngIf="selectedInitStatus === 'all' && !initSearchText">Aucun paiement à afficher sur la période sélectionnée</p>
+          <p *ngIf="initSearchText">Aucun résultat pour "{{ initSearchText }}"</p>
+        </div>
+
+        <!-- TABLEAU DESKTOP -->
+        <div class="table-container" *ngIf="!isLoadingInitiated && filteredInitiatedPayments.length > 0 && !isMobile">
+          <div class="table-wrapper">
+            <table mat-table [dataSource]="filteredInitiatedPayments" class="demandes-table">
+
+              <ng-container matColumnDef="reference">
+                <th mat-header-cell *matHeaderCellDef>Référence</th>
+                <td mat-cell *matCellDef="let row" class="reference-cell">
+                  <div class="reference-badge">
+                    <mat-icon>tag</mat-icon>
+                    <span>{{ row.reference || 'N/A' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="description">
+                <th mat-header-cell *matHeaderCellDef>Description</th>
+                <td mat-cell *matCellDef="let row" class="description-cell">
+                  <span class="description-text">{{ row.description || 'Sans description' }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="demandeur">
+                <th mat-header-cell *matHeaderCellDef>Initié par</th>
+                <td mat-cell *matCellDef="let row">
+                  <div class="user-info">
+                    <mat-icon>person</mat-icon>
+                    <span>{{ row.createdBy?.name || 'N/A' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>Date</th>
+                <td mat-cell *matCellDef="let row">
+                  <div class="date-info init-date">
+                    <mat-icon>event</mat-icon>
+                    <span>{{ formatPaymentDate(row) }}</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="montant">
+                <th mat-header-cell *matHeaderCellDef class="amount-col">Montant</th>
+                <td mat-cell *matCellDef="let row" class="amount-col">
+                  <span class="amount-value">{{ formatMontant(getPaymentMontant(row)) }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Statut</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="init-status-badge" [ngClass]="getInitStatusClass(row.status)">
+                    <mat-icon>{{ getInitStatusIcon(row.status) }}</mat-icon>
+                    {{ getInitStatusLabel(row.status) }}
+                  </span>
+                  <div class="my-turn-hint" *ngIf="isMyTurn(row)">
+                    <mat-icon>bolt</mat-icon>
+                    <span>À votre validation</span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="actions-col">Actions</th>
+                <td mat-cell *matCellDef="let row" class="actions-col">
+                  <div class="action-buttons">
+                    <button mat-icon-button class="btn-view-invoice"
+                      (click)="viewPaymentDetails(row)" matTooltip="Voir la transaction">
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                    <button mat-icon-button class="btn-view-invoice"
+                      (click)="openPaymentFiche(row)" matTooltip="Fiche paiement">
+                      <mat-icon>receipt_long</mat-icon>
+                    </button>
+                    <button mat-icon-button class="btn-validate" *ngIf="canValidateNow(row)"
+                      (click)="validatePayment(row)"
+                      [matTooltip]="'Valider — transmet au niveau suivant'">
+                      <mat-icon>check_circle</mat-icon>
+                    </button>
+                    <button mat-icon-button class="btn-reject" *ngIf="canRenvoyer(row)"
+                      (click)="rejectPayment(row)"
+                      matTooltip="Renvoyer avec motif">
+                      <mat-icon>undo</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="initDisplayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: initDisplayedColumns"
+                [class.row-my-turn]="isMyTurn(row)"></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- VUE MOBILE (cartes) -->
+        <div class="mobile-cards" *ngIf="!isLoadingInitiated && filteredInitiatedPayments.length > 0 && isMobile">
+          <div class="init-card" *ngFor="let row of filteredInitiatedPayments"
+            [class.card-my-turn]="isMyTurn(row)">
+            <div class="my-turn-banner" *ngIf="isMyTurn(row)">
+              <mat-icon>bolt</mat-icon>
+              <span>À votre validation</span>
+            </div>
+            <div class="init-card-header">
+              <div class="reference-badge">
+                <mat-icon>tag</mat-icon>
+                <span>{{ row.reference || 'N/A' }}</span>
+              </div>
+              <span class="init-status-badge" [ngClass]="getInitStatusClass(row.status)">
+                <mat-icon>{{ getInitStatusIcon(row.status) }}</mat-icon>
+                {{ getInitStatusLabel(row.status) }}
+              </span>
+            </div>
+            <div class="init-card-body">
+              <div class="init-card-desc">{{ row.description || 'Sans description' }}</div>
+              <div class="init-card-meta">
+                <span class="meta-item"><mat-icon>person</mat-icon>{{ row.createdBy?.name || 'N/A' }}</span>
+                <span class="meta-item init-date"><mat-icon>event</mat-icon>{{ formatPaymentDate(row) }}</span>
+              </div>
+              <div class="init-card-amount">{{ formatMontant(getPaymentMontant(row)) }}</div>
+            </div>
+            <div class="init-card-footer">
+              <button mat-stroked-button (click)="viewPaymentDetails(row)">
+                <mat-icon>visibility</mat-icon> Voir
+              </button>
+              <button mat-stroked-button (click)="openPaymentFiche(row)">
+                <mat-icon>receipt_long</mat-icon> Fiche
+              </button>
+              <button mat-flat-button color="primary" *ngIf="canValidateNow(row)"
+                (click)="validatePayment(row)" class="btn-validate">
+                <mat-icon>check_circle</mat-icon> Valider
+              </button>
+              <button mat-flat-button color="warn" *ngIf="canRenvoyer(row)"
+                (click)="rejectPayment(row)" class="btn-reject">
+                <mat-icon>undo</mat-icon> Renvoyer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
 
 </div>

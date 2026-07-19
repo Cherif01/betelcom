@@ -1,0 +1,555 @@
+<div class="parametres-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Paramètres</h1>
+      <p class="page-subtitle">Configuration du module de gestion de stock</p>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Tabs Container -->
+  <mat-tab-group class="settings-tabs" animationDuration="300ms">
+    <!-- Tab 1: Catégories d'articles -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>category</mat-icon>
+        <span>Catégories d'articles</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- KPI strip -->
+        <div class="stats-strip" role="region" aria-label="Statistiques catégories">
+          <div class="stat-card stat-primary">
+            <div class="stat-icon"><mat-icon>category</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Catégories</span>
+              <strong class="stat-value">{{ catTotal }}</strong>
+              <small class="stat-hint">référencées</small>
+            </div>
+          </div>
+          <div class="stat-card stat-success">
+            <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Actives</span>
+              <strong class="stat-value">{{ catActive }}</strong>
+              <small class="stat-hint">{{ catActiveRatio }}% du total</small>
+            </div>
+            <div class="stat-progress">
+              <span class="bar" [style.width.%]="catActiveRatio"></span>
+            </div>
+          </div>
+          <div class="stat-card stat-warning">
+            <div class="stat-icon"><mat-icon>pause_circle</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Inactives</span>
+              <strong class="stat-value">{{ catInactive }}</strong>
+              <small class="stat-hint">à réactiver si besoin</small>
+            </div>
+          </div>
+          <div class="stat-card stat-info">
+            <div class="stat-icon"><mat-icon>inventory_2</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Produits rattachés</span>
+              <strong class="stat-value">{{ catProductsTotal }}</strong>
+              <small class="stat-hint">toutes catégories</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input
+              type="text"
+              placeholder="Rechercher une catégorie..."
+              [(ngModel)]="searchTermCategory"
+              (input)="onSearchCategory()"
+            />
+          </div>
+          <button class="btn-primary" (click)="openCategoryForm()">
+            <mat-icon>add</mat-icon>
+            <span>Nouvelle catégorie</span>
+          </button>
+        </div>
+
+        <!-- Categories Table -->
+        <div class="table-container">
+          <table class="data-table" *ngIf="filteredCategories.length > 0">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>Statut</th>
+                <th>Nb. Produits</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let category of filteredCategories">
+                <td>
+                  <div class="table-cell-content">
+                    <mat-icon class="category-icon-sm">category</mat-icon>
+                    <span class="category-name-text">{{ category.name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="description-text" *ngIf="category.description">{{ category.description }}</span>
+                  <span class="text-muted" *ngIf="!category.description">Aucune description</span>
+                </td>
+                <td>
+                  <span class="status-badge" [class.active]="category.status" [class.inactive]="!category.status">
+                    <mat-icon>{{ category.status ? 'check_circle' : 'cancel' }}</mat-icon>
+                    <span>{{ category.status ? 'Actif' : 'Inactif' }}</span>
+                  </span>
+                </td>
+                <td>
+                  <span class="products-count">{{ category.products_count || 0 }}</span>
+                </td>
+                <td class="actions-col">
+                  <div class="table-actions">
+                    <button class="action-btn edit" (click)="editCategory(category)" title="Modifier">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button class="action-btn toggle" (click)="toggleCategoryStatus(category)"
+                            [title]="category.status ? 'Désactiver' : 'Activer'">
+                      <mat-icon>{{ category.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                    </button>
+                    <button class="action-btn delete" (click)="deleteCategory(category)" title="Supprimer">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="filteredCategories.length === 0" class="no-data">
+            <mat-icon>category</mat-icon>
+            <p>Aucune catégorie trouvée</p>
+            <button class="btn-primary" (click)="openCategoryForm()">
+              <mat-icon>add</mat-icon>
+              <span>Créer une catégorie</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Tab 2: Services de stock -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>account_tree</mat-icon>
+        <span>Services de stock</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- KPI strip -->
+        <div class="stats-strip" role="region" aria-label="Statistiques services de stock">
+          <div class="stat-card stat-primary">
+            <div class="stat-icon"><mat-icon>account_tree</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Services</span>
+              <strong class="stat-value">{{ srvTotal }}</strong>
+              <small class="stat-hint">configurés</small>
+            </div>
+          </div>
+          <div class="stat-card stat-success">
+            <div class="stat-icon"><mat-icon>play_circle</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Actifs</span>
+              <strong class="stat-value">{{ srvActive }}</strong>
+              <small class="stat-hint">opérationnels</small>
+            </div>
+          </div>
+          <div class="stat-card stat-warning">
+            <div class="stat-icon"><mat-icon>pause_circle</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Inactifs</span>
+              <strong class="stat-value">{{ srvInactive }}</strong>
+              <small class="stat-hint">en pause</small>
+            </div>
+          </div>
+          <div class="stat-card stat-info">
+            <div class="stat-icon"><mat-icon>inventory</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Produits gérés</span>
+              <strong class="stat-value">{{ srvProductsTotal }}</strong>
+              <small class="stat-hint">moy. {{ srvAvgProducts }} / service</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input
+              type="text"
+              placeholder="Rechercher un service..."
+              [(ngModel)]="searchTermStockService"
+              (input)="onSearchStockService()"
+            />
+          </div>
+          <button class="btn-primary" (click)="openStockServiceForm()">
+            <mat-icon>add</mat-icon>
+            <span>Nouveau service</span>
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table" *ngIf="filteredStockServices.length > 0">
+            <thead>
+              <tr>
+                <th>Libellé</th>
+                <th>Description</th>
+                <th>Statut</th>
+                <th>Nb. Produits</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let service of filteredStockServices">
+                <td>
+                  <div class="table-cell-content">
+                    <mat-icon class="category-icon-sm">account_tree</mat-icon>
+                    <span class="category-name-text">{{ service.libelle }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="description-text" *ngIf="service.description">{{ service.description }}</span>
+                  <span class="text-muted" *ngIf="!service.description">Aucune description</span>
+                </td>
+                <td>
+                  <span class="status-badge" [class.active]="service.status" [class.inactive]="!service.status">
+                    <mat-icon>{{ service.status ? 'check_circle' : 'cancel' }}</mat-icon>
+                    <span>{{ service.status ? 'Actif' : 'Inactif' }}</span>
+                  </span>
+                </td>
+                <td>
+                  <span class="products-count">{{ service.products_count || (service.products?.length ?? 0) }}</span>
+                </td>
+                <td class="actions-col">
+                  <div class="table-actions">
+                    <button class="action-btn edit" (click)="editStockService(service)" title="Modifier">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button class="action-btn toggle" (click)="toggleStockServiceStatus(service)"
+                            [title]="service.status ? 'Désactiver' : 'Activer'">
+                      <mat-icon>{{ service.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                    </button>
+                    <button class="action-btn delete" (click)="deleteStockService(service)" title="Supprimer">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="filteredStockServices.length === 0" class="no-data">
+            <mat-icon>account_tree</mat-icon>
+            <p>Aucun service de stock trouvé</p>
+            <button class="btn-primary" (click)="openStockServiceForm()">
+              <mat-icon>add</mat-icon>
+              <span>Créer un service</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Tab 3: Affectations -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>group_add</mat-icon>
+        <span>Affectations</span>
+      </ng-template>
+
+      <div class="tab-content">
+        <!-- KPI strip -->
+        <div class="stats-strip" role="region" aria-label="Statistiques affectations">
+          <div class="stat-card stat-primary">
+            <div class="stat-icon"><mat-icon>group_add</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Affectations</span>
+              <strong class="stat-value">{{ affTotal }}</strong>
+              <small class="stat-hint">{{ affActive }} actives</small>
+            </div>
+          </div>
+          <div class="stat-card stat-success">
+            <div class="stat-icon"><mat-icon>badge</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Responsables</span>
+              <strong class="stat-value">{{ affResponsables }}</strong>
+              <small class="stat-hint">validation niveau 1</small>
+            </div>
+          </div>
+          <div class="stat-card stat-info">
+            <div class="stat-icon"><mat-icon>manage_accounts</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Gérants</span>
+              <strong class="stat-value">{{ affGerants }}</strong>
+              <small class="stat-hint">opérations quotidiennes</small>
+            </div>
+          </div>
+          <div class="stat-card stat-accent">
+            <div class="stat-icon"><mat-icon>diversity_3</mat-icon></div>
+            <div class="stat-info">
+              <span class="stat-label">Couverture</span>
+              <strong class="stat-value">{{ affUniqueUsers }}</strong>
+              <small class="stat-hint">{{ affUniqueServices }} services touchés</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-box">
+            <mat-icon>search</mat-icon>
+            <input
+              type="text"
+              placeholder="Rechercher utilisateur, service, rôle..."
+              [(ngModel)]="searchTermAffectation"
+              (input)="onSearchAffectation()"
+            />
+          </div>
+          <button class="btn-primary" (click)="openAffectationForm()">
+            <mat-icon>add</mat-icon>
+            <span>Nouvelle affectation</span>
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table" *ngIf="filteredAffectations.length > 0">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Service</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let affectation of filteredAffectations">
+                <td>
+                  <div class="table-cell-content">
+                    <mat-icon class="category-icon-sm">person</mat-icon>
+                    <span class="category-name-text">{{ affectation.user.name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="category-badge">{{ affectation.service.libelle }}</span>
+                </td>
+                <td>
+                  <span class="role-badge" [class.role-responsable]="affectation.role === 'responsable'"
+                                            [class.role-gerant]="affectation.role === 'gerant'">
+                    {{ getRoleLabel(affectation.role) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-badge" [class.active]="affectation.status" [class.inactive]="!affectation.status">
+                    <mat-icon>{{ affectation.status ? 'check_circle' : 'cancel' }}</mat-icon>
+                    <span>{{ affectation.status ? 'Active' : 'Inactive' }}</span>
+                  </span>
+                </td>
+                <td class="actions-col">
+                  <div class="table-actions">
+                    <button class="action-btn edit" (click)="editAffectation(affectation)" title="Modifier">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button class="action-btn toggle" (click)="toggleAffectationStatus(affectation)"
+                            [title]="affectation.status ? 'Désactiver' : 'Activer'">
+                      <mat-icon>{{ affectation.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                    </button>
+                    <button class="action-btn delete" (click)="deleteAffectation(affectation)" title="Supprimer">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="filteredAffectations.length === 0" class="no-data">
+            <mat-icon>group_add</mat-icon>
+            <p>Aucune affectation trouvée</p>
+            <button class="btn-primary" (click)="openAffectationForm()">
+              <mat-icon>add</mat-icon>
+              <span>Créer une affectation</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <!-- Modal — Catégorie -->
+  <div class="modal-overlay" *ngIf="showCategoryForm" (click)="closeCategoryForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isCategoryEditMode ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}</h2>
+        <button class="btn-close" (click)="closeCategoryForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="name">Nom de la catégorie <span class="required">*</span></label>
+            <input
+              type="text"
+              id="name"
+              formControlName="name"
+              placeholder="Ex: Fournitures de bureau, Matériel informatique..."
+              [class.error]="categoryForm.get('name')?.invalid && categoryForm.get('name')?.touched"
+            />
+            <span class="error-message" *ngIf="categoryForm.get('name')?.invalid && categoryForm.get('name')?.touched">
+              Le nom est obligatoire (minimum 2 caractères)
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea
+              id="description"
+              formControlName="description"
+              placeholder="Description de la catégorie..."
+              rows="4"
+            ></textarea>
+            <span class="hint-text">Maximum 500 caractères</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeCategoryForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="categoryForm.invalid || loading">
+            <span *ngIf="!loading">{{ isCategoryEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal — Service de stock -->
+  <div class="modal-overlay" *ngIf="showStockServiceForm" (click)="closeStockServiceForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isStockServiceEditMode ? 'Modifier le service' : 'Nouveau service de stock' }}</h2>
+        <button class="btn-close" (click)="closeStockServiceForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="stockServiceForm" (ngSubmit)="saveStockService()">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="service-libelle">Libellé <span class="required">*</span></label>
+            <input
+              type="text"
+              id="service-libelle"
+              formControlName="libelle"
+              placeholder="Ex: Service Informatique, Service Logistique..."
+              [class.error]="stockServiceForm.get('libelle')?.invalid && stockServiceForm.get('libelle')?.touched"
+            />
+            <span class="error-message" *ngIf="stockServiceForm.get('libelle')?.invalid && stockServiceForm.get('libelle')?.touched">
+              Le libellé est obligatoire
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="service-description">Description</label>
+            <textarea
+              id="service-description"
+              formControlName="description"
+              placeholder="Description du service..."
+              rows="4"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeStockServiceForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="stockServiceForm.invalid || loading">
+            <span *ngIf="!loading">{{ isStockServiceEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal — Affectation -->
+  <div class="modal-overlay" *ngIf="showAffectationForm" (click)="closeAffectationForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ isAffectationEditMode ? 'Modifier l\'affectation' : 'Nouvelle affectation' }}</h2>
+        <button class="btn-close" (click)="closeAffectationForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="affectationForm" (ngSubmit)="saveAffectation()">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="aff-user">Utilisateur <span class="required">*</span></label>
+            <select
+              id="aff-user"
+              formControlName="user_id"
+              [class.error]="affectationForm.get('user_id')?.invalid && affectationForm.get('user_id')?.touched"
+            >
+              <option value="">Sélectionner un utilisateur</option>
+              <option *ngFor="let u of users" [value]="u.id">{{ u.name }}</option>
+            </select>
+            <span class="hint-text" *ngIf="isAffectationEditMode">
+              L'utilisateur ne peut pas être modifié sur une affectation existante.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label for="aff-service">Service de stock <span class="required">*</span></label>
+            <select
+              id="aff-service"
+              formControlName="service_id"
+              [class.error]="affectationForm.get('service_id')?.invalid && affectationForm.get('service_id')?.touched"
+            >
+              <option value="">Sélectionner un service</option>
+              <option *ngFor="let s of stockServices" [value]="s.id">{{ s.libelle }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="aff-role">Rôle <span class="required">*</span></label>
+            <select
+              id="aff-role"
+              formControlName="role"
+              [class.error]="affectationForm.get('role')?.invalid && affectationForm.get('role')?.touched"
+            >
+              <option *ngFor="let r of affectationRoles" [value]="r.value">{{ r.label }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeAffectationForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="affectationForm.invalid || loading">
+            <span *ngIf="!loading">{{ isAffectationEditMode ? 'Modifier' : 'Enregistrer' }}</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

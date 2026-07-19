@@ -1,6 +1,8 @@
-// Variables
-$primary: #11998e;
-$secondary: #38ef7d;
+// Variables (themed via host CSS vars)
+$primary: var(--stock-primary, #11998e);
+$secondary: var(--stock-secondary, #38ef7d);
+$gradient: var(--stock-gradient, linear-gradient(135deg, #11998e 0%, #38ef7d 100%));
+$primary-rgb: var(--stock-primary-rgb, 17, 153, 142);
 $dark: #1a202c;
 $gray-100: #f7fafc;
 $gray-200: #edf2f7;
@@ -21,6 +23,23 @@ $danger: #ef4444;
   z-index: 1100;
   backdrop-filter: blur(10px);
   background: rgba(255, 255, 255, 0.98);
+
+  // Accent coloré du module actif (fin liseré en bas de la navbar)
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--module-primary, #{$primary}) 20%,
+      var(--module-primary, #{$primary}) 80%,
+      transparent 100%
+    );
+    box-shadow: 0 0 12px rgba(var(--module-primary-rgb, #{$primary-rgb}), 0.4);
+    transition: background 0.4s ease;
+  }
 }
 
 .navbar-container {
@@ -97,24 +116,48 @@ $danger: #ef4444;
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    padding: 6px 12px 6px 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    text-align: left;
+
+    &.brand-themed {
+      border-color: $gray-200;
+      background: $white;
+
+      &:hover {
+        border-color: rgba(var(--stock-primary-rgb, 71, 85, 105), 0.35);
+        background: $gray-100;
+
+        .brand-swap {
+          opacity: 1;
+        }
+      }
+    }
 
     .brand-logo-wrapper {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
 
       .brand-logo-fallback {
         width: 100%;
         height: 100%;
-        background: linear-gradient(135deg, $primary 0%, $secondary 100%);
-        border-radius: 10px;
+        background: $primary;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
 
         mat-icon {
           color: $white;
-          font-size: 24px;
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
         }
       }
     }
@@ -122,100 +165,51 @@ $danger: #ef4444;
     .brand-text {
       display: flex;
       flex-direction: column;
+      min-width: 0;
 
       @media (max-width: 640px) {
         display: none;
+      }
+
+      .brand-tag {
+        font-size: 10px;
+        color: $gray-500;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
       }
 
       .brand-name {
-        font-size: 18px;
-        font-weight: 800;
+        font-size: 15px;
+        font-weight: 700;
         color: $dark;
-        line-height: 1.1;
-        letter-spacing: -0.5px;
-      }
+        line-height: 1.15;
+        letter-spacing: -0.3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 240px;
 
-      .brand-subtitle {
-        font-size: 11px;
-        color: $primary;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-    }
-  }
-
-  // Category Badge
-  .category-badge {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 14px 8px 8px;
-    background: rgba(var(--category-color-rgb, 17, 153, 142), 0.1);
-    border: 1px solid var(--category-color, $primary);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-left: 16px;
-
-    @media (max-width: 768px) {
-      margin-left: 8px;
-      padding: 6px 10px 6px 6px;
-    }
-
-    &:hover {
-      background: rgba(var(--category-color-rgb, 17, 153, 142), 0.15);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-
-      .change-icon {
-        opacity: 1;
-        transform: translateX(0);
+        @media (max-width: 1024px) {
+          max-width: 160px;
+        }
       }
     }
 
-    .category-icon {
-      width: 32px;
-      height: 32px;
-      background: var(--category-color, $primary);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-
-      mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        color: $white;
-      }
-    }
-
-    .category-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: $dark;
-
-      @media (max-width: 640px) {
-        display: none;
-      }
-    }
-
-    .change-icon {
+    .brand-swap {
       font-size: 16px;
       width: 16px;
       height: 16px;
-      color: var(--category-color, $primary);
-      opacity: 0.5;
-      transition: all 0.3s ease;
-      transform: translateX(-4px);
+      color: $gray-500;
+      opacity: 0.7;
+      transition: all 0.2s ease;
 
       @media (max-width: 640px) {
         display: none;
       }
     }
   }
+
 }
 
 // Center Section
@@ -261,8 +255,8 @@ $danger: #ef4444;
 
     &:focus-within {
       background: $white;
-      border-color: rgba($primary, 0.3);
-      box-shadow: 0 0 0 4px rgba($primary, 0.08);
+      border-color: rgba(var(--stock-primary-rgb, 17, 153, 142), 0.3);
+      box-shadow: 0 0 0 4px rgba(var(--stock-primary-rgb, 17, 153, 142), 0.08);
     }
   }
 }
@@ -298,7 +292,7 @@ $danger: #ef4444;
       height: 38px;
       border-radius: 10px;
       overflow: hidden;
-      border: 2px solid rgba($primary, 0.2);
+      border: 2px solid rgba(var(--stock-primary-rgb, 17, 153, 142), 0.2);
 
       img {
         width: 100%;

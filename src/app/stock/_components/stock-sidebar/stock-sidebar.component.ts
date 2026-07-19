@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { PublicServiceService } from '../../../shared/services/public/public-service.service';
-import { StockCategory } from '../../_services/stock-category.service';
+import { ActiveStockService } from '../../_services/stock-category-context.service';
 
 interface MenuItem {
   icon: string;
@@ -18,6 +18,8 @@ interface MenuItem {
   route: string;
   badge?: number;
   exact?: boolean;
+  color: string;
+  colorRgb: string;
 }
 
 @Component({
@@ -29,7 +31,7 @@ interface MenuItem {
 })
 export class StockSidebarComponent implements OnInit {
   @Input() isOpen = true;
-  @Input() selectedCategory: StockCategory | null = null;
+  @Input() category: ActiveStockService | null = null;
   @Output() closeSidebarEvent = new EventEmitter<void>();
 
   isMobile = false;
@@ -60,49 +62,69 @@ export class StockSidebarComponent implements OnInit {
       label: 'Tableau de bord',
       route: '/stock/dashboard',
       exact: true,
+      color: '#4F46E5',
+      colorRgb: '79, 70, 229',
+    },
+  ];
+
+  // Menu Configuration
+  configMenuItems: MenuItem[] = [
+    {
+      icon: 'inventory_2',
+      label: 'Produits',
+      route: '/stock/produits',
+      color: '#2563EB',
+      colorRgb: '37, 99, 235',
+    },
+    {
+      icon: 'store',
+      label: 'Fournisseurs',
+      route: '/stock/fournisseurs',
+      color: '#059669',
+      colorRgb: '5, 150, 105',
+    },
+    {
+      icon: 'warehouse',
+      label: 'Dépôts',
+      route: '/stock/depots',
+      color: '#D97706',
+      colorRgb: '217, 119, 6',
     },
   ];
 
   // Menu Gestion de Stock
   stockMenuItems: MenuItem[] = [
     {
-      icon: 'inventory_2',
-      label: 'Articles',
-      route: '/stock/articles',
+      icon: 'shopping_cart',
+      label: 'Achats',
+      route: '/stock/achats',
+      color: '#E11D48',
+      colorRgb: '225, 29, 72',
     },
     {
       icon: 'input',
-      label: 'Entrées',
-      route: '/stock/entrees',
+      label: 'Réceptions',
+      route: '/stock/receptions',
+      color: '#7C3AED',
+      colorRgb: '124, 58, 237',
     },
     {
-      icon: 'output',
-      label: 'Sorties',
-      route: '/stock/sorties',
-    },
-    {
-      icon: 'fact_check',
-      label: 'Inventaire',
-      route: '/stock/inventaire',
+      icon: 'swap_horiz',
+      label: 'Mouvements',
+      route: '/stock/mouvements',
+      color: '#0891B2',
+      colorRgb: '8, 145, 178',
     },
   ];
 
-  // Menu Suivi
-  suiviMenuItems: MenuItem[] = [
+  // Menu Paramètres
+  settingsMenuItems: MenuItem[] = [
     {
-      icon: 'warning',
-      label: 'Alertes',
-      route: '/stock/alertes',
-    },
-    {
-      icon: 'assessment',
-      label: 'Rapports',
-      route: '/stock/rapports',
-    },
-    {
-      icon: 'history',
-      label: 'Historique',
-      route: '/stock/historique',
+      icon: 'settings',
+      label: 'Paramètres',
+      route: '/stock/parametres',
+      color: '#475569',
+      colorRgb: '71, 85, 105',
     },
   ];
 

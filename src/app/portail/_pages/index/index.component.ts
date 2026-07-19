@@ -162,7 +162,8 @@ export class IndexComponent implements OnInit, OnDestroy {
     }).subscribe({
       next: (results: any) => {
         const mesDemandes = results.mesDemandes?.data || [];
-        const enAttente = results.enAttente?.data || [];
+        // Filtrer les demandes en attente selon le niveau DGA/DG
+        const enAttente = this.filterByServiceLevel(results.enAttente?.data || []);
 
         this.processData(mesDemandes, enAttente);
         this.buildStats();
@@ -174,6 +175,41 @@ export class IndexComponent implements OnInit, OnDestroy {
         this.loading = false;
         this.buildStats();
       },
+    });
+  }
+
+  /**
+   * Filtre les demandes selon le niveau de service DGA/DG
+   */
+  private filterByServiceLevel(data: any[]): any[] {
+    const userServices = this.currentUser?.services || [];
+    const userServiceNames = userServices.map((srv: any) =>
+      (srv.libelle || '').toUpperCase().trim()
+    );
+
+    const dgaNames = ['DGA', 'DIRECTEUR GENERAL ADJOINT'];
+    const dgNames = ['DG', 'DIRECTEUR GENERAL', 'DIRECTION GENERALE'];
+
+    return data.filter((item: any) => {
+      const currentServiceName = (item.currentService?.libelle || '').toUpperCase().trim();
+
+      // Si la demande est au niveau DGA
+      if (dgaNames.includes(currentServiceName)) {
+        // Seuls les utilisateurs DGA peuvent voir (pas DG)
+        return userServiceNames.some((name: string) => dgaNames.includes(name)) &&
+               !userServiceNames.some((name: string) => dgNames.includes(name));
+      }
+
+      // Si la demande est au niveau DG
+      if (dgNames.includes(currentServiceName)) {
+        return userServiceNames.some((name: string) => dgNames.includes(name));
+      }
+
+      // Pour les autres services, vérification par ID ou par nom
+      return userServices.some((srv: any) =>
+        srv.id === item.currentService?.id ||
+        (srv.libelle || '').toUpperCase().trim() === currentServiceName
+      );
     });
   }
 
@@ -439,7 +475,6 @@ export class IndexComponent implements OnInit, OnDestroy {
     this.notificationService.onNewNotification
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        console.log('📬 Nouvelle notification reçue - Actualisation du tableau de bord...');
         this.loadDashboardData();
       });
   }

@@ -9,13 +9,13 @@ import { trigger, transition, style, animate } from '@angular/animations';
  * Workflow des documents:
  *
  * DEMANDE D'ACHAT:
- * Service Achat -> D.Technique -> DAF -> Ges. Controle -> DGA/DG
+ * Responsable Achat -> D.Technique -> DAF -> Ges. Controle -> DGA -> DG
  *
  * REQUISITION:
- * D.Technique -> DAF -> Ges. Controle -> DGA/DG
+ * D.Technique -> DAF -> Ges. Controle -> DGA -> DG
  *
  * PAIEMENT:
- * DAF (initiation, status=0, is_paid=1) -> Ges. C -> D.Technique -> DGA/DG (status=3, is_paid=2)
+ * DAF (initiation, status=0, is_paid=1) -> Ges. C -> D.Technique -> DGA -> DG (status=3, is_paid=2)
  */
 
 interface ProcessStep {
@@ -80,10 +80,11 @@ export class DetailEvolutionProcessComponent implements OnInit {
   };
 
   // Mapping des services aux étapes pour ACHAT
-  // ACHAT: SERVICE ACHAT -> D. TECHNIQUE -> DAF -> Ges. C -> DGA/DG
+  // ACHAT: Responsable Achat -> D. TECHNIQUE -> DAF -> Ges. C -> DGA -> DG
   private serviceStepMappingAchat: { [key: string]: number } = {
     'SERVICE ACHAT': 1,
     'ACHAT': 1,
+    'RESPONSABLE ACHAT': 1,
     'DIRECTEUR TECHNIQUE': 2,
     'DIRECTION TECHNIQUE': 2,
     'D. TECHNIQUE': 2,
@@ -94,15 +95,18 @@ export class DetailEvolutionProcessComponent implements OnInit {
     'GESTION CONTROLE': 4,
     'GES. CONTROLE': 4,
     'GES. C': 4,
+    'G.CONTROLE': 4,
+    'G. CONTROLE': 4,
     'CONTROLE': 4,
-    'DIRECTION GENERALE': 5,
-    'DG': 5,
     'DGA': 5,
-    'DGA/DG': 5,
+    'DIRECTEUR GENERAL ADJOINT': 5,
+    'DG': 6,
+    'DIRECTEUR GENERAL': 6,
+    'DIRECTION GENERALE': 6,
   };
 
   // Mapping des services aux étapes pour REQUISITION
-  // REQUISITION: D. TECHNIQUE -> DAF -> Ges. C -> DGA/DG
+  // REQUISITION: D. TECHNIQUE -> DAF -> Ges. C -> DGA -> DG
   private serviceStepMappingRequisition: { [key: string]: number } = {
     'DIRECTEUR TECHNIQUE': 1,
     'DIRECTION TECHNIQUE': 1,
@@ -114,15 +118,18 @@ export class DetailEvolutionProcessComponent implements OnInit {
     'GESTION CONTROLE': 3,
     'GES. CONTROLE': 3,
     'GES. C': 3,
+    'G.CONTROLE': 3,
+    'G. CONTROLE': 3,
     'CONTROLE': 3,
-    'DIRECTION GENERALE': 4,
-    'DG': 4,
     'DGA': 4,
-    'DGA/DG': 4,
+    'DIRECTEUR GENERAL ADJOINT': 4,
+    'DG': 5,
+    'DIRECTEUR GENERAL': 5,
+    'DIRECTION GENERALE': 5,
   };
 
   // Mapping des services aux étapes pour le PAIEMENT
-  // PAIEMENT: DAF -> Ges. C -> D. TECHNIQUE -> DGA/DG
+  // PAIEMENT: DAF -> Ges. C -> D. TECHNIQUE -> DGA -> DG
   private serviceStepMappingPaiement: { [key: string]: number } = {
     'DAF': 1,
     'DIRECTION ADMINISTRATIVE ET FINANCIERE': 1,
@@ -130,15 +137,18 @@ export class DetailEvolutionProcessComponent implements OnInit {
     'GESTION CONTROLE': 2,
     'GES. CONTROLE': 2,
     'GES. C': 2,
+    'G.CONTROLE': 2,
+    'G. CONTROLE': 2,
     'CONTROLE': 2,
     'DIRECTEUR TECHNIQUE': 3,
     'DIRECTION TECHNIQUE': 3,
     'D. TECHNIQUE': 3,
     'D.TECHNIQUE': 3,
-    'DIRECTION GENERALE': 4,
-    'DG': 4,
     'DGA': 4,
-    'DGA/DG': 4,
+    'DIRECTEUR GENERAL ADJOINT': 4,
+    'DG': 5,
+    'DIRECTEUR GENERAL': 5,
+    'DIRECTION GENERALE': 5,
   };
 
   // Getter pour le mapping actif selon le type de document
@@ -261,13 +271,13 @@ export class DetailEvolutionProcessComponent implements OnInit {
 
   /**
    * Étapes pour le processus ACHAT
-   * SERVICE ACHAT -> D. TECHNIQUE -> DAF -> Ges. C -> DGA/DG
+   * Responsable Achat -> D. TECHNIQUE -> DAF -> Ges. C -> DGA -> DG
    */
   private getAchatSteps(): ProcessStep[] {
     const steps: ProcessStep[] = [
       {
         id: 1,
-        label: 'Service Achat',
+        label: 'Responsable Achat',
         service: 'SERVICE ACHAT',
         icon: 'shopping_cart',
         color: '#2196f3',
@@ -303,17 +313,26 @@ export class DetailEvolutionProcessComponent implements OnInit {
       },
       {
         id: 5,
-        label: 'DGA / DG',
-        service: 'Direction Générale',
-        icon: 'verified_user',
-        color: '#ffc107',
+        label: 'DGA',
+        service: 'Directeur Général Adjoint',
+        icon: 'admin_panel_settings',
+        color: '#607d8b',
         status: 'pending',
         ordre: 5,
       },
+      {
+        id: 6,
+        label: 'DG',
+        service: 'Directeur Général',
+        icon: 'verified_user',
+        color: '#ffc107',
+        status: 'pending',
+        ordre: 6,
+      },
     ];
 
-    // Ajouter l'étape de paiement si DGA/DG a validé
-    if (this.isDGAApproved()) {
+    // Ajouter l'étape de paiement si DG a validé
+    if (this.isDGApproved()) {
       steps.push(this.getPaymentStep());
     }
 
@@ -322,7 +341,7 @@ export class DetailEvolutionProcessComponent implements OnInit {
 
   /**
    * Étapes pour le processus REQUISITION
-   * D. TECHNIQUE -> DAF -> Ges. C -> DGA/DG
+   * D. TECHNIQUE -> DAF -> Ges. C -> DGA -> DG
    */
   private getRequisitionSteps(): ProcessStep[] {
     const steps: ProcessStep[] = [
@@ -355,17 +374,26 @@ export class DetailEvolutionProcessComponent implements OnInit {
       },
       {
         id: 4,
-        label: 'DGA / DG',
-        service: 'Direction Générale',
-        icon: 'verified_user',
-        color: '#ffc107',
+        label: 'DGA',
+        service: 'Directeur Général Adjoint',
+        icon: 'admin_panel_settings',
+        color: '#607d8b',
         status: 'pending',
         ordre: 4,
       },
+      {
+        id: 5,
+        label: 'DG',
+        service: 'Directeur Général',
+        icon: 'verified_user',
+        color: '#ffc107',
+        status: 'pending',
+        ordre: 5,
+      },
     ];
 
-    // Ajouter l'étape de paiement si DGA/DG a validé
-    if (this.isDGAApproved()) {
+    // Ajouter l'étape de paiement si DG a validé
+    if (this.isDGApproved()) {
       steps.push(this.getPaymentStep());
     }
 
@@ -374,17 +402,24 @@ export class DetailEvolutionProcessComponent implements OnInit {
 
   /**
    * Étapes pour le processus de PAIEMENT
-   * DAF (initiation) -> Ges. C -> D. TECHNIQUE -> DGA/DG
+   * Statut 0→1: Gestion de Contrôle
+   * Statut 1→2: Directeur Technique
+   * Statut 2→3: DGA
+   * Statut 3→4: DG (paiement finalisé)
+   * Statut 4: Chèque payé
    */
   private getPaiementSteps(): ProcessStep[] {
-    return [
+    const isPaid = this.data?.is_paid;
+    const paiementStatus = this.data?.paiement_status || 0;
+
+    const steps: ProcessStep[] = [
       {
         id: 1,
         label: 'DAF - Initiation',
         service: 'Direction Administrative et Financière',
         icon: 'payments',
         color: '#ff9800',
-        status: 'pending',
+        status: isPaid >= 1 ? 'completed' : 'current',
         ordre: 1,
       },
       {
@@ -393,7 +428,7 @@ export class DetailEvolutionProcessComponent implements OnInit {
         service: 'GES. CONTROLE',
         icon: 'fact_check',
         color: '#9c27b0',
-        status: 'pending',
+        status: paiementStatus >= 1 ? 'completed' : (isPaid >= 1 ? 'current' : 'pending'),
         ordre: 2,
       },
       {
@@ -402,65 +437,92 @@ export class DetailEvolutionProcessComponent implements OnInit {
         service: 'D.TECHNIQUE',
         icon: 'engineering',
         color: '#00bcd4',
-        status: 'pending',
+        status: paiementStatus >= 2 ? 'completed' : (paiementStatus >= 1 ? 'current' : 'pending'),
         ordre: 3,
       },
       {
         id: 4,
-        label: 'DGA / DG - Validation',
-        service: 'Direction Générale',
-        icon: 'verified',
-        color: '#4caf50',
-        status: 'pending',
+        label: 'DGA',
+        service: 'Directeur Général Adjoint',
+        icon: 'admin_panel_settings',
+        color: '#607d8b',
+        status: paiementStatus >= 3 ? 'completed' : (paiementStatus >= 2 ? 'current' : 'pending'),
         ordre: 4,
       },
+      {
+        id: 5,
+        label: 'DG - Validation Finale',
+        service: 'Directeur Général',
+        icon: 'verified',
+        color: '#ffc107',
+        status: paiementStatus >= 4 ? 'completed' : (paiementStatus >= 3 ? 'current' : 'pending'),
+        ordre: 5,
+      },
     ];
+
+    // Ajouter l'étape finale si le paiement est terminé
+    if (isPaid === 2 || paiementStatus >= 4) {
+      steps.push({
+        id: 6,
+        label: 'Chèque Payé',
+        service: 'Paiement finalisé',
+        icon: 'check_circle',
+        color: '#4caf50',
+        status: 'completed',
+        ordre: 6,
+      });
+    }
+
+    return steps;
   }
 
   /**
-   * Retourne l'étape de paiement selon is_paid
+   * Retourne l'étape de paiement selon is_paid et paiement_status
    * is_paid = 0: Non initié
    * is_paid = 1: En cours (DAF a initié le paiement)
-   * is_paid = 2: Payé (status paiement = 3)
+   * is_paid = 2: Payé (status paiement = 4, DG a validé)
    */
   private getPaymentStep(): ProcessStep {
     const isPaid = this.data?.is_paid;
+    const paiementStatus = this.data?.paiement_status || 0;
+    // Pour ACHAT: id=7, pour REQUISITION: id=6
+    const stepId = this.documentType === 'REQUISITION' ? 6 : 7;
 
-    if (isPaid === 2) {
+    if (isPaid === 2 || paiementStatus >= 4) {
       return {
-        id: 6,
+        id: stepId,
         label: 'Paiement Effectué',
         service: 'Transaction terminée',
         icon: 'check_circle',
         color: '#4caf50',
         status: 'completed',
-        ordre: 6,
+        ordre: stepId,
       };
-    } else if (isPaid === 1) {
+    } else if (isPaid === 1 || paiementStatus > 0) {
       return {
-        id: 6,
+        id: stepId,
         label: 'Paiement en cours',
-        service: 'DAF - Émission du chèque',
+        service: `Étape ${paiementStatus}/4`,
         icon: 'hourglass_top',
         color: '#ff9800',
         status: 'current',
-        ordre: 6,
+        ordre: stepId,
       };
     } else {
       return {
-        id: 6,
+        id: stepId,
         label: 'En attente de paiement',
         service: 'DAF - Initiation requise',
         icon: 'schedule',
         color: '#9e9e9e',
         status: 'pending',
-        ordre: 6,
+        ordre: stepId,
       };
     }
   }
 
   /**
-   * Vérifier si DGA ou DG a approuvé le document
+   * Vérifier si DGA a approuvé le document
    */
   isDGAApproved(): boolean {
     const evolutions = this.data?.evolutions || [];
@@ -468,8 +530,22 @@ export class DetailEvolutionProcessComponent implements OnInit {
       const serviceName = e.service?.libelle?.toUpperCase() || '';
       return (
         (serviceName === 'DGA' ||
-         serviceName === 'DG' ||
-         serviceName === 'DGA/DG' ||
+         serviceName === 'DIRECTEUR GENERAL ADJOINT') &&
+        e.status === 'accepter'
+      );
+    });
+  }
+
+  /**
+   * Vérifier si DG a approuvé le document (validation finale)
+   */
+  isDGApproved(): boolean {
+    const evolutions = this.data?.evolutions || [];
+    return evolutions.some((e: any) => {
+      const serviceName = e.service?.libelle?.toUpperCase() || '';
+      return (
+        (serviceName === 'DG' ||
+         serviceName === 'DIRECTEUR GENERAL' ||
          serviceName === 'DIRECTION GENERALE') &&
         e.status === 'accepter'
       );
@@ -481,13 +557,35 @@ export class DetailEvolutionProcessComponent implements OnInit {
    */
   getPaymentStatus(): { label: string; icon: string; color: string; bgColor: string } {
     const isPaid = this.data?.is_paid;
+    const paiementStatus = this.data?.paiement_status || 0;
 
-    if (isPaid === 2) {
+    if (isPaid === 2 || paiementStatus >= 4) {
       return {
         label: 'Payé',
         icon: 'check_circle',
         color: '#4caf50',
         bgColor: 'rgba(76, 175, 80, 0.1)',
+      };
+    } else if (paiementStatus === 3) {
+      return {
+        label: 'En attente DG',
+        icon: 'hourglass_top',
+        color: '#ffc107',
+        bgColor: 'rgba(255, 193, 7, 0.1)',
+      };
+    } else if (paiementStatus === 2) {
+      return {
+        label: 'En attente DGA',
+        icon: 'hourglass_top',
+        color: '#607d8b',
+        bgColor: 'rgba(96, 125, 139, 0.1)',
+      };
+    } else if (paiementStatus === 1) {
+      return {
+        label: 'En attente D.Technique',
+        icon: 'hourglass_top',
+        color: '#00bcd4',
+        bgColor: 'rgba(0, 188, 212, 0.1)',
       };
     } else if (isPaid === 1) {
       return {
@@ -496,7 +594,7 @@ export class DetailEvolutionProcessComponent implements OnInit {
         color: '#ff9800',
         bgColor: 'rgba(255, 152, 0, 0.1)',
       };
-    } else if (this.isDGAApproved()) {
+    } else if (this.isDGApproved()) {
       return {
         label: 'En attente du chèque',
         icon: 'payments',
@@ -516,14 +614,14 @@ export class DetailEvolutionProcessComponent implements OnInit {
    * Vérifier si le document est complètement terminé
    */
   isCompleted(): boolean {
-    return this.isDGAApproved() && this.data?.is_paid === 2;
+    return this.isDGApproved() && this.data?.is_paid === 2;
   }
 
   /**
    * Vérifier si le document est en attente de paiement
    */
   isWaitingPayment(): boolean {
-    return this.isDGAApproved() && (this.data?.is_paid === 0 || this.data?.is_paid === 1);
+    return this.isDGApproved() && (this.data?.is_paid === 0 || this.data?.is_paid === 1);
   }
 
   /**

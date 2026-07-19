@@ -4,9 +4,11 @@ import {
   HostListener,
   Output,
   EventEmitter,
+  OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
@@ -30,13 +32,57 @@ interface MenuItem {
   templateUrl: './portail-sidebar.component.html',
   styleUrl: './portail-sidebar.component.scss',
 })
-export class PortailSidebarComponent {
+export class PortailSidebarComponent implements OnInit {
   @Input() isOpen = true;
   @Output() closeSidebarEvent = new EventEmitter<void>();
 
   isMobile = false;
   notificationLenght: number = 0;
   unreadMessagesCount: number = 0;
+
+  expandedSections: Set<string> = new Set();
+
+  isSectionExpanded(key: string): boolean {
+    return this.expandedSections.has(key);
+  }
+
+  toggleSection(key: string): void {
+    if (this.expandedSections.has(key)) {
+      this.expandedSections.delete(key);
+    } else {
+      this.expandedSections.clear();
+      this.expandedSections.add(key);
+    }
+  }
+
+  private getSectionForRoute(url: string): string | null {
+    const sections: { key: string; items: MenuItem[] }[] = [
+      { key: 'principal', items: this._mainMenuItemsSource },
+      { key: 'operation', items: this._rhMenuItemsSource },
+      { key: 'communication', items: this.messagerieMenuItems },
+      { key: 'autres', items: this.otherMenuItems },
+    ];
+    for (const section of sections) {
+      if (section.items.some((item) => url.startsWith(item.route))) {
+        return section.key;
+      }
+    }
+    return null;
+  }
+
+  private syncSectionWithRoute(url: string): void {
+    const key = this.getSectionForRoute(url);
+    this.expandedSections.clear();
+    if (key) this.expandedSections.add(key);
+    else this.expandedSections.add('principal');
+  }
+
+  ngOnInit(): void {
+    this.syncSectionWithRoute(this.router.url);
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe((e) => this.syncSectionWithRoute(e.urlAfterRedirects || e.url));
+  }
 
   _USER_AUTH_: any = {
     name: '',
@@ -50,7 +96,8 @@ export class PortailSidebarComponent {
   constructor(
     private dialog: MatDialog,
     private toastr: ToastrService,
-    private service: PublicServiceService
+    private service: PublicServiceService,
+    private router: Router
   ) {
     this.checkScreenSize();
     this.checkUserFunction();
@@ -64,14 +111,35 @@ export class PortailSidebarComponent {
     return this.userServiceName === 'DAF';
   }
 
-  // Peut voir le menu Paiements : uniquement DAF
+  // Peut voir le menu Paiements : DAF (initiation), Contrôle de gestion, Directeur technique, DGA, DG
   get canSeePaiements(): boolean {
-    return this.userServiceName === 'DAF';
+    const services = this._USER_AUTH_?.services || [];
+    const names = services.map((s: any) => (s?.libelle || '').toString().toUpperCase().trim());
+    const allowed = [
+      'DAF', 'DIRECTION ADMINISTRATIVE ET FINANCIERE', 'FINANCE',
+      'GESTION DE CONTROLE', 'GESTION DE CONTRÔLE', 'CONTROLE DE GESTION', 'CONTRÔLE DE GESTION',
+      'G. CONTROLE', 'G.CONTROLE', 'G. CONTRÔLE', 'CONTROLE', 'CONTRÔLE',
+      'DIRECTEUR TECHNIQUE', 'DIRECTION TECHNIQUE', 'D. TECHNIQUE', 'D.TECHNIQUE',
+      'DGA', 'DIRECTEUR GENERAL ADJOINT', 'DIRECTION GENERALE ADJOINTE',
+      'DG', 'DIRECTEUR GENERAL', 'DIRECTION GENERALE', 'DIRECTION GÉNÉRALE',
+    ];
+    return names.some((n: string) => allowed.some(a => n.includes(a) || a.includes(n)));
   }
 
-  // Historiques accessible à tous - le backend filtre par session
+  // Historiques accessible uniquement à DG, DGA, DAF, Direction Technique, Gestion de Contrôle
   get canSeeHistoriques(): boolean {
-    return true;
+    const serviceName = this.userServiceName.toUpperCase().trim();
+    const allowedServices = [
+      'DG', 'DGA', 'DAF',
+      'DIRECTION GENERALE', 'DIRECTION GÉNÉRALE',
+      'DIRECTEUR GENERAL', 'DIRECTEUR GÉNÉRAL',
+      'DIRECTION TECHNIQUE', 'D. TECHNIQUE', 'D.TECHNIQUE', 'DIRECTEUR TECHNIQUE',
+      'GESTION DE CONTROLE', 'GESTION DE CONTRÔLE', 'G. CONTROLE', 'G.CONTROLE', 'G. CONTRÔLE',
+      'CONTROLE', 'CONTRÔLE'
+    ];
+    return allowedServices.some(s =>
+      serviceName.includes(s) || s.includes(serviceName)
+    );
   }
 
   // Peut voir le menu Affectation et Fiche Employé : uniquement DG et DGA
@@ -85,15 +153,13 @@ export class PortailSidebarComponent {
   checkUserFunction() {
     this.service.getOne('auth', 'users/auth').subscribe({
       next: (res: any) => {
-        console.log('🔐 USER INFO : ', res.data);
-        console.log('📋 Service Name : ', res.data?.services?.[0]?.libelle);
-        console.log('✅ isDGorDGA : ', ['DG', 'DGA'].includes((res.data?.services?.[0]?.libelle || '').toUpperCase().trim()));
         this._USER_AUTH_ = res.data ?? { name: '', role: '', services: [] };
         this.filterMenusByRole();
         this.loadNotifications();
-        this.loadUnreadMessages();
+        // Messagerie désactivée pour le moment
+        // this.loadUnreadMessages();
       },
-      error: (err) => console.log('❌ Auth Error:', err),
+      error: () => {},
     });
   }
 
@@ -103,7 +169,6 @@ export class PortailSidebarComponent {
   loadNotifications() {
     // 🧪 MODE DEBUG: Simuler des données
     if (this.DEBUG_MODE) {
-      // console.log('🧪 MODE DEBUG: Simulation de 5 demandes en attente');
       this.notificationLenght = 5;
       this.updateNotificationBadge();
       return;
@@ -112,16 +177,50 @@ export class PortailSidebarComponent {
     // MODE PRODUCTION: Vraie API
     this.service.getall('portail', 'init-demandes/en-attente').subscribe({
       next: (res) => {
-        // console.log('✅ EN ATTENTE : ', res);
-        // console.log('📊 Nombre de demandes:', res.data?.length || 0);
-
-        this.notificationLenght = res.data?.length || 0;
+        const data = res.data || [];
+        // Filtrer selon le niveau de service (DGA/DG)
+        const filteredData = this.filterByServiceLevel(data);
+        this.notificationLenght = filteredData.length;
         this.updateNotificationBadge();
       },
-      error: (err) => {
-        // console.error('❌ Erreur chargement notifications:', err);
+      error: () => {
         this.notificationLenght = 0;
       },
+    });
+  }
+
+  /**
+   * Filtre les demandes selon le niveau de service DGA/DG
+   */
+  private filterByServiceLevel(data: any[]): any[] {
+    const userServices = this._USER_AUTH_?.services || [];
+    const userServiceNames = userServices.map((srv: any) =>
+      (srv.libelle || '').toUpperCase().trim()
+    );
+
+    const dgaNames = ['DGA', 'DIRECTEUR GENERAL ADJOINT'];
+    const dgNames = ['DG', 'DIRECTEUR GENERAL', 'DIRECTION GENERALE'];
+
+    return data.filter((item: any) => {
+      const currentServiceName = (item.currentService?.libelle || '').toUpperCase().trim();
+
+      // Si la demande est au niveau DGA
+      if (dgaNames.includes(currentServiceName)) {
+        // Seuls les utilisateurs DGA peuvent voir (pas DG)
+        return userServiceNames.some((name: string) => dgaNames.includes(name)) &&
+               !userServiceNames.some((name: string) => dgNames.includes(name));
+      }
+
+      // Si la demande est au niveau DG
+      if (dgNames.includes(currentServiceName)) {
+        return userServiceNames.some((name: string) => dgNames.includes(name));
+      }
+
+      // Pour les autres services, vérification par ID ou par nom
+      return userServices.some((srv: any) =>
+        srv.id === item.currentService?.id ||
+        (srv.libelle || '').toUpperCase().trim() === currentServiceName
+      );
     });
   }
 
@@ -147,26 +246,12 @@ export class PortailSidebarComponent {
 
   /**
    * Charge le nombre de messages non lus
+   * TODO: Activer quand l'endpoint sera disponible
    */
   loadUnreadMessages() {
-    // 🧪 MODE DEBUG: Simuler des données
-    if (this.DEBUG_MODE) {
-      this.unreadMessagesCount = 3;
-      this.updateMessagesBadge();
-      return;
-    }
-
-    // MODE PRODUCTION: Vraie API
-    this.service.getall('messagerie', 'messages/non-lus').subscribe({
-      next: (res) => {
-        this.unreadMessagesCount = res.data?.length || 0;
-        this.updateMessagesBadge();
-      },
-      error: (err) => {
-        // console.error('❌ Erreur chargement messages non lus:', err);
-        this.unreadMessagesCount = 0;
-      },
-    });
+    // Endpoint non disponible pour le moment
+    this.unreadMessagesCount = 0;
+    this.updateMessagesBadge();
   }
 
   /**
@@ -231,24 +316,31 @@ export class PortailSidebarComponent {
       showIf: () => this.canSeePaiements,
     },
     {
-      icon: 'history',
-      label: 'Historiques',
-      route: '/portail-admin/historique',
-      showIf: () => this.canSeeHistoriques,
+      icon: 'receipt_long',
+      label: 'Paiement Facture',
+      route: '/portail-admin/paiement-facture',
+      showIf: () => this.isDAF,
     },
+    // Historiques : masqué (composant plus utilisé, tout est centralisé dans Paiements)
+    // {
+    //   icon: 'history',
+    //   label: 'Historiques',
+    //   route: '/portail-admin/historique',
+    //   showIf: () => this.canSeeHistoriques,
+    // },
   ];
 
   // ⭐ MENU RH (filtré)
   rhMenuItems: MenuItem[] = [];
 
-  // ⭐ MENU MESSAGERIE (Style WhatsApp Web - Interface unique)
+  // ⭐ MENU MESSAGERIE (Désactivé pour le moment)
   messagerieMenuItems: MenuItem[] = [
-    {
-      icon: 'chat',
-      label: 'Messagerie',
-      route: '/portail-admin/messagerie',
-      badge: 0, // Sera mis à jour dynamiquement avec les messages non lus
-    },
+    // {
+    //   icon: 'chat',
+    //   label: 'Messagerie',
+    //   route: '/portail-admin/messagerie',
+    //   badge: 0,
+    // },
   ];
 
   // ⭐ AUTRES MENUS

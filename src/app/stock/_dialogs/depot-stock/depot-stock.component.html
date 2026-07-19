@@ -1,0 +1,181 @@
+<div class="depot-stock-dialog">
+  <header class="dialog-header">
+    <div class="header-left">
+      <span class="icon-wrap">
+        <mat-icon>warehouse</mat-icon>
+      </span>
+      <div>
+        <span class="eyebrow">Stock disponible</span>
+        <h2>{{ depot.name }}</h2>
+        <p>
+          Réf. {{ depot.reference }} ·
+          {{ depot.localisation || 'Sans localisation' }}
+        </p>
+      </div>
+    </div>
+    <button type="button" class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="stat">
+      <span class="stat-label">Produits</span>
+      <span class="stat-value">{{ totalProducts() }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Unités totales</span>
+      <span class="stat-value">{{ totalItems() }}</span>
+    </div>
+    <div class="stat" [class.alert]="lowStockCount() > 0">
+      <span class="stat-label">Stock bas (≤ 5)</span>
+      <span class="stat-value">{{ lowStockCount() }}</span>
+    </div>
+    <div class="stat" *ngIf="fillRate() !== null">
+      <span class="stat-label">Taux d'occupation</span>
+      <span class="stat-value">{{ fillRate() }}%</span>
+      <div class="fill-bar">
+        <span class="fill-bar-fill" [style.width.%]="fillRate()"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="dialog-toolbar">
+    <div class="search">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher produit, référence ou unité"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearch($event)"
+      />
+    </div>
+
+    <div class="filter-group">
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="filter() === 'all'"
+        (click)="setFilter('all')"
+      >
+        Tous
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="filter() === 'normal'"
+        (click)="setFilter('normal')"
+      >
+        Normal
+      </button>
+      <button
+        type="button"
+        class="filter-btn alert"
+        [class.active]="filter() === 'low'"
+        (click)="setFilter('low')"
+      >
+        <mat-icon>warning_amber</mat-icon>
+        Stock bas
+      </button>
+    </div>
+
+    <div class="sort-group">
+      <label for="sort-select">Trier&nbsp;:</label>
+      <select
+        id="sort-select"
+        [ngModel]="sort()"
+        (ngModelChange)="setSort($event)"
+      >
+        <option value="qty-desc">Quantité (plus haute)</option>
+        <option value="qty-asc">Quantité (plus basse)</option>
+        <option value="name">Nom (A-Z)</option>
+      </select>
+    </div>
+
+    <button type="button" class="refresh-btn" (click)="load()">
+      <mat-icon>refresh</mat-icon>
+      Actualiser
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <ng-container *ngIf="loading(); else loaded">
+      <div class="state-message">
+        <div class="spinner"></div>
+        <p>Chargement du stock…</p>
+      </div>
+    </ng-container>
+
+    <ng-template #loaded>
+      <ng-container *ngIf="loadError(); else stockList">
+        <div class="state-message error">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ loadError() }}</p>
+          <button type="button" class="retry-btn" (click)="load()">
+            Réessayer
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-template #stockList>
+        <ng-container *ngIf="filteredStock().length; else empty">
+          <div class="table-wrap">
+            <table class="stock-table">
+              <thead>
+                <tr>
+                  <th class="col-product">Produit</th>
+                  <th class="col-ref">Référence</th>
+                  <th class="col-qty">Quantité</th>
+                  <th class="col-unit">Unité</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of filteredStock()">
+                  <td class="col-product">
+                    <div class="product-cell">
+                      <div class="thumb">
+                        <img
+                          *ngIf="item.image; else thumbFallback"
+                          [src]="item.image"
+                          [alt]="item.name"
+                        />
+                        <ng-template #thumbFallback>
+                          <mat-icon>inventory_2</mat-icon>
+                        </ng-template>
+                      </div>
+                      <span class="product-name">{{ item.name }}</span>
+                    </div>
+                  </td>
+                  <td class="col-ref muted">{{ item.reference }}</td>
+                  <td class="col-qty">
+                    <span
+                      class="qty-pill"
+                      [class.low]="isLow(item.quantite_disponible)"
+                    >
+                      {{ item.quantite_disponible }}
+                    </span>
+                  </td>
+                  <td class="col-unit muted">{{ item.unite_mesure }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+
+        <ng-template #empty>
+          <div class="state-message">
+            <mat-icon>inventory_2</mat-icon>
+            <p *ngIf="stock().length; else emptyAll">
+              Aucun produit ne correspond aux filtres.
+            </p>
+            <ng-template #emptyAll>
+              <p>Aucun stock disponible dans ce dépôt.</p>
+            </ng-template>
+          </div>
+        </ng-template>
+      </ng-template>
+    </ng-template>
+  </div>
+</div>

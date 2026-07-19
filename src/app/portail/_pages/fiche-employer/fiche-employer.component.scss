@@ -3,10 +3,10 @@
 // ===========================================
 
 // Variables
-$primary: #3b82f6;
+$primary: #FF6B35;
 $primary-light: #eff6ff;
-$accent: #f97316;
-$accent-light: #fff7ed;
+$accent: #FF6B35;
+$accent-light: #FFF5EE;
 $success: #10b981;
 $danger: #ef4444;
 $warning: #f59e0b;
@@ -292,7 +292,7 @@ $mobile-breakpoint: 768px;
   align-items: center;
   gap: 1.25rem;
   padding: 1.25rem;
-  background: linear-gradient(135deg, $primary-light 0%, #dbeafe 100%);
+  background: linear-gradient(135deg, $primary-light 0%, #FFE5D6 100%);
   border-radius: 14px;
   margin-bottom: 1.5rem;
 
@@ -514,7 +514,7 @@ $mobile-breakpoint: 768px;
     justify-content: space-between;
     align-items: center;
     padding: 1rem 1.25rem;
-    background: linear-gradient(135deg, $accent 0%, #ea580c 100%);
+    background: linear-gradient(135deg, $accent 0%, #C9491A 100%);
 
     .type {
       font-size: 1rem;
@@ -726,7 +726,7 @@ $mobile-breakpoint: 768px;
   .sidebar-profile {
     padding: 1.25rem;
     text-align: center;
-    background: linear-gradient(135deg, $primary-light 0%, #dbeafe 100%);
+    background: linear-gradient(135deg, $primary-light 0%, #FFE5D6 100%);
     border-bottom: 1px solid $gray-100;
 
     img {
@@ -876,7 +876,7 @@ $mobile-breakpoint: 768px;
     }
 
     &.primary {
-      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      background: linear-gradient(135deg, #eff6ff 0%, #FFE5D6 100%);
       border-color: rgba($primary, 0.2);
       mat-icon { background: rgba($primary, 0.2); color: $primary; }
     }
@@ -894,9 +894,9 @@ $mobile-breakpoint: 768px;
     }
 
     &.info {
-      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
-      border-color: rgba(#0ea5e9, 0.2);
-      mat-icon { background: rgba(#0ea5e9, 0.2); color: #0ea5e9; }
+      background: linear-gradient(135deg, #FFF5EE 0%, #FFF5EE 100%);
+      border-color: rgba(#FF6B35, 0.2);
+      mat-icon { background: rgba(#FF6B35, 0.2); color: #FF6B35; }
     }
 
     .card-content {
@@ -1549,7 +1549,7 @@ $mobile-breakpoint: 768px;
       .salaire-box {
         margin: 1rem 0;
         padding: 1rem 1.5rem;
-        background: linear-gradient(135deg, $accent-light 0%, #fff7ed 100%);
+        background: linear-gradient(135deg, $accent-light 0%, #FFF5EE 100%);
         border: 2px solid $accent;
         border-radius: 10px;
         text-align: center;

@@ -3,10 +3,10 @@
 // ============================================
 
 // Variables - Seulement bleu et orange
-$primary-blue: #2563eb;
-$light-blue: #dbeafe;
-$accent-orange: #f97316;
-$light-orange: #ffedd5;
+$primary-blue: #FF6B35;
+$light-blue: #FFE5D6;
+$accent-orange: #FF6B35;
+$light-orange: #FFE5D6;
 $gray-50: #f9fafb;
 $gray-100: #f3f4f6;
 $gray-200: #e5e7eb;
@@ -923,11 +923,11 @@ $white: #ffffff;
 
     // Bouton Envoyer
     &.btn-send {
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      background: linear-gradient(135deg, #FF6B35, #C9491A);
       color: $white;
 
       &:hover:not(:disabled) {
-        background: linear-gradient(135deg, #0284c7, #0369a1);
+        background: linear-gradient(135deg, #C9491A, #C9491A);
       }
     }
 

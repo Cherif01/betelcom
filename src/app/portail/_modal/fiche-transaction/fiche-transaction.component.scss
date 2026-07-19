@@ -15,6 +15,7 @@ $white: #ffffff;
 .dialog-container {
   max-height: 95vh;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 // === DIALOG ACTIONS ===
@@ -48,13 +49,15 @@ $white: #ffffff;
 // === CARTE PRINCIPALE (A4) ===
 .fiche-card {
   width: 210mm;
-  min-height: auto;
-  max-height: 290mm;
+  min-height: 290mm;
+  max-height: none;
   background: $white;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  overflow: visible;
   border: 3px solid $blue-dark;
   border-top: 5px solid $blue-dark;
+  display: flex;
+  flex-direction: column;
 }
 
 // === HEADER ===
@@ -62,13 +65,26 @@ $white: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  padding: 12px 20px;
   border-bottom: 1px solid $gray-line;
   background: linear-gradient(135deg, $white 70%, $orange-light 100%);
 }
 
 .logo-zone {
   flex-shrink: 0;
+}
+
+.logo-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.header-logo {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
 }
 
 .logo-text {
@@ -124,18 +140,21 @@ $white: #ffffff;
 
 // === BODY ===
 .fiche-body {
-  padding: 20px 24px;
+  padding: 18px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 // === INFO GRID ===
 .info-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px 24px;
-  margin-bottom: 20px;
-  padding: 16px;
+  gap: 10px 24px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
   background: $gray-light;
-  border-radius: 8px;
+  border-radius: 6px;
   border-left: 3px solid $orange;
 }
 
@@ -166,22 +185,22 @@ $white: #ffffff;
 
 // === SECTION TITLE ===
 .section-title {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: $blue-dark;
-  margin: 0 0 10px;
-  padding-bottom: 6px;
+  margin: 0 0 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid $gray-line;
 }
 
 // === TOTAL BANNER ===
 .total-banner {
-  margin-bottom: 20px;
-  padding: 16px 24px;
+  margin-bottom: 16px;
+  padding: 14px 20px;
   background: linear-gradient(135deg, $blue-dark 0%, $blue-mid 100%);
-  border-radius: 8px;
+  border-radius: 6px;
   border-left: 5px solid $orange;
 }
 
@@ -204,6 +223,30 @@ $white: #ffffff;
   font-weight: 900;
   color: $orange;
   letter-spacing: 1px;
+}
+
+// Zone montant en lettres
+.montant-lettres {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.2);
+}
+
+.lettres-label {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 5px;
+}
+
+.lettres-zone {
+  height: 28px;
+  background: $white;
+  border-radius: 4px;
+  border: 1px dashed $gray-line;
 }
 
 // === TABLEAU DES DEMANDES ===
@@ -239,6 +282,7 @@ $white: #ffffff;
   tbody {
     tr {
       border-bottom: 1px solid $gray-line;
+      height: 36px;
 
       &:nth-child(even) {
         background: $gray-light;
@@ -250,8 +294,9 @@ $white: #ffffff;
     }
 
     td {
-      padding: 6px 10px;
+      padding: 8px 10px;
       color: $text-main;
+      font-size: 11px;
 
       &.col-num { text-align: center; color: $text-muted; }
       &.col-ref { font-weight: 600; color: $blue-dark; }
@@ -265,35 +310,169 @@ $white: #ffffff;
     }
   }
 
+  // Mode compact (plus de 8 demandes)
+  &.compact {
+    font-size: 9px;
+
+    thead th {
+      padding: 5px 6px;
+      font-size: 8px;
+
+      &.col-num { width: 22px; }
+      &.col-ref { width: 110px; }
+      &.col-montant { width: 75px; }
+    }
+
+    tbody {
+      tr {
+        height: auto;
+      }
+
+      td {
+        padding: 4px 6px;
+        font-size: 9px;
+
+        &.col-desc {
+          max-width: 150px;
+        }
+      }
+    }
+  }
 }
 
 // === DIVIDER ===
 .section-divider {
   height: 1px;
   background: linear-gradient(90deg, $orange 0%, $gray-line 50%, transparent 100%);
+  margin: 14px 0;
+}
+
+// === BANDEAU D'AUTHENTICITÉ (lignes argent, ~invisibles) ===
+.authenticity-band {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 16px 0;
+  padding: 12px 20px;
+  min-height: 44px;
+  overflow: hidden;
+
+  .auth-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .auth-label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #64748b;
+    background: rgba(255, 255, 255, 0.55);
+    padding: 3px 14px;
+    border-radius: 2px;
+
+    .auth-mark {
+      color: #94a3b8;
+      font-size: 8px;
+      letter-spacing: 0;
+    }
+  }
+}
+
+// === PAYE PAR SECTION ===
+.paye-par-section {
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba($blue-dark, 0.05) 0%, rgba($blue-dark, 0.02) 100%);
+  border-radius: 6px;
+  border: 1px solid rgba($blue-dark, 0.15);
+  border-left: 4px solid $blue-dark;
+}
+
+.paye-par-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.paye-par-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paye-par-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: $text-muted;
+}
+
+.paye-par-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: $blue-dark;
+  letter-spacing: 0.5px;
+}
+
+.paye-par-sig {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+
+  .sig-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: $text-muted;
+    text-align: center;
+  }
+
+  .sig-zone {
+    height: 40px;
+    border: 1px dashed $gray-line;
+    border-radius: 4px;
+    background: $white;
+  }
 }
 
 // === SIGNATURES TABLE ===
 .signatures-section {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .signatures-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 10px;
+  flex: 1;
 
   thead {
     tr {
       background: $blue-dark;
     }
     th {
-      padding: 10px 12px;
+      padding: 8px 12px;
       text-align: left;
       font-weight: 700;
       color: $white;
-      font-size: 10px;
+      font-size: 9px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
 
@@ -307,6 +486,7 @@ $white: #ffffff;
   tbody {
     tr {
       border-bottom: 1px solid $gray-line;
+      height: 45px; // Augmenter la hauteur des lignes
 
       &:nth-child(even) {
         background: $gray-light;
@@ -354,7 +534,7 @@ $white: #ffffff;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 12px 16px;
+  padding: 10px 14px;
   background: linear-gradient(135deg, rgba($orange, 0.1) 0%, rgba($orange, 0.05) 100%);
   border-radius: 6px;
   border: 1px solid rgba($orange, 0.3);
@@ -388,11 +568,11 @@ $white: #ffffff;
 .benef-sig {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 120px;
+  gap: 3px;
+  min-width: 110px;
 
   .sig-label {
-    font-size: 9px;
+    font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -400,7 +580,7 @@ $white: #ffffff;
   }
 
   .sig-zone {
-    height: 35px;
+    height: 28px;
     border: 1px dashed $gray-line;
     border-radius: 4px;
     background: $white;
@@ -410,12 +590,12 @@ $white: #ffffff;
 // === FOOTER ===
 .fiche-footer {
   background: $blue-dark;
-  padding: 10px 24px;
+  padding: 8px 20px;
   text-align: center;
 
   p {
-    font-size: 8px;
-    line-height: 1.6;
+    font-size: 7px;
+    line-height: 1.5;
     color: rgba(255, 255, 255, 0.6);
     margin: 0;
     letter-spacing: 0.3px;

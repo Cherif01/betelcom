@@ -1,12 +1,3 @@
-<!-- shared/components/spinner/spinner.component.html -->
-<div class="spinner-overlay" *ngIf="loaderService.isLoading$ | async" @fadeIn>
-  <div class="spinner-container">
-    <div class="spinner" @spin>
-      <div class="spinner-circle"></div>
-      <div class="spinner-circle"></div>
-      <div class="spinner-circle"></div>
-    </div>
-    <div class="spinner-text">S|RH</div>
-    <div class="spinner-subtext">Chargement en cours...</div>
-  </div>
+<div class="spinner-overlay" *ngIf="loaderService.isLoading$ | async">
+  <div class="spinner"></div>
 </div>

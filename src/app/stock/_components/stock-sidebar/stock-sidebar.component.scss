@@ -1,7 +1,8 @@
-// Variables
+// Variables (themed via host CSS vars)
 $sidebar-width: 280px;
-$primary: #11998e;
-$secondary: #38ef7d;
+$primary: var(--stock-primary, #11998e);
+$secondary: var(--stock-secondary, #38ef7d);
+$gradient: var(--stock-gradient, linear-gradient(135deg, #11998e 0%, #38ef7d 100%));
 $dark: #1a202c;
 $gray-100: #f7fafc;
 $gray-200: #edf2f7;
@@ -40,6 +41,60 @@ $navbar-height: 70px;
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
+}
+
+// Category banner (flat, professional)
+.category-banner {
+  margin: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 10px;
+  background: $white;
+  border: 1px solid $gray-200;
+  border-left: 3px solid $primary;
+
+  .banner-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(var(--stock-primary-rgb, 71, 85, 105), 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    mat-icon {
+      color: $primary;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .banner-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    .banner-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: $gray-500;
+    }
+
+    .banner-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: $dark;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 
 // Profile Section
@@ -145,12 +200,24 @@ $navbar-height: 70px;
   transition: all 0.2s ease;
   position: relative;
 
+  // Couleur dédiée par module (fournie via inline style)
+  // Fallback à la couleur du service si pas de couleur module définie
+  --module-color: #{$primary};
+  --module-color-rgb: var(--stock-primary-rgb, 17, 153, 142);
+
   mat-icon {
     font-size: 22px;
     width: 22px;
     height: 22px;
-    color: $gray-500;
-    transition: color 0.2s ease;
+    color: var(--module-color);
+    opacity: 0.75;
+    transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+
+    // Pastille colorée derrière l'icône pour identifier le module
+    background: rgba(var(--module-color-rgb), 0.1);
+    border-radius: 8px;
+    padding: 4px;
+    box-sizing: content-box;
   }
 
   span {
@@ -161,7 +228,7 @@ $navbar-height: 70px;
   .badge {
     margin-left: auto;
     padding: 3px 10px;
-    background: linear-gradient(135deg, $primary, $secondary);
+    background: var(--module-color);
     color: $white;
     font-size: 11px;
     font-weight: 600;
@@ -169,20 +236,30 @@ $navbar-height: 70px;
   }
 
   &:hover {
-    background: $gray-100;
+    background: rgba(var(--module-color-rgb), 0.06);
     color: $dark;
 
     mat-icon {
-      color: $primary;
+      opacity: 1;
+      transform: scale(1.05);
+      background: rgba(var(--module-color-rgb), 0.18);
     }
   }
 
   &.active {
-    background: linear-gradient(135deg, rgba($primary, 0.1), rgba($secondary, 0.1));
-    color: $primary;
+    background: linear-gradient(
+      135deg,
+      rgba(var(--module-color-rgb), 0.16),
+      rgba(var(--module-color-rgb), 0.06)
+    );
+    color: var(--module-color);
+    font-weight: 600;
 
     mat-icon {
-      color: $primary;
+      opacity: 1;
+      color: $white;
+      background: var(--module-color);
+      box-shadow: 0 4px 12px rgba(var(--module-color-rgb), 0.35);
     }
 
     &::before {
@@ -192,9 +269,10 @@ $navbar-height: 70px;
       top: 50%;
       transform: translateY(-50%);
       width: 4px;
-      height: 24px;
-      background: linear-gradient(180deg, $primary, $secondary);
+      height: 26px;
+      background: var(--module-color);
       border-radius: 0 4px 4px 0;
+      box-shadow: 0 0 12px rgba(var(--module-color-rgb), 0.5);
     }
   }
 }
@@ -204,6 +282,9 @@ $navbar-height: 70px;
   padding: 16px 20px;
   border-top: 1px solid $gray-200;
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 
   .back-link {
     display: flex;
@@ -233,6 +314,19 @@ $navbar-height: 70px;
       mat-icon {
         color: $primary;
       }
+    }
+  }
+
+  .change-category-link {
+    color: $primary;
+    background: rgba(var(--stock-primary-rgb, 17, 153, 142), 0.08);
+
+    mat-icon {
+      color: $primary;
+    }
+
+    &:hover {
+      background: rgba(var(--stock-primary-rgb, 17, 153, 142), 0.15);
     }
   }
 }

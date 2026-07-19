@@ -30,6 +30,9 @@ export interface FicheTransaction {
   chequeUrl?: string;
 }
 
+// Seuil pour réduire la taille des cellules
+const MAX_DEMANDES_NORMAL_SIZE = 8;
+
 @Component({
   selector: 'app-fiche-transaction',
   standalone: true,
@@ -66,7 +69,6 @@ export class FicheTransactionComponent implements OnInit {
    */
   private buildTransaction(): void {
     const payment = this.data;
-    console.log('📄 Donnees reçues pour fiche transaction:', payment);
 
     // Extraire les demandes - plusieurs formats possibles
     let demandes: any[] = [];
@@ -108,34 +110,49 @@ export class FicheTransactionComponent implements OnInit {
       dateBeneficiaire: this.formatDate(payment?.updated_at || payment?.created_at),
       chequeUrl: payment?.cheque || '',
     };
-
-    console.log('📋 Transaction construite:', this.transaction);
   }
 
   /**
    * Extraire les signataires des evolutions des demandes
+   * Affiche la fonction (service) au lieu du nom de la personne
    */
   private extractSignataires(demandes: any[], payment?: any): Signataire[] {
     const signatairesMap = new Map<string, Signataire>();
 
+    // Mapping service -> fonction affichée
+    const functionByService: { [key: string]: string } = {
+      'DAF': 'DAF',
+      'GESTION DE CONTROLE': 'Contrôle de Gestion',
+      'CONTROLE DE GESTION': 'Contrôle de Gestion',
+      'CONTROLE': 'Contrôle de Gestion',
+      'G.CONTROLE': 'Contrôle de Gestion',
+      'G. CONTROLE': 'Contrôle de Gestion',
+      'DIRECTION TECHNIQUE': 'Directeur Technique',
+      'D. TECHNIQUE': 'Directeur Technique',
+      'D.TECHNIQUE': 'Directeur Technique',
+      'DG': 'DG / DGA',
+      'DGA': 'DG / DGA',
+      'DIRECTION GENERALE': 'DG / DGA',
+    };
+
     // Roles par ordre de validation selon le service
     const rolesByService: { [key: string]: string } = {
-      'DAF': 'Prepare par',
-      'GESTION DE CONTROLE': 'Verifie par (G. Controle)',
-      'CONTROLE': 'Verifie par (Controle)',
-      'G.CONTROLE': 'Verifie par (G. Controle)',
-      'G. CONTROLE': 'Verifie par (G. Controle)',
-      'DIRECTION TECHNIQUE': 'Verifie par (D. Technique)',
-      'D. TECHNIQUE': 'Verifie par (D. Technique)',
-      'D.TECHNIQUE': 'Verifie par (D. Technique)',
-      'DG': 'Approuve par (DG)',
-      'DGA': 'Approuve par (DGA)',
-      'DIRECTION GENERALE': 'Approuve par (DG)',
+      'DAF': 'Préparé par',
+      'GESTION DE CONTROLE': 'Vérifié par',
+      'CONTROLE': 'Vérifié par',
+      'G.CONTROLE': 'Vérifié par',
+      'G. CONTROLE': 'Vérifié par',
+      'DIRECTION TECHNIQUE': 'Vérifié par',
+      'D. TECHNIQUE': 'Vérifié par',
+      'D.TECHNIQUE': 'Vérifié par',
+      'DG': 'Approuvé par',
+      'DGA': 'Approuvé par',
+      'DIRECTION GENERALE': 'Approuvé par',
     };
 
     // Fonction pour ajouter un signataire
     const addSignataire = (evo: any) => {
-      if (!evo?.user) return;
+      if (!evo?.service) return;
 
       // Accepter plusieurs statuts de validation
       const validStatuses = ['accepter', 'accepted', 'valider', 'validated', 'approuver', 'approved'];
@@ -143,23 +160,25 @@ export class FicheTransactionComponent implements OnInit {
 
       if (!validStatuses.some(s => evoStatus.includes(s))) return;
 
-      const uniqueKey = `${evo.user.id}_${evo.service?.id || 'default'}`;
+      const serviceName = (evo.service?.libelle || evo.service?.name || '').toUpperCase().trim();
+      const uniqueKey = serviceName || `service_${evo.service?.id || 'default'}`;
       if (signatairesMap.has(uniqueKey)) return;
 
-      const serviceName = (evo.service?.libelle || evo.service?.name || '').toUpperCase().trim();
-      let role = 'Verifie par';
+      let role = 'Vérifié par';
+      let fonction = serviceName;
 
-      // Determiner le role selon le service
+      // Determiner le role et la fonction selon le service
       for (const [key, value] of Object.entries(rolesByService)) {
         if (serviceName.includes(key) || key.includes(serviceName)) {
           role = value;
+          fonction = functionByService[key] || serviceName;
           break;
         }
       }
 
       signatairesMap.set(uniqueKey, {
         role: role,
-        nom: evo.user.name || evo.user.nom || 'N/A',
+        nom: fonction, // Afficher la fonction au lieu du nom
         date: this.formatDate(evo.action_date || evo.created_at || evo.date),
       });
     };
@@ -177,16 +196,32 @@ export class FicheTransactionComponent implements OnInit {
     }
 
     const result = Array.from(signatairesMap.values());
-    console.log('👥 Signataires extraits:', result);
 
-    // Si aucun signataire, ajouter des placeholders
+    // Si aucun signataire, ajouter des placeholders avec fonctions dans le bon ordre
     if (result.length === 0) {
       return [
-        { role: 'Prepare par', nom: '________________', date: '____/____/________' },
-        { role: 'Verifie par', nom: '________________', date: '____/____/________' },
-        { role: 'Approuve par', nom: '________________', date: '____/____/________' },
+        { role: 'Préparé par', nom: 'DAF', date: '____/____/________' },
+        { role: 'Vérifié par', nom: 'Directeur Technique', date: '____/____/________' },
+        { role: 'Vérifié par', nom: 'Contrôle de Gestion', date: '____/____/________' },
+        { role: 'Approuvé par', nom: 'DG / DGA', date: '____/____/________' },
       ];
     }
+
+    // Trier les signataires dans l'ordre souhaité
+    const ordreRoles = ['Préparé par', 'Vérifié par', 'Approuvé par'];
+    const ordreFonctions = ['DAF', 'Directeur Technique', 'Direction Technique', 'Contrôle de Gestion', 'DG / DGA'];
+
+    result.sort((a, b) => {
+      const indexRoleA = ordreRoles.indexOf(a.role);
+      const indexRoleB = ordreRoles.indexOf(b.role);
+      if (indexRoleA !== indexRoleB) {
+        return indexRoleA - indexRoleB;
+      }
+      // Si même rôle, trier par fonction
+      const indexFonctionA = ordreFonctions.findIndex(f => a.nom.toUpperCase().includes(f.toUpperCase()));
+      const indexFonctionB = ordreFonctions.findIndex(f => b.nom.toUpperCase().includes(f.toUpperCase()));
+      return indexFonctionA - indexFonctionB;
+    });
 
     return result;
   }
@@ -244,6 +279,13 @@ export class FicheTransactionComponent implements OnInit {
   }
 
   /**
+   * Vérifier si on doit utiliser le mode compact (plus de 8 demandes)
+   */
+  isCompactMode(): boolean {
+    return this.transaction.lignes.length > MAX_DEMANDES_NORMAL_SIZE;
+  }
+
+  /**
    * Imprimer la fiche
    */
   imprimer(): void {
@@ -262,7 +304,7 @@ export class FicheTransactionComponent implements OnInit {
     return `
       @page {
         size: A4;
-        margin: 12mm 15mm;
+        margin: 3mm 5mm;
       }
       * {
         margin: 0;
@@ -273,7 +315,7 @@ export class FicheTransactionComponent implements OnInit {
       }
       body {
         font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
-        font-size: 11px;
+        font-size: 10px;
         color: #1E293B;
         background: white;
       }
@@ -293,13 +335,24 @@ export class FicheTransactionComponent implements OnInit {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 15px 20px;
+        padding: 10px 16px;
         border-bottom: 1px solid #CBD5E1;
         background: linear-gradient(135deg, white 70%, #FFF3E0 100%);
       }
       .logo-text {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 900;
+      }
+      .logo-center {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .header-logo {
+        height: 45px;
+        width: auto;
+        object-fit: contain;
       }
       .logo-bete { color: #1A2B4A; }
       .logo-com { color: #E8871A; }
@@ -317,15 +370,15 @@ export class FicheTransactionComponent implements OnInit {
         border-radius: 1px;
       }
       .logo-signal span:nth-child(1) { height: 4px; }
-      .logo-signal span:nth-child(2) { height: 7px; }
-      .logo-signal span:nth-child(3) { height: 10px; }
+      .logo-signal span:nth-child(2) { height: 6px; }
+      .logo-signal span:nth-child(3) { height: 9px; }
       .fiche-title-zone { text-align: right; }
       .fiche-title {
-        font-size: 14px;
+        font-size: 12px;
         font-weight: 800;
         letter-spacing: 1.5px;
         color: #1A2B4A;
-        margin: 0 0 4px;
+        margin: 0 0 3px;
         text-transform: uppercase;
       }
       .title-underline {
@@ -337,34 +390,34 @@ export class FicheTransactionComponent implements OnInit {
 
       /* BODY */
       .fiche-body {
-        padding: 18px 20px;
+        padding: 12px 16px;
       }
 
       /* INFO GRID */
       .info-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 10px 20px;
-        margin-bottom: 18px;
-        padding: 14px;
+        gap: 6px 16px;
+        margin-bottom: 10px;
+        padding: 10px;
         background: #F1F5F9;
-        border-radius: 6px;
+        border-radius: 4px;
         border-left: 3px solid #E8871A;
       }
       .info-item {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
       }
       .info-label {
-        font-size: 8px;
+        font-size: 7px;
         font-weight: 700;
         letter-spacing: 1px;
         text-transform: uppercase;
         color: #64748B;
       }
       .info-value {
-        font-size: 12px;
+        font-size: 10px;
         font-weight: 600;
         color: #1E293B;
       }
@@ -375,23 +428,23 @@ export class FicheTransactionComponent implements OnInit {
 
       /* SECTION TITLE */
       .section-title {
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 700;
         letter-spacing: 1px;
         text-transform: uppercase;
         color: #1A2B4A;
-        margin: 0 0 8px;
-        padding-bottom: 5px;
+        margin: 0 0 5px;
+        padding-bottom: 3px;
         border-bottom: 1px solid #CBD5E1;
       }
 
       /* TOTAL BANNER */
       .total-banner {
-        margin-bottom: 18px;
-        padding: 18px 24px;
+        margin-bottom: 10px;
+        padding: 10px 16px;
         background: linear-gradient(135deg, #1A2B4A 0%, #2D4A7A 100%) !important;
-        border-radius: 8px;
-        border-left: 5px solid #E8871A;
+        border-radius: 5px;
+        border-left: 4px solid #E8871A;
       }
       .total-content {
         display: flex;
@@ -399,22 +452,42 @@ export class FicheTransactionComponent implements OnInit {
         align-items: center;
       }
       .total-banner .total-label {
-        font-size: 14px;
+        font-size: 12px;
         font-weight: 700;
         letter-spacing: 2px;
         text-transform: uppercase;
         color: rgba(255, 255, 255, 0.85);
       }
       .total-banner .total-value {
-        font-size: 26px;
+        font-size: 22px;
         font-weight: 900;
         color: #E8871A;
         letter-spacing: 1px;
       }
+      .montant-lettres {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.2);
+      }
+      .lettres-label {
+        display: block;
+        font-size: 7px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 3px;
+      }
+      .lettres-zone {
+        height: 22px;
+        background: white;
+        border-radius: 2px;
+        border: 1px dashed #CBD5E1;
+      }
 
-      /* TABLEAU DES DEMANDES */
+      /* TABLEAU DES DEMANDES - TAILLE NORMALE */
       .demandes-section {
-        margin-bottom: 14px;
+        margin-bottom: 12px;
       }
       .demandes-table {
         width: 100%;
@@ -433,39 +506,161 @@ export class FicheTransactionComponent implements OnInit {
         text-transform: uppercase;
         letter-spacing: 0.5px;
       }
-      .demandes-table th.col-num { width: 25px; text-align: center; }
+      .demandes-table th.col-num { width: 28px; text-align: center; }
       .demandes-table th.col-ref { width: 130px; }
-      .demandes-table th.col-montant { width: 90px; text-align: right; }
+      .demandes-table th.col-montant { width: 95px; text-align: right; }
       .demandes-table tbody tr {
         border-bottom: 1px solid #CBD5E1;
+        height: 32px;
       }
       .demandes-table tbody tr:nth-child(even) {
         background: #F8FAFC;
       }
       .demandes-table td {
-        padding: 6px 10px;
+        padding: 8px 10px;
         color: #1E293B;
+        font-size: 10px;
       }
-      .demandes-table td.col-num { text-align: center; color: #64748B; }
-      .demandes-table td.col-ref { font-weight: 600; color: #1A2B4A; }
+      .demandes-table td.col-num { text-align: center; color: #64748B; font-size: 10px; }
+      .demandes-table td.col-ref { font-weight: 600; color: #1A2B4A; font-size: 10px; }
       .demandes-table td.col-desc {
         max-width: 180px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        font-size: 10px;
       }
-      .demandes-table td.col-montant { text-align: right; font-weight: 600; }
+      .demandes-table td.col-montant { text-align: right; font-weight: 600; font-size: 10px; }
+
+      /* TABLEAU DES DEMANDES - MODE COMPACT (plus de 8 lignes) */
+      .demandes-table.compact {
+        font-size: 8px;
+      }
+      .demandes-table.compact th {
+        padding: 4px 6px;
+        font-size: 7px;
+      }
+      .demandes-table.compact th.col-num { width: 20px; }
+      .demandes-table.compact th.col-ref { width: 100px; }
+      .demandes-table.compact th.col-montant { width: 70px; }
+      .demandes-table.compact tbody tr {
+        height: auto;
+      }
+      .demandes-table.compact td {
+        padding: 3px 6px;
+        font-size: 8px;
+      }
+      .demandes-table.compact td.col-num { font-size: 8px; }
+      .demandes-table.compact td.col-ref { font-size: 8px; }
+      .demandes-table.compact td.col-desc {
+        max-width: 140px;
+        font-size: 8px;
+      }
+      .demandes-table.compact td.col-montant { font-size: 8px; }
 
       /* DIVIDER */
       .section-divider {
         height: 1px;
         background: linear-gradient(90deg, #E8871A 0%, #CBD5E1 50%, transparent 100%);
-        margin: 14px 0;
+        margin: 10px 0;
+      }
+
+      /* BANDEAU D'AUTHENTICITÉ (lignes argent transparentes) */
+      .authenticity-band {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 12px 0;
+        padding: 10px 16px;
+        min-height: 40px;
+        overflow: hidden;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .authenticity-band .auth-lines {
+        position: absolute;
+        left: 0; right: 0; top: 0; bottom: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .authenticity-band .auth-label {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #64748b;
+        background: rgba(255, 255, 255, 0.6);
+        padding: 2px 12px;
+      }
+      .authenticity-band .auth-mark {
+        color: #94a3b8;
+        font-size: 7px;
+        letter-spacing: 0;
+      }
+
+      /* PAYE PAR SECTION */
+      .paye-par-section {
+        margin-bottom: 8px;
+        padding: 8px 12px;
+        background: linear-gradient(135deg, rgba(26, 43, 74, 0.05) 0%, rgba(26, 43, 74, 0.02) 100%);
+        border-radius: 4px;
+        border: 1px solid rgba(26, 43, 74, 0.15);
+        border-left: 3px solid #1A2B4A;
+      }
+      .paye-par-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .paye-par-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .paye-par-label {
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #64748B;
+      }
+      .paye-par-value {
+        font-size: 12px;
+        font-weight: 800;
+        color: #1A2B4A;
+        letter-spacing: 0.5px;
+      }
+      .paye-par-sig {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 100px;
+      }
+      .paye-par-sig .sig-label {
+        font-size: 7px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #64748B;
+        text-align: center;
+      }
+      .paye-par-sig .sig-zone {
+        height: 26px;
+        border: 1px dashed #CBD5E1;
+        border-radius: 2px;
+        background: white;
       }
 
       /* SIGNATURES TABLE */
       .signatures-section {
-        margin-bottom: 14px;
+        margin-bottom: 10px;
+        flex: 1;
       }
       .signatures-table {
         width: 100%;
@@ -476,7 +671,7 @@ export class FicheTransactionComponent implements OnInit {
         background: #1A2B4A !important;
       }
       .signatures-table th {
-        padding: 10px 12px;
+        padding: 8px 10px;
         text-align: left;
         font-weight: 700;
         color: white;
@@ -490,12 +685,13 @@ export class FicheTransactionComponent implements OnInit {
       .signatures-table th.col-signature { width: 25%; text-align: center; }
       .signatures-table tbody tr {
         border-bottom: 1px solid #CBD5E1;
+        height: 40px;
       }
       .signatures-table tbody tr:nth-child(even) {
         background: #F8FAFC;
       }
       .signatures-table td {
-        padding: 10px 12px;
+        padding: 10px 10px;
         color: #1E293B;
         vertical-align: middle;
       }
@@ -527,61 +723,61 @@ export class FicheTransactionComponent implements OnInit {
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        padding: 10px 14px;
+        padding: 8px 12px;
         background: linear-gradient(135deg, rgba(232, 135, 26, 0.1) 0%, rgba(232, 135, 26, 0.05) 100%);
-        border-radius: 5px;
+        border-radius: 4px;
         border: 1px solid rgba(232, 135, 26, 0.3);
       }
       .benef-info {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 1px;
       }
       .benef-label {
-        font-size: 8px;
+        font-size: 7px;
         font-weight: 700;
         letter-spacing: 1px;
         text-transform: uppercase;
         color: #C46A0A;
       }
       .benef-name {
-        font-size: 13px;
+        font-size: 11px;
         font-weight: 800;
         color: #1A2B4A;
       }
       .benef-date {
-        font-size: 9px;
+        font-size: 8px;
         color: #64748B;
       }
       .benef-sig {
         display: flex;
         flex-direction: column;
-        gap: 3px;
-        min-width: 100px;
+        gap: 2px;
+        min-width: 90px;
       }
       .benef-sig .sig-label {
-        font-size: 8px;
+        font-size: 7px;
         font-weight: 700;
         letter-spacing: 0.5px;
         text-transform: uppercase;
         color: #64748B;
       }
       .benef-sig .sig-zone {
-        height: 30px;
+        height: 24px;
         border: 1px dashed #CBD5E1;
-        border-radius: 3px;
+        border-radius: 2px;
         background: white;
       }
 
       /* FOOTER */
       .fiche-footer {
         background: #1A2B4A !important;
-        padding: 8px 20px;
+        padding: 6px 16px;
         text-align: center;
       }
       .fiche-footer p {
-        font-size: 7px;
-        line-height: 1.5;
+        font-size: 6px;
+        line-height: 1.4;
         color: rgba(255,255,255,0.6);
         margin: 0;
         letter-spacing: 0.3px;

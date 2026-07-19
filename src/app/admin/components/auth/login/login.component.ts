@@ -20,11 +20,35 @@ export class LoginComponent {
   @ViewChild('telephoneInput') telephoneInput!: ElementRef<HTMLInputElement>;
   @ViewChild('passwordInput') passwordInput!: ElementRef<HTMLInputElement>;
 
+  // Effet tilt 3D + glow suivant la souris sur la carte de connexion
+  onCardMouseMove(event: MouseEvent): void {
+    const card = event.currentTarget as HTMLElement;
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const px = x / rect.width;
+    const py = y / rect.height;
+    const maxTilt = 6;
+    const ry = (px - 0.5) * maxTilt * 2;
+    const rx = -(py - 0.5) * maxTilt * 2;
+    card.style.setProperty('--mx', `${x}px`);
+    card.style.setProperty('--my', `${y}px`);
+    card.style.setProperty('--rx', `${rx}deg`);
+    card.style.setProperty('--ry', `${ry}deg`);
+  }
+
+  onCardMouseLeave(): void {
+    const card = document.querySelector('.auth-card') as HTMLElement | null;
+    if (!card) return;
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+  }
+
   constructor(
     private fb: FormBuilder,
     private api: PublicServiceService,
     private router: Router,
-    private toastr: ToastrService
+    private toastr: ToastrService,
   ) {
     this.formLogin = this.fb.group({
       telephone: ['', [Validators.required, Validators.minLength(9)]],
@@ -35,6 +59,34 @@ export class LoginComponent {
     if (localStorage.getItem('token')) {
       this.router.navigate(['/apps']);
     }
+  }
+
+  // Autoriser uniquement les chiffres
+  onlyNumbers(event: KeyboardEvent): boolean {
+    const charCode = event.which ? event.which : event.keyCode;
+    // Autoriser: 0-9, Backspace, Tab, Enter, Delete, Arrows
+    if (charCode >= 48 && charCode <= 57) {
+      return true;
+    }
+    event.preventDefault();
+    return false;
+  }
+
+  // Filtrer le collage pour ne garder que les chiffres (max 9)
+  onPasteNumbers(event: ClipboardEvent): void {
+    event.preventDefault();
+    const pastedText = event.clipboardData?.getData('text') || '';
+    const numericOnly = pastedText.replace(/\D/g, '').substring(0, 9);
+    const input = event.target as HTMLInputElement;
+    const start = input.selectionStart || 0;
+    const end = input.selectionEnd || 0;
+    const currentValue = this.formLogin.get('telephone')?.value || '';
+    const newValue = (
+      currentValue.substring(0, start) +
+      numericOnly +
+      currentValue.substring(end)
+    ).substring(0, 9);
+    this.formLogin.get('telephone')?.setValue(newValue);
   }
 
   // Gestion de la touche Enter
@@ -65,7 +117,7 @@ export class LoginComponent {
     if (this.formLogin.invalid) {
       this.toastr.warning(
         'Veuillez remplir tous les champs correctement.',
-        'Formulaire incomplet'
+        'Formulaire incomplet',
       );
       return;
     }
@@ -74,8 +126,8 @@ export class LoginComponent {
 
     this.api.create('auth', 'login', this.formLogin.value).subscribe({
       next: (res: any) => {
-        console.log(res);
         if (res?.status === 1) {
+          // console.log('Réponse API :', res);
           // ✅ Enregistrer le token
           localStorage.setItem('token', res.token);
 
@@ -86,7 +138,10 @@ export class LoginComponent {
 
           // ✅ Enregistrer les paramètres de l'application
           if (res.data?.settings) {
-            localStorage.setItem('app_settings', JSON.stringify(res.data.settings));
+            localStorage.setItem(
+              'app_settings',
+              JSON.stringify(res.data.settings),
+            );
           }
 
           this.toastr.success(res.message, 'Bienvenue !');
@@ -94,7 +149,7 @@ export class LoginComponent {
         } else {
           this.toastr.error(
             res.message || 'Identifiants incorrects ❌',
-            'Erreur'
+            'Erreur',
           );
           this.loading = false;
         }
@@ -103,7 +158,7 @@ export class LoginComponent {
         console.error('Erreur API :', err.error);
         this.toastr.error(
           'Erreur de connexion au serveur verifiez vos informations... ? 🚫',
-          'Authentification Error!'
+          'Authentification Error!',
         );
         this.loading = false;
       },

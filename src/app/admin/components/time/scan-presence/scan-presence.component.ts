@@ -21,7 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { PublicServiceService } from '../../../../shared/services/public/public-service.service';
 import { ToastrService } from 'ngx-toastr';
-import { Html5Qrcode, Html5QrcodeScannerState } from 'html5-qrcode';
+import { Html5Qrcode, Html5QrcodeScannerState, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import {
   DepartMotifDialogComponent,
   DepartMotifDialogResult,
@@ -163,6 +163,9 @@ export class ScanPresenceComponent implements OnInit, OnDestroy, AfterViewInit {
   // Fullscreen
   isFullscreen = false;
 
+  // Web Audio pour les bips success / error
+  private audioCtx: AudioContext | null = null;
+
   constructor(
     private service: PublicServiceService,
     private toastr: ToastrService,
@@ -260,6 +263,10 @@ export class ScanPresenceComponent implements OnInit, OnDestroy, AfterViewInit {
       clearInterval(this.timeInterval);
     }
     this.stopScanner();
+    try {
+      this.audioCtx?.close();
+    } catch {}
+    this.audioCtx = null;
   }
 
   updateDateTime(): void {
@@ -311,9 +318,21 @@ export class ScanPresenceComponent implements OnInit, OnDestroy, AfterViewInit {
       await this.html5QrCode.start(
         this.selectedDeviceId,
         {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-        },
+          fps: 15,
+          // Zone de scan adaptative : 70% du plus petit côté visible
+          qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
+            const size = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.7);
+            return { width: size, height: size };
+          },
+          aspectRatio: 1.0,
+          disableFlip: false,
+          videoConstraints: {
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            facingMode: this.currentCamera === 'front' ? 'user' : 'environment',
+          } as MediaTrackConstraints,
+          formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+        } as any,
         (decodedText: string) => {
           this.onScanSuccess(decodedText);
         },
@@ -326,6 +345,69 @@ export class ScanPresenceComponent implements OnInit, OnDestroy, AfterViewInit {
       console.error('Erreur lors du démarrage du scan:', error);
       this.toastr.error('Erreur lors du démarrage du scanner');
     }
+  }
+
+  // ============================================
+  // SONS (Web Audio API — pas de fichier externe)
+  // ============================================
+  private ensureAudioCtx(): AudioContext | null {
+    if (!this.audioCtx) {
+      try {
+        const Ctor: any = (window as any).AudioContext || (window as any).webkitAudioContext;
+        if (Ctor) this.audioCtx = new Ctor();
+      } catch {
+        this.audioCtx = null;
+      }
+    }
+    return this.audioCtx;
+  }
+
+  /** Bip clair et propre pour un badge scanné avec succès */
+  private playSuccessSound(): void {
+    const ctx = this.ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Deux notes courtes ascendantes (do → sol) — "confirmé"
+    const notes: { freq: number; start: number; dur: number }[] = [
+      { freq: 880, start: 0, dur: 0.10 },
+      { freq: 1320, start: 0.10, dur: 0.16 },
+    ];
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(n.freq, now + n.start);
+      gain.gain.setValueAtTime(0, now + n.start);
+      gain.gain.linearRampToValueAtTime(0.22, now + n.start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + n.start);
+      osc.stop(now + n.start + n.dur + 0.02);
+    });
+  }
+
+  /** Buzz grave et court pour un badge inconnu / échec */
+  private playErrorSound(): void {
+    const ctx = this.ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Deux notes courtes descendantes (grave) — "refusé"
+    const notes: { freq: number; start: number; dur: number }[] = [
+      { freq: 260, start: 0, dur: 0.14 },
+      { freq: 190, start: 0.13, dur: 0.22 },
+    ];
+    notes.forEach(n => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(n.freq, now + n.start);
+      gain.gain.setValueAtTime(0, now + n.start);
+      gain.gain.linearRampToValueAtTime(0.16, now + n.start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now + n.start);
+      osc.stop(now + n.start + n.dur + 0.02);
+    });
   }
 
   async switchCamera(): Promise<void> {
@@ -392,14 +474,17 @@ export class ScanPresenceComponent implements OnInit, OnDestroy, AfterViewInit {
           }
 
           this.isLoadingProfile = false;
+          this.playSuccessSound();
         } else {
           this.isLoadingProfile = false;
+          this.playErrorSound();
           this.openProfileNotFoundDialog();
         }
       },
       error: (error: any) => {
         console.error('Erreur:', error);
         this.isLoadingProfile = false;
+        this.playErrorSound();
         this.openProfileNotFoundDialog();
       },
     });
@@ -552,6 +637,7 @@ export class ScanPresenceComponent implements OnInit, OnDestroy, AfterViewInit {
       next: (response) => {
         if (response.status === 1) {
           this.showSuccessAnimation = true;
+          this.playSuccessSound();
           const label =
             this.pointageTypes.find((p) => p.type === operation)?.label ||
             operation;
@@ -567,6 +653,7 @@ export class ScanPresenceComponent implements OnInit, OnDestroy, AfterViewInit {
       },
       error: (error) => {
         console.error('Erreur lors du pointage:', error);
+        this.playErrorSound();
         this.toastr.error("Erreur lors de l'enregistrement du pointage");
       },
     });

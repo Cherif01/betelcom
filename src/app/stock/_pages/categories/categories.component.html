@@ -1,0 +1,255 @@
+<div class="categories-page">
+  <div class="bg-shapes">
+    <span class="shape shape-1"></span>
+    <span class="shape shape-2"></span>
+  </div>
+
+  <header class="categories-header">
+    <button class="back-btn" (click)="goBack()" type="button">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Applications</span>
+    </button>
+
+    <div class="header-brand">
+      <div class="brand-logo">
+        <mat-icon>inventory_2</mat-icon>
+      </div>
+      <div class="brand-text">
+        <h1>Gestion de Stock</h1>
+        <p>Choisissez le service de stock à ouvrir</p>
+      </div>
+    </div>
+
+    <button
+      *ngIf="!loading()"
+      type="button"
+      class="refresh-btn"
+      (click)="load()"
+    >
+      <mat-icon>refresh</mat-icon>
+      <span>Actualiser</span>
+    </button>
+  </header>
+
+  <main class="categories-main">
+    <div class="intro">
+      <h2>Quel service de stock souhaitez-vous gérer&nbsp;?</h2>
+      <p>
+        Vos données — produits, dépôts, achats, mouvements — sont isolées par
+        service. Sélectionnez celui sur lequel travailler.
+      </p>
+    </div>
+
+    <ng-container *ngIf="loading(); else loaded">
+      <div class="state-message">
+        <div class="spinner"></div>
+        <p>Chargement des services de stock…</p>
+      </div>
+    </ng-container>
+
+    <ng-template #loaded>
+      <ng-container *ngIf="loadError(); else cardsBlock">
+        <div class="state-message error">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ loadError() }}</p>
+          <button type="button" class="retry-btn" (click)="load()">
+            Réessayer
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-template #cardsBlock>
+        <ng-container *ngIf="cards().length; else emptyBlock">
+          <div class="cards-grid">
+            <button
+              *ngFor="let card of cards()"
+              type="button"
+              class="service-card"
+              [class.loading]="loadingServiceId === card.service.id"
+              [class.disabled]="
+                loadingServiceId && loadingServiceId !== card.service.id
+              "
+              [style.--card-primary]="card.palette.primary"
+              [style.--card-secondary]="card.palette.secondary"
+              [style.--card-primary-rgb]="card.palette.primaryRgb"
+              (click)="selectService(card)"
+            >
+              <span class="card-accent" aria-hidden="true"></span>
+              <span class="card-glow" aria-hidden="true"></span>
+
+              <header class="card-top">
+                <span class="card-icon">
+                  <mat-icon>{{ card.palette.icon }}</mat-icon>
+                </span>
+
+                <span class="card-status">
+                  <span class="dot"></span>
+                  Actif
+                </span>
+
+                <button
+                  *ngIf="isAdmin()"
+                  type="button"
+                  class="card-quick-action"
+                  (click)="openAffectations(card, $event)"
+                  title="Gérer les affectations"
+                  aria-label="Gérer les affectations"
+                >
+                  <mat-icon>group_add</mat-icon>
+                  <span>Affectations</span>
+                </button>
+              </header>
+
+              <div class="card-body">
+                <h3>{{ card.service.libelle }}</h3>
+                <p>
+                  {{
+                    card.service.description ||
+                      'Service de stock. Cliquez pour ouvrir et gérer vos produits.'
+                  }}
+                </p>
+              </div>
+
+              <div class="card-meta-row">
+                <span class="card-meta">
+                  <span class="meta-icon">
+                    <mat-icon>inventory_2</mat-icon>
+                  </span>
+                  <span class="meta-value">
+                    <strong>{{ card.service.products_count ?? 0 }}</strong>
+                    <small>produits</small>
+                  </span>
+                </span>
+                <span class="card-meta">
+                  <span class="meta-icon">
+                    <mat-icon>tag</mat-icon>
+                  </span>
+                  <span class="meta-value">
+                    <strong>#{{ card.service.id }}</strong>
+                    <small>identifiant</small>
+                  </span>
+                </span>
+              </div>
+
+              <div class="card-footer">
+                <span class="card-hint">
+                  <mat-icon>touch_app</mat-icon>
+                  Cliquez pour ouvrir
+                </span>
+                <span class="card-cta">
+                  <ng-container
+                    *ngIf="
+                      loadingServiceId === card.service.id;
+                      else openLabel
+                    "
+                  >
+                    <span class="spinner spinner-sm"></span>
+                    Ouverture…
+                  </ng-container>
+                  <ng-template #openLabel>
+                    Ouvrir
+                    <mat-icon>arrow_forward</mat-icon>
+                  </ng-template>
+                </span>
+              </div>
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-template #emptyBlock>
+          <div class="state-message">
+            <mat-icon>folder_off</mat-icon>
+            <p>Aucun service de stock actif n'est disponible.</p>
+
+            <ng-container *ngIf="isSuperAdmin(); else nonSuperAdminHint">
+              <small>
+                Aucun service n'a encore été créé. En tant que super-admin,
+                vous pouvez en créer un dès maintenant.
+              </small>
+
+              <ng-container *ngIf="!showCreateForm(); else createFormBlock">
+                <button
+                  type="button"
+                  class="retry-btn create-btn"
+                  (click)="openCreateForm()"
+                >
+                  <mat-icon>add</mat-icon>
+                  Créer un service de stock
+                </button>
+              </ng-container>
+
+              <ng-template #createFormBlock>
+                <form
+                  class="create-service-form"
+                  (ngSubmit)="submitCreate()"
+                  novalidate
+                >
+                  <label class="form-field">
+                    <span>Libellé <strong>*</strong></span>
+                    <input
+                      type="text"
+                      name="libelle"
+                      [ngModel]="createLibelle()"
+                      (ngModelChange)="createLibelle.set($event)"
+                      placeholder="Ex. Service Logistique"
+                      [disabled]="creating()"
+                      required
+                      autocomplete="off"
+                    />
+                  </label>
+
+                  <label class="form-field">
+                    <span>Description</span>
+                    <textarea
+                      name="description"
+                      rows="3"
+                      [ngModel]="createDescription()"
+                      (ngModelChange)="createDescription.set($event)"
+                      placeholder="Description (facultative)"
+                      [disabled]="creating()"
+                    ></textarea>
+                  </label>
+
+                  <div class="form-actions">
+                    <button
+                      type="button"
+                      class="ghost-btn"
+                      (click)="cancelCreate()"
+                      [disabled]="creating()"
+                    >
+                      Annuler
+                    </button>
+                    <button
+                      type="submit"
+                      class="retry-btn"
+                      [disabled]="creating() || !createLibelle().trim()"
+                    >
+                      <span
+                        *ngIf="creating()"
+                        class="spinner spinner-sm"
+                        aria-hidden="true"
+                      ></span>
+                      <mat-icon *ngIf="!creating()">save</mat-icon>
+                      {{ creating() ? 'Création…' : 'Créer le service' }}
+                    </button>
+                  </div>
+                </form>
+              </ng-template>
+            </ng-container>
+
+            <ng-template #nonSuperAdminHint>
+              <small>
+                Contactez votre administrateur pour qu'il en crée un ou vous
+                affecte à un service existant.
+              </small>
+            </ng-template>
+          </div>
+        </ng-template>
+      </ng-template>
+    </ng-template>
+  </main>
+
+  <footer class="categories-footer">
+    <p>&copy; 2024 Gestion de Stock - Groupe BETELCOM</p>
+  </footer>
+</div>

@@ -41,7 +41,6 @@ export class NotificationsComponent {
     this.service.getall('notifications', 'list').subscribe((response) => {
       this.notifications = response.data;
       this.applyFilter();
-      console.log(response.data);
     });
 
     // Données de test

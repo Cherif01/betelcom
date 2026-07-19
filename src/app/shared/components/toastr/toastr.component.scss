@@ -1,0 +1,264 @@
+@use 'sass:color';
+
+// Variables
+$success: #48bb78;
+$error: #f56565;
+$warning: #ed8936;
+$info: #4299e1;
+$dark: #1a202c;
+$white: #ffffff;
+$gray-100: #f7fafc;
+$gray-600: #4a5568;
+$gray-700: #2d3748;
+
+.toastr-container {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+  pointer-events: none;
+
+  @media (max-width: 480px) {
+    top: 70px;
+    right: 10px;
+    left: 10px;
+    max-width: none;
+  }
+}
+
+.toast-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  background: $white;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid;
+  min-width: 320px;
+  pointer-events: all;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  @media (max-width: 480px) {
+    min-width: 100%;
+  }
+
+  &:hover {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+
+    .toast-close {
+      opacity: 1;
+    }
+  }
+
+  // Success variant
+  &.success {
+    border-left-color: $success;
+
+    .toast-icon {
+      background: rgba($success, 0.1);
+
+      mat-icon {
+        color: $success;
+      }
+    }
+
+    .toast-progress {
+      background: linear-gradient(90deg, $success 0%, color.adjust($success, $lightness: -10%) 100%);
+    }
+
+    .toast-title {
+      color: $success;
+    }
+  }
+
+  // Error variant
+  &.error {
+    border-left-color: $error;
+
+    .toast-icon {
+      background: rgba($error, 0.1);
+
+      mat-icon {
+        color: $error;
+      }
+    }
+
+    .toast-progress {
+      background: linear-gradient(90deg, $error 0%, color.adjust($error, $lightness: -10%) 100%);
+    }
+
+    .toast-title {
+      color: $error;
+    }
+  }
+
+  // Warning variant
+  &.warning {
+    border-left-color: $warning;
+
+    .toast-icon {
+      background: rgba($warning, 0.1);
+
+      mat-icon {
+        color: $warning;
+      }
+    }
+
+    .toast-progress {
+      background: linear-gradient(90deg, $warning 0%, color.adjust($warning, $lightness: -10%) 100%);
+    }
+
+    .toast-title {
+      color: $warning;
+    }
+  }
+
+  // Info variant
+  &.info {
+    border-left-color: $info;
+
+    .toast-icon {
+      background: rgba($info, 0.1);
+
+      mat-icon {
+        color: $info;
+      }
+    }
+
+    .toast-progress {
+      background: linear-gradient(90deg, $info 0%, color.adjust($info, $lightness: -10%) 100%);
+    }
+
+    .toast-title {
+      color: $info;
+    }
+  }
+
+  .toast-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .toast-content {
+    flex: 1;
+    min-width: 0;
+
+    .toast-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .toast-message {
+      margin: 0;
+      font-size: 14px;
+      color: $gray-700;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+  }
+
+  .toast-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    margin-top: -2px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: $gray-600;
+    }
+
+    &:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.05);
+
+      mat-icon {
+        color: $dark;
+      }
+    }
+
+    &:active {
+      transform: scale(0.9);
+    }
+  }
+
+  // Progress bar
+  .toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    transform-origin: left;
+    animation: progress linear forwards;
+  }
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 480px) {
+  .toast-item {
+    padding: 14px 16px;
+
+    .toast-icon {
+      width: 36px;
+      height: 36px;
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .toast-content {
+      .toast-title {
+        font-size: 14px;
+      }
+
+      .toast-message {
+        font-size: 13px;
+      }
+    }
+  }
+}

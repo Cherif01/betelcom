@@ -7,7 +7,7 @@ $primary: #ff9800;
 $success: #10b981;
 $danger: #ef4444;
 $warning: #f59e0b;
-$info: #3b82f6;
+$info: #FF6B35;
 $gray-50: #f9fafb;
 $gray-100: #f3f4f6;
 $gray-200: #e5e7eb;
@@ -118,7 +118,7 @@ $gray-900: #111827;
 
           // Bouton Bleu (ACHAT)
           &.btn-blue {
-            background-color: #2563eb;
+            background-color: #FF6B35;
             color: white;
 
             &:hover:not(:disabled) {
@@ -126,7 +126,7 @@ $gray-900: #111827;
             }
 
             &:active:not(:disabled) {
-              background-color: #1e40af;
+              background-color: #C9491A;
             }
           }
 
@@ -298,6 +298,306 @@ $gray-900: #111827;
   }
 
   // ============================================
+  // HISTORIQUE FILTERS - Bleu nuit + orange
+  // ============================================
+  .historique-filters {
+    $navy: #1e3a8a;
+    $orange: #FF6B35;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    background: white;
+    border: 1px solid $gray-200;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+    .periode-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      .periode-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        background: white;
+        border: 1.5px solid $gray-200;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: $navy;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+          color: $navy;
+        }
+
+        &:hover {
+          border-color: $navy;
+          background: rgba($navy, 0.05);
+        }
+
+        &.active {
+          background: $navy;
+          border-color: $navy;
+          color: white;
+
+          mat-icon { color: $orange; }
+        }
+      }
+    }
+
+    .periode-dates {
+      display: flex;
+      gap: 12px;
+
+      .date-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        label {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 11px;
+          font-weight: 700;
+          color: $navy;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+            color: $orange;
+          }
+        }
+
+        input[type="date"] {
+          padding: 8px 12px;
+          border: 1.5px solid $gray-200;
+          border-radius: 8px;
+          font-size: 13px;
+          color: $navy;
+          background: white;
+          transition: all 0.2s;
+          min-width: 140px;
+
+          &:focus {
+            outline: none;
+            border-color: $navy;
+            box-shadow: 0 0 0 3px rgba($navy, 0.1);
+          }
+        }
+      }
+    }
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+
+      .periode-presets,
+      .periode-dates {
+        justify-content: center;
+      }
+    }
+  }
+
+  // ============================================
+  // FOOTER RÉSUMÉ (colspan) - onglet Historique
+  // ============================================
+  .summary-row {
+    background: linear-gradient(90deg, rgba(#1e3a8a, .04) 0%, rgba(#FF6B35, .04) 100%);
+    border-top: 2px solid #E2E8F0;
+    padding: 14px 20px !important;
+
+    .summary-content {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+      color: #1e293b;
+      font-size: 13px;
+
+      .summary-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          color: #FF6B35;
+        }
+
+        strong {
+          color: #1e3a8a;
+          font-weight: 700;
+          margin-right: 2px;
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // HISTORIQUE TABLE - En-tête bleu nuit + accents orange
+  // ============================================
+  #maTableHistorique {
+    $navy: #1e3a8a;
+    $orange: #FF6B35;
+
+    .mat-mdc-header-row { background-color: $navy; }
+    .mat-mdc-header-row th {
+      color: white;
+      .header-cell mat-icon { color: $orange; }
+    }
+    .mat-mdc-row:hover { background-color: rgba($navy, 0.04); }
+
+    .id-badge { background-color: rgba($navy, 0.1); color: $navy; }
+    .ref-badge { background-color: rgba($navy, 0.08); color: $navy; }
+    .service-badge { background-color: rgba($orange, 0.1); color: $orange; }
+  }
+
+  // ============================================
+  // STATUS FILTERS (chips - desktop)
+  // ============================================
+  .status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid $gray-200;
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: $gray-50;
+      border: 1px solid $gray-200;
+      border-radius: 20px;
+      color: $gray-600;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        opacity: 0.7;
+      }
+
+      .filter-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        background: $gray-200;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      &:hover {
+        background: $gray-100;
+        border-color: $gray-300;
+      }
+
+      &.active {
+        background: var(--chip-color, $primary);
+        border-color: var(--chip-color, $primary);
+        color: white;
+
+        mat-icon {
+          opacity: 1;
+        }
+
+        .filter-count {
+          background: rgba(255, 255, 255, 0.25);
+          color: white;
+        }
+      }
+    }
+  }
+
+  // ============================================
+  // STATUS FILTER SELECT (mobile / tablette)
+  // ============================================
+  .status-filter-select {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 1rem;
+    padding: 12px 14px;
+    background: white;
+    border: 1px solid $gray-200;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+
+      mat-icon {
+        font-size: 15px;
+        width: 15px;
+        height: 15px;
+        color: #FF6B35;
+      }
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      width: 100%;
+      padding: 11px 38px 11px 14px;
+      background-color: $gray-50;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231e3a8a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      border: 1.5px solid $gray-200;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e3a8a;
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+
+      &:focus {
+        outline: none;
+        border-color: #1e3a8a;
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12);
+      }
+    }
+  }
+
+  // ============================================
   // LOADING & EMPTY STATES
   // ============================================
   .loading-container,
@@ -337,15 +637,13 @@ $gray-900: #111827;
     }
 
     &.badge-achat {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: #0d6efd;
       color: white;
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
     }
 
     &.badge-requisition {
-      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      background: #FF6B35;
       color: white;
-      box-shadow: 0 2px 8px rgba(245, 87, 108, 0.3);
     }
   }
 
@@ -368,15 +666,15 @@ $gray-900: #111827;
     }
 
     &.type-achat {
-      background: rgba(102, 126, 234, 0.1);
-      color: #667eea;
-      border: 1px solid rgba(102, 126, 234, 0.2);
+      background: rgba(#0d6efd, 0.1);
+      color: #0d6efd;
+      border: 1px solid rgba(#0d6efd, 0.25);
     }
 
     &.type-requisition {
-      background: rgba(245, 87, 108, 0.1);
-      color: #f5576c;
-      border: 1px solid rgba(245, 87, 108, 0.2);
+      background: rgba(#FF6B35, 0.1);
+      color: #FF6B35;
+      border: 1px solid rgba(#FF6B35, 0.25);
     }
   }
 
@@ -421,8 +719,8 @@ $gray-900: #111827;
     }
 
     .badge-edit {
-      background: #dbeafe;
-      color: #1e40af;
+      background: #FFE5D6;
+      color: #C9491A;
     }
   }
 
@@ -508,6 +806,21 @@ $gray-900: #111827;
       width: 100%;
       min-width: 800px;
       background: white;
+      table-layout: fixed;
+
+      // Largeurs de colonnes équilibrées
+      .mat-column-no        { width: 72px; }
+      .mat-column-ref       { width: 190px; }
+      .mat-column-type      { width: 140px; }
+      .mat-column-description { min-width: 220px; overflow: hidden; }
+      .mat-column-service   { width: 160px; }
+      .mat-column-etat      { width: 150px; }
+      .mat-column-statut    { width: 170px; }
+      .mat-column-actions   { width: 210px; text-align: center; }
+
+      @media (max-width: 1200px) {
+        table-layout: auto;
+      }
 
       // Header
       .mat-mdc-header-row {
@@ -593,13 +906,19 @@ $gray-900: #111827;
         font-size: 0.75rem;
         color: $gray-500;
         padding-left: 4px;
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 4px;
+        gap: 6px;
+        min-width: 148px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum";
+        font-family: "Consolas", "Menlo", "Monaco", monospace;
+        letter-spacing: 0.2px;
 
         &::before {
           content: '';
-          display: inline-block;
+          flex-shrink: 0;
           width: 4px;
           height: 4px;
           background: $gray-400;
@@ -635,87 +954,77 @@ $gray-900: #111827;
         }
       }
 
+      // Status/état — style mat-stroked-button (outline + hover fill)
       .status-badge {
+        $btn-blue: #0d6efd;
+        $btn-green: #198754;
+        $btn-red: #dc3545;
+        $btn-orange: #FF6B35;
+        $btn-gray: #6b7280;
+
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.375rem 0.875rem;
-        border-radius: 6px;
+        justify-content: center;
+        gap: 6px;
+        min-width: 108px;
+        height: 32px;
+        padding: 0 12px;
+        border: 1.5px solid;
+        border-radius: 8px;
         font-weight: 600;
-        font-size: 0.813rem;
-        color: white;
+        font-size: 12px;
+        letter-spacing: .2px;
+        line-height: 30px;
+        cursor: default;
+        transition: all .2s ease;
 
-        mat-icon {
-          font-size: 16px;
-          width: 16px;
-          height: 16px;
-        }
+        mat-icon { font-size: 16px; width: 16px; height: 16px; }
 
-        &.status-warning {
-          background-color: $warning;
-        }
-
-        &.status-danger {
-          background-color: $danger;
-        }
-
-        &.status-success {
-          background-color: $success;
-        }
-
-        &.status-info {
-          background-color: $info;
-        }
-
-        &.status-archived {
-          background-color: $gray-500;
-        }
-
-        &.status-completed {
-          background-color: $success;
-        }
-
-        // Statuts demande achat
-        &.status-draft {
-          background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-          color: white;
-          box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
-        }
-
-        &.status-soumis {
-          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-          color: white;
-          box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-        }
-
-        &.status-termine {
-          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-          color: white;
-          box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-        }
-
+        // ORANGE - en attente / brouillon
+        &.status-warning,
+        &.status-draft,
         &.status-attente-paiement {
-          background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-          color: white;
-          box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+          color: $btn-orange;
+          border-color: $btn-orange;
+          background: rgba($btn-orange, .06);
+          &:hover { background: $btn-orange; color: white; }
         }
 
+        // BLEU - soumis / en cours / confirmé
+        &.status-info,
+        &.status-soumis,
         &.status-confirme {
-          background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-          color: white;
-          box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+          color: $btn-blue;
+          border-color: $btn-blue;
+          background: rgba($btn-blue, .06);
+          &:hover { background: $btn-blue; color: white; }
         }
 
+        // VERT - validé / terminé / payé
+        &.status-success,
+        &.status-completed,
+        &.status-termine,
         &.status-paye {
-          background: linear-gradient(135deg, #10b981 0%, #047857 100%);
-          color: white;
-          box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+          color: $btn-green;
+          border-color: $btn-green;
+          background: rgba($btn-green, .08);
+          &:hover { background: $btn-green; color: white; }
         }
 
+        // ROUGE - rejeté / danger
+        &.status-danger,
         &.status-rejete {
-          background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-          color: white;
-          box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+          color: $btn-red;
+          border-color: $btn-red;
+          background: rgba($btn-red, .06);
+          &:hover { background: $btn-red; color: white; }
+        }
+
+        // GRIS - archivé
+        &.status-archived {
+          color: $btn-gray;
+          border-color: $btn-gray;
+          background: rgba($btn-gray, .06);
         }
       }
 
@@ -781,7 +1090,7 @@ $gray-900: #111827;
           left: 50%;
           transform: translate(-50%, -50%);
           z-index: 20;
-          background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+          background: linear-gradient(135deg, #FF6B35 0%, #1d4ed8 100%);
           color: white;
           padding: 8px 20px;
           border-radius: 20px;
@@ -989,62 +1298,57 @@ $gray-900: #111827;
         cursor: not-allowed;
       }
 
-      // Bouton Voir (bleu)
-      &.btn-view {
-        background: #e7f1ff;
-        border-color: #b6d4fe;
-        mat-icon { color: #0d6efd; }
+      // Palette status : bleu (view/evolution), vert (submit/accept),
+      // rouge (delete/reject), orange (reprendre)
+      $btn-blue: #0d6efd;
+      $btn-green: #198754;
+      $btn-red: #dc3545;
+      $btn-orange: #FF6B35;
 
-        &:hover:not(:disabled) {
-          background: #0d6efd;
-          mat-icon { color: white; }
-        }
-      }
-
-      // Bouton Voir Primary (violet)
-      &.btn-view-primary {
-        background: #e0cffc;
-        border-color: #c5b3e6;
-        mat-icon { color: #6f42c1; }
-
-        &:hover:not(:disabled) {
-          background: #6f42c1;
-          mat-icon { color: white; }
-        }
-      }
-
-      // Bouton Evolution (gris)
+      &.btn-view,
+      &.btn-view-primary,
       &.btn-evolution {
-        background: #e9ecef;
-        border-color: #ced4da;
-        mat-icon { color: #6c757d; }
+        background: rgba($btn-blue, 0.1);
+        border-color: rgba($btn-blue, 0.25);
+        mat-icon { color: $btn-blue; }
 
         &:hover:not(:disabled) {
-          background: #6c757d;
+          background: $btn-blue;
           mat-icon { color: white; }
         }
       }
 
-      // Bouton Soumettre (vert)
-      &.btn-submit {
-        background: #d1e7dd;
-        border-color: #a3cfbb;
-        mat-icon { color: #198754; }
+      &.btn-submit,
+      &.btn-accept {
+        background: rgba($btn-green, 0.1);
+        border-color: rgba($btn-green, 0.25);
+        mat-icon { color: $btn-green; }
 
         &:hover:not(:disabled) {
-          background: #198754;
+          background: $btn-green;
           mat-icon { color: white; }
         }
       }
 
-      // Bouton Supprimer (rouge)
-      &.btn-delete {
-        background: #f8d7da;
-        border-color: #f1aeb5;
-        mat-icon { color: #dc3545; }
+      &.btn-reprendre {
+        background: rgba($btn-orange, 0.1);
+        border-color: rgba($btn-orange, 0.3);
+        mat-icon { color: $btn-orange; }
 
         &:hover:not(:disabled) {
-          background: #dc3545;
+          background: $btn-orange;
+          mat-icon { color: white; }
+        }
+      }
+
+      &.btn-delete,
+      &.btn-reject {
+        background: rgba($btn-red, 0.1);
+        border-color: rgba($btn-red, 0.25);
+        mat-icon { color: $btn-red; }
+
+        &:hover:not(:disabled) {
+          background: $btn-red;
           mat-icon { color: white; }
         }
       }
@@ -1245,13 +1549,13 @@ $gray-900: #111827;
       }
 
       &.type-achat {
-        background: rgba(102, 126, 234, 0.1);
-        color: #667eea;
+        background: rgba(#0d6efd, 0.1);
+        color: #0d6efd;
       }
 
       &.type-requisition {
-        background: rgba(245, 87, 108, 0.1);
-        color: #f5576c;
+        background: rgba(#FF6B35, 0.1);
+        color: #FF6B35;
       }
     }
 
@@ -1302,6 +1606,12 @@ $gray-900: #111827;
           width: 14px;
           height: 14px;
         }
+      }
+
+      .meta-date {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum";
+        letter-spacing: 0.2px;
       }
     }
   }
@@ -1354,21 +1664,15 @@ $gray-900: #111827;
       }
 
       .btn-accept {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
-
-        &:active:not(:disabled) {
-          transform: scale(0.95);
-        }
+        background: #198754;
+        box-shadow: 0 2px 6px rgba(#198754, 0.3);
+        &:active:not(:disabled) { transform: scale(0.95); }
       }
 
       .btn-reject {
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
-
-        &:active:not(:disabled) {
-          transform: scale(0.95);
-        }
+        background: #dc3545;
+        box-shadow: 0 2px 6px rgba(#dc3545, 0.3);
+        &:active:not(:disabled) { transform: scale(0.95); }
       }
     }
   }

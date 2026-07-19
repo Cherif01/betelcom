@@ -33,6 +33,10 @@ export class ViewRequisitionComponent implements OnInit {
   dateAujourdhui = new Date();
   FactureContent: any[] = [];
 
+  // Liste des factures séparées (une par demande)
+  factures: any[] = [];
+  isMultipleDemandes = false;
+
   // Actions
   currentUser: any = null;
   isProcessing = false;
@@ -76,14 +80,33 @@ export class ViewRequisitionComponent implements OnInit {
     });
   }
 
+  // Normalise un libellé de service (uppercase, sans accents, trim, "SERVICE " retiré)
+  private normalizeServiceName(label: any): string {
+    return (label || '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toUpperCase()
+      .trim()
+      .replace(/^SERVICE\s+/, '')
+      .replace(/\s+/g, ' ');
+  }
+
   // Vérifier si l'utilisateur est du service actuel
+  // Correspond par ID OU par libellé normalisé (tolérant accents/casse/préfixe SERVICE)
   isCurrentServiceMine(): boolean {
-    if (!this.currentUser?.services || !this.data.currentService?.id) {
-      return false;
-    }
-    return this.currentUser.services.some(
-      (srv: any) => srv.id === this.data.currentService.id
-    );
+    const services = this.currentUser?.services;
+    const current = this.data?.currentService;
+    if (!services || !current) return false;
+
+    const currentId = current.id;
+    const currentName = this.normalizeServiceName(current.libelle);
+
+    return services.some((srv: any) => {
+      if (currentId && srv.id === currentId) return true;
+      const name = this.normalizeServiceName(srv.libelle);
+      return !!name && name === currentName;
+    });
   }
 
   // Obtenir le dernier statut
@@ -91,32 +114,194 @@ export class ViewRequisitionComponent implements OnInit {
     return this.data.currentService?.status || '';
   }
 
-  // Peut valider
+  // Peut valider — accessible à tout acteur du process dont le service est le
+  // service courant de la demande, tant que la demande n'a pas déjà été traitée.
   canValidate(): boolean {
     if (!this.userLoaded) return false;
-    const result = this.isCurrentServiceMine() && this.getLastStatus() === 'en attente';
-    console.log('canValidate check:', {
-      isCurrentServiceMine: this.isCurrentServiceMine(),
-      lastStatus: this.getLastStatus(),
-      result
-    });
-    return result;
+    if (!this.isCurrentServiceMine()) return false;
+
+    const status = this.getLastStatus().toString().trim().toLowerCase();
+    const alreadyProcessed = [
+      'accepter', 'accepte', 'accepté',
+      'valider', 'valide', 'validé',
+      'rejeter', 'rejete', 'rejeté',
+      'paye', 'payé',
+      'termine', 'terminé',
+    ];
+    return !alreadyProcessed.includes(status);
   }
 
   // Peut envoyer
   canSend(): boolean {
     if (!this.userLoaded) return false;
-    const status = this.getLastStatus();
-    return this.isCurrentServiceMine() && status === 'accepter';
+    const status = (this.getLastStatus() || '').toString().trim().toLowerCase();
+    return this.isCurrentServiceMine() && (status === 'accepter' || status === 'accepté' || status === 'accepte');
   }
 
   ngOnInit(): void {
     console.log('Données reçues:', this.data);
 
-    if (this.data.details && this.data.details.length > 0) {
-      // Dédupliquer les détails par ID pour éviter les doublons
+    // Cas 1: Données directes avec details (demande individuelle)
+    if (this.data.details && Array.isArray(this.data.details) && this.data.details.length > 0) {
+      this.isMultipleDemandes = false;
       this.FactureContent = this.deduplicateDetails(this.data.details);
+      this.factures = [this.buildFacture(this.data, this.FactureContent)];
+      console.log('Cas 1 - Details directs:', this.FactureContent);
     }
+    // Cas 2: Paiement avec plusieurs demandes (demandes array)
+    else if (this.data.demandes && Array.isArray(this.data.demandes) && this.data.demandes.length > 0) {
+      this.isMultipleDemandes = this.data.demandes.length > 1;
+      this.buildSeparateFactures();
+      console.log('Cas 2 - Factures séparées:', this.factures);
+    }
+    // Cas 3: Paiement avec lignes directes (structure alternative)
+    else if (this.data.lignes && Array.isArray(this.data.lignes) && this.data.lignes.length > 0) {
+      this.isMultipleDemandes = false;
+      this.FactureContent = this.deduplicateDetails(this.data.lignes.map((ligne: any) => ({
+        designation: ligne.description || ligne.designation || ligne.libelle || 'Article',
+        nombre: ligne.quantite || ligne.nombre || 1,
+        prix_unitaire: ligne.montant || ligne.prix_unitaire || ligne.unit_price || 0,
+        ...ligne
+      })));
+      this.factures = [this.buildFacture(this.data, this.FactureContent)];
+      console.log('Cas 3 - Lignes directes:', this.FactureContent);
+    }
+    // Cas 4: Aucune donnée - afficher message
+    else {
+      console.warn('Aucun détail trouvé dans les données:', this.data);
+      this.FactureContent = [];
+      this.factures = [];
+    }
+  }
+
+  /**
+   * Construire une facture avec les données de base
+   */
+  private buildFacture(demande: any, details: any[]): any {
+    const total = details.reduce((sum, item) => {
+      return sum + parseFloat(item.prix_unitaire || item.montant || item.unit_price || 0);
+    }, 0);
+
+    return {
+      reference: demande.reference || 'REQ-' + (demande.id || '000'),
+      description: demande.description || demande.objet || 'Réquisition',
+      createdBy: demande.createdBy,
+      created_at: demande.created_at,
+      status: demande.status,
+      evolutions: demande.evolutions || [],
+      details: details,
+      total: total,
+      totalBrut: demande.total_brut || demande.montant_total || total
+    };
+  }
+
+  /**
+   * Construire des factures séparées pour chaque demande
+   */
+  private buildSeparateFactures(): void {
+    this.factures = [];
+    const allDetails: any[] = [];
+
+    this.data.demandes.forEach((item: any, index: number) => {
+      const demande = item.demande || item;
+      let details: any[] = [];
+
+      // Extraire les détails de cette demande
+      if (demande.details && Array.isArray(demande.details)) {
+        details = demande.details.map((detail: any) => ({
+          designation: detail.designation || detail.libelle || detail.description || 'Article',
+          nombre: detail.nombre || detail.quantite || detail.quantity || 1,
+          prix_unitaire: detail.prix_unitaire || detail.montant || detail.unit_price || detail.amount || 0,
+          ...detail
+        }));
+      } else if (demande.lignes && Array.isArray(demande.lignes)) {
+        details = demande.lignes.map((ligne: any) => ({
+          designation: ligne.designation || ligne.libelle || ligne.description || 'Article',
+          nombre: ligne.nombre || ligne.quantite || ligne.quantity || 1,
+          prix_unitaire: ligne.prix_unitaire || ligne.montant || ligne.unit_price || ligne.amount || 0,
+          ...ligne
+        }));
+      } else {
+        // Si pas de détails, créer une ligne avec les infos de la demande
+        details = [{
+          designation: demande.description || demande.objet || 'Réquisition',
+          nombre: 1,
+          prix_unitaire: demande.total_brut || demande.montant_total || demande.montant || item.montant || 0
+        }];
+      }
+
+      // Construire la facture pour cette demande
+      this.factures.push(this.buildFacture(demande, this.deduplicateDetails(details)));
+
+      // Ajouter aussi aux détails globaux
+      allDetails.push(...details);
+    });
+
+    // Stocker tous les détails combinés pour le calcul du total global
+    this.FactureContent = this.deduplicateDetails(allDetails);
+  }
+
+  /**
+   * Extraire les détails de toutes les demandes d'un paiement
+   */
+  private extractDetailsFromDemandes(): void {
+    const allDetails: any[] = [];
+
+    this.data.demandes.forEach((item: any) => {
+      console.log('Processing demande item:', item);
+
+      // Gérer plusieurs structures possibles
+      const demande = item.demande || item;
+
+      // Structure 1: demande.details
+      if (demande.details && Array.isArray(demande.details)) {
+        demande.details.forEach((detail: any) => {
+          allDetails.push({
+            designation: detail.designation || detail.libelle || detail.description || 'Article',
+            nombre: detail.nombre || detail.quantite || detail.quantity || 1,
+            prix_unitaire: detail.prix_unitaire || detail.montant || detail.unit_price || detail.amount || 0,
+            ...detail,
+            _demandeRef: demande.reference || demande.id,
+            _demandeDescription: demande.description
+          });
+        });
+      }
+      // Structure 2: demande.lignes
+      else if (demande.lignes && Array.isArray(demande.lignes)) {
+        demande.lignes.forEach((ligne: any) => {
+          allDetails.push({
+            designation: ligne.designation || ligne.libelle || ligne.description || 'Article',
+            nombre: ligne.nombre || ligne.quantite || ligne.quantity || 1,
+            prix_unitaire: ligne.prix_unitaire || ligne.montant || ligne.unit_price || ligne.amount || 0,
+            ...ligne,
+            _demandeRef: demande.reference || demande.id,
+            _demandeDescription: demande.description
+          });
+        });
+      }
+      // Structure 3: l'item lui-même contient les infos d'article (pas de sous-détails)
+      else if (demande.designation || demande.libelle || demande.description) {
+        allDetails.push({
+          designation: demande.designation || demande.libelle || demande.description || 'Article',
+          nombre: demande.nombre || demande.quantite || demande.quantity || 1,
+          prix_unitaire: demande.prix_unitaire || demande.montant || demande.unit_price || demande.amount || demande.total_brut || 0,
+          ...demande,
+          _demandeRef: demande.reference || demande.id
+        });
+      }
+      // Structure 4: item a un montant direct (paiement groupé sans détails)
+      else if (item.montant || item.total_brut) {
+        allDetails.push({
+          designation: item.description || item.objet || demande.description || demande.objet || 'Réquisition',
+          nombre: 1,
+          prix_unitaire: item.montant || item.total_brut || demande.montant || demande.total_brut || 0,
+          _demandeRef: item.reference || demande.reference || item.id || demande.id
+        });
+      }
+    });
+
+    this.FactureContent = this.deduplicateDetails(allDetails);
+    console.log('Détails extraits des demandes:', this.FactureContent);
   }
 
   /**
@@ -143,6 +328,19 @@ export class ViewRequisitionComponent implements OnInit {
    */
   calculateTotal(): number {
     return this.FactureContent.reduce((sum, item) => {
+      const montant = parseFloat(
+        item.prix_unitaire || item.montant || item.unit_price || 0
+      );
+      return sum + montant;
+    }, 0);
+  }
+
+  /**
+   * Calculer le total d'une facture
+   */
+  calculateFactureTotal(facture: any): number {
+    if (!facture.details || !Array.isArray(facture.details)) return 0;
+    return facture.details.reduce((sum: number, item: any) => {
       const montant = parseFloat(
         item.prix_unitaire || item.montant || item.unit_price || 0
       );

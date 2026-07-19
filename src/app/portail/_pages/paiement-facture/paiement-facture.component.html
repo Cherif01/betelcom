@@ -1,0 +1,311 @@
+<div class="page-container">
+  <!-- Header de la page (hors impression) -->
+  <div class="page-header no-print">
+    <h1>Paiement de Facture</h1>
+    <div class="header-actions">
+      <button mat-stroked-button color="warn" (click)="nouvelleFacture()">
+        <mat-icon>add</mat-icon>
+        Nouvelle Facture
+      </button>
+      <button mat-raised-button color="primary" (click)="imprimer()">
+        <mat-icon>print</mat-icon>
+        Imprimer
+      </button>
+    </div>
+  </div>
+
+  <div class="content-layout no-print-form">
+    <!-- FORMULAIRE A GAUCHE -->
+    <div class="form-panel no-print">
+      <div class="form-header">
+        <h2>Saisie des informations</h2>
+        <span class="cache-indicator" *ngIf="hasCache">
+          <mat-icon>cached</mat-icon>
+          Donnees en cache
+        </span>
+      </div>
+
+      <form class="facture-form">
+        <!-- Paye A -->
+        <div class="form-group">
+          <label for="payeA">Paye A</label>
+          <input type="text" id="payeA" [(ngModel)]="formData.payeA" name="payeA" placeholder="Nom du beneficiaire..."
+            (ngModelChange)="saveToCache()">
+        </div>
+
+        <!-- Date Transaction -->
+        <div class="form-group">
+          <label for="dateTransaction">Date de Transaction</label>
+          <input type="date" id="dateTransaction" [(ngModel)]="formData.dateTransaction" name="dateTransaction"
+            (ngModelChange)="saveToCache()">
+        </div>
+
+        <!-- No Transaction -->
+        <div class="form-group">
+          <label for="noTransaction">No Transaction</label>
+          <input type="text" id="noTransaction" [(ngModel)]="formData.noTransaction" name="noTransaction"
+            placeholder="Auto..." (ngModelChange)="saveToCache()">
+        </div>
+
+        <!-- Montant -->
+        <div class="form-group">
+          <label for="montant">Montant de la Transaction (GNF)</label>
+          <input type="text" id="montant" [(ngModel)]="formData.montant" name="montant" placeholder="0"
+            (ngModelChange)="saveToCache()">
+        </div>
+
+        <!-- No Cheque -->
+        <div class="form-group">
+          <label for="noCheque">No du Cheque</label>
+          <input type="text" id="noCheque" [(ngModel)]="formData.noCheque" name="noCheque"
+            placeholder="Numero du cheque..." (ngModelChange)="saveToCache()">
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" [(ngModel)]="formData.description" name="description" rows="2"
+            placeholder="Description de la transaction..." (ngModelChange)="saveToCache()"></textarea>
+        </div>
+
+        <!-- Reglement -->
+        <!-- <div class="form-group">
+          <label for="reglement">Reglement</label>
+          <input type="text" id="reglement" [(ngModel)]="formData.reglement" name="reglement"
+            placeholder="Mode de reglement..." (ngModelChange)="saveToCache()">
+        </div> -->
+
+      </form>
+    </div>
+
+    <!-- APERCU FACTURE A DROITE -->
+    <div class="preview-panel">
+      <div class="fiche-wrapper" id="paiement-facture-content">
+        <div class="fiche-card">
+
+          <!-- HEADER -->
+          <div class="fiche-header">
+            <div class="logo-zone">
+              <div class="logo-text">
+                <span class="logo-bete">Bete</span>l<span class="logo-com">com</span>
+                <span class="logo-signal">
+                  <span></span><span></span><span></span>
+                </span>
+              </div>
+            </div>
+            <div class="logo-center">
+              <img src="public/logo.png" alt="Logo" class="header-logo" />
+            </div>
+            <div class="fiche-title-zone">
+              <h1 class="fiche-title">FICHE DE PAIEMENT</h1>
+              <div class="title-underline"></div>
+            </div>
+          </div>
+
+          <!-- CORPS DU DOCUMENT -->
+          <div class="fiche-body">
+
+            <!-- Bandeau d'authenticité (lignes argent transparentes) -->
+            <div class="authenticity-band" aria-hidden="true">
+              <svg class="auth-lines" viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="pf-silver" x1="0" x2="1" y1="0" y2="0">
+                    <stop offset="0" stop-color="#94a3b8" stop-opacity="0" />
+                    <stop offset="0.15" stop-color="#94a3b8" stop-opacity="0.35" />
+                    <stop offset="0.5" stop-color="#64748b" stop-opacity="0.55" />
+                    <stop offset="0.85" stop-color="#94a3b8" stop-opacity="0.35" />
+                    <stop offset="1" stop-color="#94a3b8" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0,14 Q150,4 300,14 T600,14 T900,14 T1200,14" stroke="url(#pf-silver)" stroke-width="0.7" fill="none" />
+                <path d="M0,22 Q150,32 300,22 T600,22 T900,22 T1200,22" stroke="url(#pf-silver)" stroke-width="0.6" fill="none" />
+                <path d="M0,38 Q150,28 300,38 T600,38 T900,38 T1200,38" stroke="url(#pf-silver)" stroke-width="0.6" fill="none" />
+                <path d="M0,46 Q150,56 300,46 T600,46 T900,46 T1200,46" stroke="url(#pf-silver)" stroke-width="0.7" fill="none" />
+              </svg>
+              <span class="auth-label">
+                <span class="auth-mark">◆</span>
+                <span class="auth-text">Document authentique · Vérifié</span>
+                <span class="auth-mark">◆</span>
+              </span>
+            </div>
+
+            <!-- Section des informations de paiement -->
+            <div class="payment-info-section">
+
+              <!-- Ligne 1: PAYE A -->
+              <div class="info-line">
+                <span class="info-line-label">PAYE A :</span>
+                <span class="info-line-dots-before"></span>
+                <span class="info-line-value-display" *ngIf="formData.payeA">{{ formData.payeA }}</span>
+                <span class="info-line-dots-after"></span>
+              </div>
+
+              <!-- Ligne 2: Date et No Transaction -->
+              <div class="info-line double">
+                <div class="info-line-group">
+                  <span class="info-line-label">Date de Transaction :</span>
+                  <span class="info-line-dots-before short"></span>
+                  <span class="info-line-value-display" *ngIf="formData.dateTransaction">{{
+                    formatDateDisplay(formData.dateTransaction) }}</span>
+                  <span class="info-line-dots-after short"></span>
+                </div>
+                <div class="info-line-group">
+                  <span class="info-line-label">No :</span>
+                  <span class="info-line-dots-before short"></span>
+                  <span class="info-line-value-display" *ngIf="formData.noTransaction">{{ formData.noTransaction
+                    }}</span>
+                  <span class="info-line-dots-after short"></span>
+                </div>
+              </div>
+
+              <!-- Ligne 3: Montant -->
+              <div class="info-line montant-line">
+                <span class="info-line-label">Montant de la Transaction :</span>
+                <span class="info-line-dots-before"></span>
+                <span class="info-line-value-display montant" *ngIf="formData.montant">{{
+                  formatMontant(formData.montant) }}</span>
+                <span class="info-line-dots-after"></span>
+                <span class="info-line-suffix">GNF</span>
+              </div>
+
+              <!-- Ligne 4: No Cheque -->
+              <div class="info-line">
+                <span class="info-line-label">No du Cheque :</span>
+                <span class="info-line-dots-before"></span>
+                <span class="info-line-value-display" *ngIf="formData.noCheque">{{ formData.noCheque }}</span>
+                <span class="info-line-dots-after"></span>
+              </div>
+
+              <!-- Ligne 5: Description -->
+              <div class="info-line">
+                <span class="info-line-label">Description :</span>
+                <span class="info-line-dots-before"></span>
+                <span class="info-line-value-display" *ngIf="formData.description">{{ formData.description }}</span>
+                <span class="info-line-dots-after"></span>
+              </div>
+
+              <!-- Ligne 6: Reglement -->
+              <!-- <div class="info-line">
+                <span class="info-line-label">Reglement :</span>
+                <span class="info-line-dots-before"></span>
+                <span class="info-line-value-display" *ngIf="formData.reglement">{{ formData.reglement }}</span>
+                <span class="info-line-dots-after"></span>
+              </div> -->
+
+            </div>
+
+            <!-- Separateur -->
+            <div class="section-divider"></div>
+
+            <!-- Section Signataires -->
+            <div class="signataires-section">
+              <h3 class="section-title">Validations & Signatures</h3>
+
+              <!-- Prepare par : DAF -->
+              <div class="signature-line">
+                <div class="signature-role">
+                  <span class="role-label">Prepare par :</span>
+                  <span class="signature-dots-before"></span>
+                  <span class="role-name">{{ preparePar }}</span>
+                </div>
+                <div class="signature-dots"></div>
+                <div class="signature-zone-inline">
+                  <span class="sig-label">Signature</span>
+                  <div class="sig-box"></div>
+                </div>
+              </div>
+
+              <!-- Verifie par : DIRECTEUR TECHNIQUE -->
+              <div class="signature-line">
+                <div class="signature-role">
+                  <span class="role-label">Verifie par :</span>
+                  <span class="signature-dots-before"></span>
+                  <span class="role-name">{{ verifieParTechnique }}</span>
+                </div>
+                <div class="signature-dots"></div>
+                <div class="signature-zone-inline">
+                  <span class="sig-label">Signature</span>
+                  <div class="sig-box"></div>
+                </div>
+              </div>
+
+              <!-- Verifie par : Controle de Gestion -->
+              <div class="signature-line">
+                <div class="signature-role">
+                  <span class="role-label">Verifie par :</span>
+                  <span class="signature-dots-before"></span>
+                  <span class="role-name">{{ verifieParControle }}</span>
+                </div>
+                <div class="signature-dots"></div>
+                <div class="signature-zone-inline">
+                  <span class="sig-label">Signature</span>
+                  <div class="sig-box"></div>
+                </div>
+              </div>
+
+              <!-- Approuve par : DGA -->
+              <div class="signature-line">
+                <div class="signature-role">
+                  <span class="role-label">Approuve par :</span>
+                  <span class="signature-dots-before"></span>
+                  <span class="role-name">{{ approuveParDGA }}</span>
+                </div>
+                <div class="signature-dots"></div>
+                <div class="signature-zone-inline">
+                  <span class="sig-label">Signature</span>
+                  <div class="sig-box"></div>
+                </div>
+              </div>
+
+              <!-- Approuve par : DG -->
+              <div class="signature-line">
+                <div class="signature-role">
+                  <span class="role-label">Approuve par :</span>
+                  <span class="signature-dots-before"></span>
+                  <span class="role-name">{{ approuveParDG }}</span>
+                </div>
+                <div class="signature-dots"></div>
+                <div class="signature-zone-inline">
+                  <span class="sig-label">Signature</span>
+                  <div class="sig-box"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Separateur -->
+            <div class="section-divider"></div>
+
+            <!-- Beneficiaire Section -->
+            <div class="beneficiaire-final-section">
+              <h3 class="section-title">Beneficiaire</h3>
+
+              <div class="beneficiaire-line">
+                <div class="benef-name-zone">
+                  <span class="benef-label">NOM DU BENEFICIAIRE :</span>
+                  <span class="benef-dots-before"></span>
+                  <span class="benef-value" *ngIf="formData.payeA">{{ formData.payeA }}</span>
+                  <span class="benef-dots-after"></span>
+                </div>
+                <div class="benef-signature-zone">
+                  <span class="sig-label">Signature</span>
+                  <div class="sig-box large"></div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- FOOTER -->
+          <div class="fiche-footer">
+            <p>
+              Siege Social : Ratoma Centre Commune de Ratoma BP : 655 Conakry Rep de Guinee<br>
+              Tel : +224 622-81-54-54 / 622-38-68-26 | N RCCM KAL/046286A/13 | NIF : 745673764-9R
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

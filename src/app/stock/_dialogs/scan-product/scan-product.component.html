@@ -1,0 +1,50 @@
+<div class="scan-dialog">
+  <div class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>qr_code_scanner</mat-icon>
+    </div>
+    <div class="header-text">
+      <h2>Scanner un produit</h2>
+      <p>Pointez la caméra vers le QR code de l'article</p>
+    </div>
+    <button class="btn-close" (click)="cancel()" aria-label="Fermer">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="scan-viewport">
+    <div id="scan-reader"></div>
+
+    <div class="scan-overlay" *ngIf="!scanning && !starting && !errorMessage">
+      <mat-icon>photo_camera</mat-icon>
+      <p>Initialisation de la caméra…</p>
+    </div>
+
+    <div class="scan-overlay" *ngIf="starting">
+      <div class="spinner"></div>
+      <p>Démarrage du scanner…</p>
+    </div>
+
+    <div class="scan-overlay error" *ngIf="errorMessage">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+      <button class="btn-retry" (click)="startScan()">Réessayer</button>
+    </div>
+  </div>
+
+  <div class="dialog-footer">
+    <button type="button" class="action-btn" (click)="switchCamera()" *ngIf="cameras.length > 1" title="Changer de caméra">
+      <mat-icon>cameraswitch</mat-icon>
+      <span>Caméra</span>
+    </button>
+
+    <button type="button" class="action-btn" [class.torch-on]="torchOn" (click)="toggleTorch()" *ngIf="torchSupported" title="Activer/Désactiver le flash">
+      <mat-icon>{{ torchOn ? 'flash_on' : 'flash_off' }}</mat-icon>
+      <span>Flash</span>
+    </button>
+
+    <button type="button" class="btn-cancel" (click)="cancel()">
+      Annuler
+    </button>
+  </div>
+</div>

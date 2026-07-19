@@ -23,8 +23,8 @@ body {
   font-weight: 400;
   font-size: 14px;
   line-height: 1.6;
-  color: #1e293b;
-  background: #f8fafc;
+  color: #2A2A2A;
+  background: #FAFAF7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -33,27 +33,40 @@ body {
 // VARIABLES
 // ============================================================================
 :root {
-  // Colors
-  --primary: #f97316;
-  --primary-light: #fb923c;
-  --primary-dark: #ea580c;
-  --secondary: #3b82f6;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --info: #06b6d4;
+  // ====== CHARTE OFFICIELLE ======
+  --orange-50:  #FFF5EE;
+  --orange-100: #FFE5D6;
+  --orange-300: #FFAB7D;
+  --orange-500: #FF6B35; // primaire
+  --orange-700: #C9491A; // hover/active
 
-  // Neutrals
-  --gray-50: #f8fafc;
-  --gray-100: #f1f5f9;
-  --gray-200: #e2e8f0;
-  --gray-300: #cbd5e1;
-  --gray-400: #94a3b8;
-  --gray-500: #64748b;
-  --gray-600: #475569;
-  --gray-700: #334155;
-  --gray-800: #1e293b;
-  --gray-900: #0f172a;
+  --cream:      #FAFAF7;
+  --surface:    #F0EEEA;
+  --text:       #2A2A2A;
+  --text-muted: #888780;
+
+  // Couleurs principales (alias)
+  --primary:       var(--orange-500);
+  --primary-light: var(--orange-300);
+  --primary-dark:  var(--orange-700);
+  --primary-bg:    var(--orange-50);
+  --secondary:     #3b82f6;
+  --success:       #10b981;
+  --warning:       #f59e0b;
+  --danger:        #ef4444;
+  --info:          #06b6d4;
+
+  // Neutrals — alignés sur la charte
+  --gray-50:  var(--cream);
+  --gray-100: var(--surface);
+  --gray-200: #e6e3dd;
+  --gray-300: #d4d0c8;
+  --gray-400: #b8b4ab;
+  --gray-500: var(--text-muted);
+  --gray-600: #6b6a64;
+  --gray-700: #4a4944;
+  --gray-800: #333231;
+  --gray-900: var(--text);
 
   // Spacing
   --spacing-xs: 0.25rem;
@@ -167,15 +180,15 @@ p {
 // EXCEL-STYLE TABLE STYLES
 // ============================================================================
 
-// Table color palette — Orange HR theme
-$excel-header-bg: #ea580c;
+// Table color palette — Charte officielle
+$excel-header-bg: #C9491A;       // orange-700
 $excel-header-text: #ffffff;
-$excel-border: #e2e8f0;
-$excel-border-dark: #cbd5e1;
-$excel-row-even: #fff7ed;
-$excel-row-hover: #fed7aa;
-$excel-row-selected: #fdba74;
-$excel-accent: #f97316;
+$excel-border: #F0EEEA;          // surface
+$excel-border-dark: #d4d0c8;
+$excel-row-even: #FFF5EE;        // orange-50
+$excel-row-hover: #FFE5D6;       // orange-100
+$excel-row-selected: #FFAB7D;    // orange-300
+$excel-accent: #FF6B35;          // orange-500
 
 .table-container {
   width: 100%;
@@ -229,7 +242,7 @@ table.mat-elevation {
 
     tr,
     &.mat-mdc-header-row {
-      background: linear-gradient(180deg, #f97316 0%, $excel-header-bg 50%, #c2410c 100%);
+      background: linear-gradient(180deg, #FF6B35 0%, $excel-header-bg 50%, #C9491A 100%);
 
       th,
       .mat-mdc-header-cell {
@@ -240,7 +253,7 @@ table.mat-elevation {
         letter-spacing: 0.3px;
         color: $excel-header-text;
         border: 1px solid rgba(255, 255, 255, 0.2);
-        border-bottom: 2px solid #c2410c;
+        border-bottom: 2px solid #C9491A;
         white-space: nowrap;
         text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
         background: transparent;
@@ -459,7 +472,7 @@ table.mat-elevation {
   thead tr th:first-child,
   .mat-mdc-header-cell:first-child {
     z-index: 15;
-    background: #ea580c;
+    background: #C9491A;
   }
 }
 
@@ -485,7 +498,7 @@ table.mat-elevation {
 h2._title,
 .table-title,
 h2.bg-info._title {
-  background: linear-gradient(180deg, #f97316 0%, $excel-header-bg 100%) !important;
+  background: linear-gradient(180deg, #FF6B35 0%, $excel-header-bg 100%) !important;
   color: white !important;
   padding: 12px 16px;
   margin: 0;
@@ -501,7 +514,7 @@ h2.bg-info._title {
 // Override Bootstrap bg-info for table titles
 .table-responsive h2.bg-info,
 .card-body h2.bg-info {
-  background: linear-gradient(180deg, #f97316 0%, $excel-header-bg 100%) !important;
+  background: linear-gradient(180deg, #FF6B35 0%, $excel-header-bg 100%) !important;
   color: white !important;
   border-radius: 4px 4px 0 0;
   margin-bottom: 0 !important;
@@ -1179,6 +1192,21 @@ mat-chip {
 
   .mdc-dialog__surface {
     padding: 24px !important;
+  }
+}
+
+// Affectations Dialog (stock module) — no padding, rounded corners
+.affectations-dialog-panel {
+  .mat-mdc-dialog-container {
+    padding: 0 !important;
+    overflow: hidden;
+  }
+  .mat-mdc-dialog-surface,
+  .mdc-dialog__surface {
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: 16px !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3) !important;
   }
 }
 

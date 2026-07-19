@@ -1,300 +1,726 @@
-<div class="mon-profil-page">
+<div class="employee-detail-page">
   <!-- Loader -->
-  <div *ngIf="loading" class="loader">
-    <mat-spinner diameter="40"></mat-spinner>
-    <span>Chargement de votre profil...</span>
+  <div class="loader-overlay" *ngIf="loading">
+    <div class="loader-content">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Chargement de votre profil...</p>
+    </div>
   </div>
 
-  <!-- No Employee Profile -->
-  <div *ngIf="!loading && !employee" class="no-profile">
-    <mat-icon>person_off</mat-icon>
-    <h2>Profil non configuré</h2>
-    <p>Votre compte n'est pas lié à un profil employé.</p>
-    <button mat-raised-button color="primary" (click)="goBack()">
-      <mat-icon>arrow_back</mat-icon> Retour
-    </button>
-  </div>
-
-  <!-- Main Content -->
-  <div *ngIf="!loading && employee" class="page-container">
-
-    <!-- Header -->
-    <header class="page-header">
-      <button mat-icon-button (click)="goBack()" class="back-btn">
-        <mat-icon>arrow_back</mat-icon>
+  <!-- Empty State - Pas employe -->
+  <div class="empty-state-page" *ngIf="!loading && !employee">
+    <div class="empty-content">
+      <mat-icon>person_off</mat-icon>
+      <h2>Profil Employe Non Configure</h2>
+      <p>Votre compte utilisateur n'est pas lie a un profil employe dans le systeme RH.</p>
+      <p class="sub">Veuillez contacter l'administrateur pour configurer votre profil employe.</p>
+      <button class="back-btn-primary" (click)="goBack()">
+        <mat-icon>west</mat-icon>
+        <span>Retour au tableau de bord</span>
       </button>
-      <div class="header-profile">
-        <img [src]="employee.photo || avatarDefault" alt="Photo" (error)="employee.photo = null" />
-        <div>
-          <h1>{{ employee.prenom }} {{ employee.nom }}</h1>
-          <span>{{ employee.code_employee }}</span>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="page-layout" *ngIf="!loading && employee">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <!-- Profile Mini -->
+      <div class="profile-mini">
+        <img [src]="employee.photo || avatarSvg" alt="Photo" (error)="employee.photo = avatarSvg">
+        <div class="profile-info">
+          <h3>{{ employee.prenom }} {{ employee.nom }}</h3>
+          <span class="code">{{ employee.code_employee }}</span>
         </div>
       </div>
-      <button mat-icon-button (click)="toggleMobileMenu()" class="menu-btn">
-        <mat-icon>{{ mobileMenuOpen ? 'close' : 'more_vert' }}</mat-icon>
-      </button>
-    </header>
 
-    <!-- Mobile Tab Navigation -->
-    <nav class="tab-nav">
-      <button *ngFor="let item of menuSections"
-              class="tab-item"
-              [class.active]="activeSection === item.id"
-              (click)="setSection(item.id)">
-        <mat-icon>{{ item.icon }}</mat-icon>
-        <span>{{ item.label }}</span>
-      </button>
-    </nav>
+      <!-- Menu -->
+      <nav class="sidebar-menu">
+        <a *ngFor="let item of menuSections"
+           class="menu-item"
+           [class.active]="activeSection === item.id"
+           (click)="setSection(item.id)">
+          <mat-icon>{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+          <span class="badge" *ngIf="getBadgeCount(item.id) > 0">{{ getBadgeCount(item.id) }}</span>
+        </a>
+      </nav>
 
-    <!-- Mobile Dropdown Menu -->
-    <div class="dropdown-overlay" [class.open]="mobileMenuOpen" (click)="mobileMenuOpen = false"></div>
-    <div class="dropdown-menu" [class.open]="mobileMenuOpen">
-      <a *ngFor="let item of menuSections"
-         class="dropdown-item"
-         [class.active]="activeSection === item.id"
-         (click)="setSection(item.id)">
-        <mat-icon>{{ item.icon }}</mat-icon>
-        <span>{{ item.label }}</span>
-        <span class="badge" *ngIf="getBadgeCount(item.id) > 0">{{ getBadgeCount(item.id) }}</span>
-      </a>
-    </div>
-
-    <!-- Content -->
-    <main class="content">
-
-      <!-- ========== APERÇU ========== -->
-      <section *ngIf="activeSection === 'overview'" class="section">
-        <div class="profile-hero">
-          <img [src]="employee.photo || avatarDefault" alt="Photo" class="hero-avatar" (error)="employee.photo = null" />
-          <h2>{{ employee.prenom }} {{ employee.nom }}</h2>
-          <p class="job">{{ employee.fonction?.libelle || 'Non affecté' }}</p>
-          <p class="dept">{{ employee.departement?.libelle }}</p>
-          <span class="status-pill" [class.active]="employee.etat === 'En service' || employee.etat === 'Actif'">
-            {{ employee.etat || 'N/A' }}
+      <!-- Footer -->
+      <div class="sidebar-footer">
+        <button class="back-btn-modern" (click)="goBack()">
+          <span class="icon-wrap">
+            <mat-icon>west</mat-icon>
           </span>
+          <span>Retour</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ==================== VUE D'ENSEMBLE ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'overview'">
+        <div class="section-header">
+          <h2><mat-icon>dashboard</mat-icon> Vue d'ensemble</h2>
         </div>
 
-        <div class="info-cards">
-          <div class="info-card">
+        <!-- Overview Cards -->
+        <div class="overview-cards">
+          <div class="ov-card">
             <mat-icon>badge</mat-icon>
-            <span class="value">{{ employee.code_employee }}</span>
-            <span class="label">Matricule</span>
+            <div class="ov-info">
+              <span class="label">Matricule</span>
+              <span class="value">{{ employee.code_employee }}</span>
+            </div>
           </div>
-          <div class="info-card">
+          <div class="ov-card">
+            <mat-icon>work</mat-icon>
+            <div class="ov-info">
+              <span class="label">Fonction</span>
+              <span class="value">{{ employee.fonction?.libelle || 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="ov-card">
+            <mat-icon>business</mat-icon>
+            <div class="ov-info">
+              <span class="label">Departement</span>
+              <span class="value">{{ employee.departement?.libelle || 'N/A' }}</span>
+            </div>
+          </div>
+          <div class="ov-card">
             <mat-icon>workspace_premium</mat-icon>
-            <span class="value">{{ getAnciennete().years }}a {{ getAnciennete().months }}m</span>
-            <span class="label">Ancienneté</span>
-          </div>
-          <div class="info-card">
-            <mat-icon>payments</mat-icon>
-            <span class="value">{{ (employee.contrat?.salaire_base || 0) | number:'1.0-0' }}</span>
-            <span class="label">Salaire GNF</span>
+            <div class="ov-info">
+              <span class="label">Anciennete</span>
+              <span class="value">{{ getAncienneteAnnees() }}a {{ getAncienneteMois() }}m</span>
+            </div>
           </div>
         </div>
 
-        <div class="quick-links">
-          <button class="quick-link" (click)="setSection('pointages')">
-            <mat-icon>access_time</mat-icon>
-            <span>{{ pointages.length }}</span>
-            <small>Présences</small>
-          </button>
-          <button class="quick-link" (click)="setSection('conges')">
-            <mat-icon>beach_access</mat-icon>
-            <span>{{ conges.length }}</span>
-            <small>Congés</small>
-          </button>
-          <button class="quick-link" (click)="setSection('paies')">
-            <mat-icon>payments</mat-icon>
-            <span>{{ paies.length }}</span>
-            <small>Bulletins</small>
-          </button>
-          <button class="quick-link" (click)="setSection('missions')">
-            <mat-icon>flight</mat-icon>
-            <span>{{ missions.length }}</span>
-            <small>Missions</small>
-          </button>
+        <!-- Two Cols -->
+        <div class="two-cols">
+          <!-- Today Pointage -->
+          <div class="today-pointage">
+            <h3><mat-icon>schedule</mat-icon> Pointage du jour</h3>
+            <div class="pointage-timeline">
+              <div class="pt-item" [class.done]="employee.pointage?.heure_entree">
+                <span class="pt-time">{{ formatHeure(employee.pointage?.heure_entree) }}</span>
+                <span class="pt-label">Entree</span>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-item" [class.done]="employee.pointage?.debut_pause">
+                <span class="pt-time">{{ formatHeure(employee.pointage?.debut_pause) }}</span>
+                <span class="pt-label">Pause</span>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-item" [class.done]="employee.pointage?.fin_pause">
+                <span class="pt-time">{{ formatHeure(employee.pointage?.fin_pause) }}</span>
+                <span class="pt-label">Reprise</span>
+              </div>
+              <div class="pt-line"></div>
+              <div class="pt-item" [class.done]="employee.pointage?.heure_sortie">
+                <span class="pt-time">{{ formatHeure(employee.pointage?.heure_sortie) }}</span>
+                <span class="pt-label">Sortie</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contrat Info -->
+          <div class="contrat-mini" *ngIf="employee.contrat">
+            <h3><mat-icon>assignment</mat-icon> Contrat actuel</h3>
+            <div class="contrat-details">
+              <div class="c-row">
+                <span>Type</span>
+                <strong>{{ employee.contrat.libelle || employee.contrat.status_emplois?.libelle || 'N/A' }}</strong>
+              </div>
+              <div class="c-row">
+                <span>Salaire</span>
+                <strong class="highlight">{{ employee.contrat.salaire_base | number }} GNF</strong>
+              </div>
+              <div class="c-row">
+                <span>Fin</span>
+                <strong>{{ formatDate(employee.contrat.date_fin) }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <h3 class="sub-title"><mat-icon>analytics</mat-icon> Statistiques rapides</h3>
+        <div class="quick-stats">
+          <div class="qs-item" (click)="setSection('pointages')">
+            <span class="qs-number">{{ stats.joursPresent }}</span>
+            <span class="qs-label">Jours present</span>
+          </div>
+          <div class="qs-item warning" (click)="setSection('pointages')">
+            <span class="qs-number">{{ stats.joursAbsent }}</span>
+            <span class="qs-label">Jours absent</span>
+          </div>
+          <div class="qs-item" (click)="setSection('conges')">
+            <span class="qs-number">{{ stats.totalConges }}</span>
+            <span class="qs-label">Conges</span>
+          </div>
+          <div class="qs-item" (click)="setSection('missions')">
+            <span class="qs-number">{{ stats.totalMissions }}</span>
+            <span class="qs-label">Missions</span>
+          </div>
+          <div class="qs-item" (click)="setSection('formations')">
+            <span class="qs-number">{{ stats.totalFormations }}</span>
+            <span class="qs-label">Formations</span>
+          </div>
+          <div class="qs-item" (click)="setSection('paies')">
+            <span class="qs-number">{{ stats.totalPaies }}</span>
+            <span class="qs-label">Bulletins</span>
+          </div>
         </div>
       </section>
 
-      <!-- ========== MES INFOS ========== -->
-      <section *ngIf="activeSection === 'info'" class="section">
-        <h3 class="section-title"><mat-icon>person</mat-icon> Mes Informations</h3>
-
-        <div class="info-block">
-          <h4>Identité</h4>
-          <div class="info-row"><span>Nom complet</span><strong>{{ employee.prenom }} {{ employee.nom }}</strong></div>
-          <div class="info-row"><span>Genre</span><strong>{{ employee.genre === 'M' ? 'Masculin' : employee.genre === 'F' ? 'Féminin' : 'N/A' }}</strong></div>
-          <div class="info-row"><span>Âge</span><strong>{{ employee.age || 0 }} ans</strong></div>
-          <div class="info-row"><span>Situation</span><strong>{{ employee.situation_matrimoniale || 'N/A' }}</strong></div>
+      <!-- ==================== FICHE EMPLOYE ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'info'">
+        <div class="section-header">
+          <h2><mat-icon>person</mat-icon> Fiche Employe</h2>
         </div>
 
-        <div class="info-block">
-          <h4>Contact</h4>
-          <div class="info-row"><span>Téléphone</span><strong>{{ employee.telephone || 'N/A' }}</strong></div>
-          <div class="info-row"><span>Email</span><strong>{{ employee.email || 'N/A' }}</strong></div>
-          <div class="info-row"><span>Adresse</span><strong>{{ employee.adresse || 'N/A' }}</strong></div>
-        </div>
+        <div class="employee-fiche">
+          <!-- Header -->
+          <div class="fiche-header-modern">
+            <div class="fiche-header-left">
+              <div class="fiche-photo-container">
+                <img [src]="employee.photo || avatarSvg" class="fiche-photo" alt="Photo" (error)="employee.photo = avatarSvg">
+                <span class="fiche-status-badge" [class.active]="employee.etat === 'En service' || employee.etat === 'Actif'">
+                  {{ employee.etat || 'N/A' }}
+                </span>
+              </div>
+              <div class="fiche-identity">
+                <h2>{{ employee.prenom }} {{ employee.nom }}</h2>
+                <div class="fiche-meta">
+                  <span class="fiche-function"><mat-icon>work</mat-icon> {{ employee.fonction?.libelle || 'N/A' }}</span>
+                  <span class="fiche-dept"><mat-icon>business</mat-icon> {{ employee.departement?.libelle || 'N/A' }}</span>
+                </div>
+                <div class="fiche-badges">
+                  <span class="badge-code"><mat-icon>badge</mat-icon> {{ employee.code_employee }}</span>
+                  <span class="badge-embauche"><mat-icon>event</mat-icon> Depuis {{ formatDate(employee.date_embauche) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
-        <div class="info-block">
-          <h4>Professionnel</h4>
-          <div class="info-row"><span>Département</span><strong>{{ employee.departement?.libelle || 'Non affecté' }}</strong></div>
-          <div class="info-row"><span>Fonction</span><strong>{{ employee.fonction?.libelle || 'Non affecté' }}</strong></div>
-          <div class="info-row"><span>Date d'embauche</span><strong>{{ employee.date_embauche | date:'dd/MM/yyyy' }}</strong></div>
+          <!-- Body -->
+          <div class="fiche-body">
+            <!-- Identite -->
+            <div class="fiche-section">
+              <div class="section-title">
+                <mat-icon>person</mat-icon>
+                <h3>Identite</h3>
+              </div>
+              <div class="section-content">
+                <div class="fiche-field">
+                  <span class="field-label">Nom complet</span>
+                  <span class="field-value">{{ employee.prenom }} {{ employee.nom }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Genre</span>
+                  <span class="field-value">{{ employee.genre === 'M' ? 'Masculin' : employee.genre === 'F' ? 'Feminin' : 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Age</span>
+                  <span class="field-value">{{ employee.age || 0 }} ans</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Situation matrimoniale</span>
+                  <span class="field-value">{{ employee.situation_matrimoniale || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Nationalite</span>
+                  <span class="field-value">{{ employee.nationality || employee.pays || 'N/A' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="fiche-section">
+              <div class="section-title">
+                <mat-icon>contact_phone</mat-icon>
+                <h3>Contact</h3>
+              </div>
+              <div class="section-content">
+                <div class="fiche-field">
+                  <span class="field-label">Telephone</span>
+                  <span class="field-value">{{ employee.telephone || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Email</span>
+                  <span class="field-value">{{ employee.email || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field full-width">
+                  <span class="field-label">Adresse</span>
+                  <span class="field-value">{{ employee.adresse || 'N/A' }}, {{ employee.ville || '' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Professionnel -->
+            <div class="fiche-section">
+              <div class="section-title">
+                <mat-icon>work</mat-icon>
+                <h3>Informations professionnelles</h3>
+              </div>
+              <div class="section-content">
+                <div class="fiche-field">
+                  <span class="field-label">Departement</span>
+                  <span class="field-value">{{ employee.departement?.libelle || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Fonction</span>
+                  <span class="field-value">{{ employee.fonction?.libelle || 'N/A' }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Date d'embauche</span>
+                  <span class="field-value">{{ formatDate(employee.date_embauche) }}</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Anciennete</span>
+                  <span class="field-value highlight">{{ getAncienneteAnnees() }} ans {{ getAncienneteMois() }} mois</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Remuneration -->
+            <div class="fiche-section" *ngIf="employee.contrat">
+              <div class="section-title">
+                <mat-icon>payments</mat-icon>
+                <h3>Remuneration</h3>
+              </div>
+              <div class="salary-highlight">
+                <span class="salary-label">Salaire de base</span>
+                <span class="salary-amount">{{ employee.contrat.salaire_base | number }} GNF</span>
+              </div>
+              <div class="section-content" style="margin-top: 1rem;">
+                <div class="fiche-field">
+                  <span class="field-label">Prime d'anciennete</span>
+                  <span class="field-value">{{ getPrimeAnciennete() | number }} GNF</span>
+                </div>
+                <div class="fiche-field">
+                  <span class="field-label">Lieu d'affectation</span>
+                  <span class="field-value">{{ employee.contrat.lieu_affectation || 'N/A' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- ========== MON CONTRAT ========== -->
-      <section *ngIf="activeSection === 'contrat'" class="section">
-        <h3 class="section-title"><mat-icon>assignment</mat-icon> Mon Contrat</h3>
+      <!-- ==================== CONTRAT ACTUEL ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'contrat'">
+        <div class="section-header">
+          <h2><mat-icon>assignment</mat-icon> Contrat Actuel</h2>
+        </div>
 
-        <div *ngIf="employee.contrat" class="contract-card">
-          <div class="contract-header">
-            <span class="type">{{ employee.contrat.libelle || 'Contrat' }}</span>
-            <span class="status" [class.active]="employee.contrat.status_contrat === 1">
-              {{ employee.contrat.status_contrat === 1 ? 'Actif' : 'Expiré' }}
+        <div class="contrat-detail" *ngIf="employee.contrat">
+          <div class="contrat-header">
+            <span class="contrat-type">{{ employee.contrat.libelle || employee.contrat.status_emplois?.libelle || 'Contrat' }}</span>
+            <span class="contrat-status" [class.active]="employee.contrat.status_contrat === 1">
+              {{ employee.contrat.status_contrat === 1 ? 'En cours' : 'Expire' }}
             </span>
           </div>
-          <div class="contract-body">
-            <div class="contract-row"><span>Début</span><strong>{{ employee.contrat.date_debut | date:'dd/MM/yyyy' }}</strong></div>
-            <div class="contract-row"><span>Fin</span><strong>{{ employee.contrat.date_fin | date:'dd/MM/yyyy' }}</strong></div>
-            <div class="contract-row"><span>Salaire</span><strong class="highlight">{{ employee.contrat.salaire_base | number }} GNF</strong></div>
-            <div class="contract-row"><span>Lieu</span><strong>{{ employee.contrat.lieu_affectation || 'N/A' }}</strong></div>
+          <div class="contrat-grid">
+            <div class="contrat-item">
+              <mat-icon>event</mat-icon>
+              <div>
+                <span class="c-label">Date debut</span>
+                <span class="c-value">{{ formatDate(employee.contrat.date_debut) }}</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>event_available</mat-icon>
+              <div>
+                <span class="c-label">Date fin</span>
+                <span class="c-value">{{ formatDate(employee.contrat.date_fin) }}</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>timer</mat-icon>
+              <div>
+                <span class="c-label">Duree</span>
+                <span class="c-value">{{ employee.contrat.jours || 0 }} jours</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>payments</mat-icon>
+              <div>
+                <span class="c-label">Salaire base</span>
+                <span class="c-value highlight">{{ employee.contrat.salaire_base | number }} GNF</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>location_on</mat-icon>
+              <div>
+                <span class="c-label">Lieu affectation</span>
+                <span class="c-value">{{ employee.contrat.lieu_affectation || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="contrat-item">
+              <mat-icon>autorenew</mat-icon>
+              <div>
+                <span class="c-label">Renouvellements</span>
+                <span class="c-value">{{ employee.contrat.renouvellements || 0 }}</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div *ngIf="!employee.contrat" class="empty-state">
+        <div class="empty-state" *ngIf="!employee.contrat">
           <mat-icon>assignment_late</mat-icon>
           <p>Aucun contrat actif</p>
         </div>
       </section>
 
-      <!-- ========== MES PRÉSENCES ========== -->
-      <section *ngIf="activeSection === 'pointages'" class="section">
-        <h3 class="section-title"><mat-icon>access_time</mat-icon> Mes Présences <span class="count">{{ pointages.length }}</span></h3>
+      <!-- ==================== POINTAGES ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'pointages'">
+        <div class="section-header">
+          <h2><mat-icon>access_time</mat-icon> Mes Pointages</h2>
+        </div>
 
-        <div *ngIf="pointages.length === 0" class="empty-state">
+        <!-- Filtre -->
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterPointages.dateDebut" placeholder="Debut">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterPointages.dateFin" placeholder="Fin">
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyPointagesFilter()">
+            <mat-icon>search</mat-icon> Filtrer
+          </button>
+          <button mat-stroked-button (click)="resetPointagesFilter()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-section" *ngIf="tabsLoading['pointages']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container" *ngIf="!tabsLoading['pointages'] && pointagesDataSource.data.length > 0">
+          <table mat-table [dataSource]="pointagesDataSource" class="data-table">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let p">
+                <strong>{{ formatDate(p.date_pointage) }}</strong>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="heure_entree">
+              <th mat-header-cell *matHeaderCellDef>Entree</th>
+              <td mat-cell *matCellDef="let p"><span class="mono">{{ formatHeure(p.heure_entree) }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="debut_pause">
+              <th mat-header-cell *matHeaderCellDef>Debut pause</th>
+              <td mat-cell *matCellDef="let p"><span class="mono">{{ formatHeure(p.debut_pause) }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="fin_pause">
+              <th mat-header-cell *matHeaderCellDef>Fin pause</th>
+              <td mat-cell *matCellDef="let p"><span class="mono">{{ formatHeure(p.fin_pause) }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="heure_sortie">
+              <th mat-header-cell *matHeaderCellDef>Sortie</th>
+              <td mat-cell *matCellDef="let p"><span class="mono">{{ formatHeure(p.heure_sortie) }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="statut">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let p">
+                <span class="chip" [ngClass]="getPointageStatusClass(p)">{{ getPointageStatus(p) }}</span>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="pointagesColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: pointagesColumns;"></tr>
+          </table>
+          <mat-paginator #pointagesPaginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+        </div>
+
+        <div class="empty-state" *ngIf="!tabsLoading['pointages'] && pointagesDataSource.data.length === 0">
           <mat-icon>access_time</mat-icon>
-          <p>Aucun pointage enregistré</p>
-        </div>
-
-        <div class="list" *ngIf="pointages.length > 0">
-          <div class="list-item" *ngFor="let p of pointages | slice:0:30">
-            <div class="item-left">
-              <strong>{{ p.date_pointage | date:'dd/MM' }}</strong>
-              <small>{{ p.date_pointage | date:'yyyy' }}</small>
-            </div>
-            <div class="item-center">
-              <span><mat-icon>login</mat-icon> {{ p.heure_entree || '--:--' }}</span>
-              <span><mat-icon>logout</mat-icon> {{ p.heure_sortie || '--:--' }}</span>
-            </div>
-            <span class="chip" [ngClass]="p.heure_entree ? 'success' : 'danger'">
-              {{ p.heure_entree ? 'P' : 'A' }}
-            </span>
-          </div>
+          <p>Aucun pointage pour cette periode</p>
         </div>
       </section>
 
-      <!-- ========== MES CONGÉS ========== -->
-      <section *ngIf="activeSection === 'conges'" class="section">
-        <h3 class="section-title"><mat-icon>beach_access</mat-icon> Mes Congés <span class="count">{{ conges.length }}</span></h3>
+      <!-- ==================== HISTORIQUE CONTRATS ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'contrats'">
+        <div class="section-header">
+          <h2><mat-icon>history</mat-icon> Historique des Contrats</h2>
+        </div>
 
-        <div *ngIf="conges.length === 0" class="empty-state">
+        <div class="loading-section" *ngIf="tabsLoading['contrats']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <div class="list-cards" *ngIf="!tabsLoading['contrats'] && contratsDataSource.data.length > 0">
+          <div class="list-card" *ngFor="let c of contratsDataSource.data">
+            <div class="card-icon"><mat-icon>assignment</mat-icon></div>
+            <div class="card-content">
+              <strong>{{ c.libelle || c.status_emplois?.libelle || 'Contrat' }}</strong>
+              <small>{{ formatDate(c.date_debut) }} - {{ formatDate(c.date_fin) }}</small>
+              <span class="amount">{{ c.salaire_base | number }} GNF</span>
+            </div>
+            <span class="chip" [ngClass]="c.status_contrat === 1 ? 'success' : 'danger'">
+              {{ c.status_contrat === 1 ? 'Actif' : 'Expire' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!tabsLoading['contrats'] && contratsDataSource.data.length === 0">
+          <mat-icon>history</mat-icon>
+          <p>Aucun historique de contrat</p>
+        </div>
+      </section>
+
+      <!-- ==================== CONGES ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'conges'">
+        <div class="section-header">
+          <h2><mat-icon>beach_access</mat-icon> Mes Conges</h2>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterConges.dateDebut">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterConges.dateFin">
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyCongesFilter()">
+            <mat-icon>search</mat-icon> Filtrer
+          </button>
+          <button mat-stroked-button (click)="resetCongesFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="loading-section" *ngIf="tabsLoading['conges']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <div class="list-cards" *ngIf="!tabsLoading['conges'] && congesDataSource.data.length > 0">
+          <div class="list-card" *ngFor="let c of congesDataSource.data">
+            <div class="card-icon"><mat-icon>beach_access</mat-icon></div>
+            <div class="card-content">
+              <strong>{{ c.type_holiday || 'Conge' }}</strong>
+              <small>{{ formatDate(c.date_debut) }} - {{ formatDate(c.date_fin) }}</small>
+              <span class="badge-small">{{ c.jours || 0 }} jours</span>
+            </div>
+            <span class="chip" [ngClass]="getStatusClass(c.status_holiday)">{{ c.status_holiday }}</span>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!tabsLoading['conges'] && congesDataSource.data.length === 0">
           <mat-icon>beach_access</mat-icon>
-          <p>Aucun congé enregistré</p>
-        </div>
-
-        <div class="list" *ngIf="conges.length > 0">
-          <div class="list-item" *ngFor="let c of conges">
-            <div class="item-left">
-              <strong>{{ c.date_debut | date:'dd/MM' }}</strong>
-              <small>{{ c.jours }}j</small>
-            </div>
-            <div class="item-center">
-              <strong>{{ c.type_holiday }}</strong>
-              <small>au {{ c.date_fin | date:'dd/MM/yyyy' }}</small>
-            </div>
-            <span class="chip" [ngClass]="getStatusClass(c.status_holiday)">
-              {{ c.status_holiday }}
-            </span>
-          </div>
+          <p>Aucun conge enregistre</p>
         </div>
       </section>
 
-      <!-- ========== MES SALAIRES ========== -->
-      <section *ngIf="activeSection === 'paies'" class="section">
-        <h3 class="section-title"><mat-icon>payments</mat-icon> Mes Bulletins <span class="count">{{ paies.length }}</span></h3>
-
-        <div *ngIf="paies.length === 0" class="empty-state">
-          <mat-icon>payments</mat-icon>
-          <p>Aucun bulletin de paie</p>
+      <!-- ==================== SANCTIONS ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'sanctions'">
+        <div class="section-header">
+          <h2><mat-icon>gavel</mat-icon> Mes Sanctions</h2>
         </div>
 
-        <div class="list" *ngIf="paies.length > 0">
-          <div class="list-item" *ngFor="let p of paies">
-            <div class="item-left">
-              <strong>{{ p.init_bulletin?.month }}</strong>
-              <small>{{ p.init_bulletin?.year }}</small>
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterSanctions.dateDebut">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterSanctions.dateFin">
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applySanctionsFilter()">
+            <mat-icon>search</mat-icon> Filtrer
+          </button>
+          <button mat-stroked-button (click)="resetSanctionsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="loading-section" *ngIf="tabsLoading['sanctions']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <div class="list-cards" *ngIf="!tabsLoading['sanctions'] && sanctionsDataSource.data.length > 0">
+          <div class="list-card danger" *ngFor="let s of sanctionsDataSource.data">
+            <div class="card-icon danger"><mat-icon>gavel</mat-icon></div>
+            <div class="card-content">
+              <strong>{{ s.type_sanction || s.type || 'Sanction' }}</strong>
+              <small>{{ s.motif }}</small>
+              <small>{{ formatDate(s.date_debut) }} - {{ formatDate(s.date_fin) }}</small>
             </div>
-            <div class="item-center">
-              <strong class="highlight">{{ p.salaire_net | number }} GNF</strong>
-              <small>Base: {{ p.contrat?.salaire_base | number }}</small>
+            <span class="chip" [ngClass]="getStatusClass(s.statut)">{{ s.statut || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="empty-state success" *ngIf="!tabsLoading['sanctions'] && sanctionsDataSource.data.length === 0">
+          <mat-icon>verified</mat-icon>
+          <p>Aucune sanction - Excellent !</p>
+        </div>
+      </section>
+
+      <!-- ==================== MISSIONS ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'missions'">
+        <div class="section-header">
+          <h2><mat-icon>flight_takeoff</mat-icon> Mes Missions</h2>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterMissions.dateDebut">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterMissions.dateFin">
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyMissionsFilter()">
+            <mat-icon>search</mat-icon> Filtrer
+          </button>
+          <button mat-stroked-button (click)="resetMissionsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="loading-section" *ngIf="tabsLoading['missions']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <div class="list-cards" *ngIf="!tabsLoading['missions'] && missionsDataSource.data.length > 0">
+          <div class="list-card" *ngFor="let m of missionsDataSource.data">
+            <div class="card-icon"><mat-icon>flight_takeoff</mat-icon></div>
+            <div class="card-content">
+              <strong>{{ m.titre || m.libelle || 'Mission' }}</strong>
+              <small><mat-icon>location_on</mat-icon> {{ m.destination || m.lieu || 'N/A' }}</small>
+              <small>{{ formatDate(m.date_debut) }} - {{ formatDate(m.date_fin) }}</small>
+            </div>
+            <span class="chip" [ngClass]="getStatusClass(m.statut || m.status)">{{ m.statut || m.status || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!tabsLoading['missions'] && missionsDataSource.data.length === 0">
+          <mat-icon>flight_takeoff</mat-icon>
+          <p>Aucune mission enregistree</p>
+        </div>
+      </section>
+
+      <!-- ==================== FORMATIONS ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'formations'">
+        <div class="section-header">
+          <h2><mat-icon>school</mat-icon> Mes Formations</h2>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterFormations.dateDebut">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterFormations.dateFin">
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyFormationsFilter()">
+            <mat-icon>search</mat-icon> Filtrer
+          </button>
+          <button mat-stroked-button (click)="resetFormationsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="loading-section" *ngIf="tabsLoading['formations']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <div class="list-cards" *ngIf="!tabsLoading['formations'] && formationsDataSource.data.length > 0">
+          <div class="list-card" *ngFor="let f of formationsDataSource.data">
+            <div class="card-icon"><mat-icon>school</mat-icon></div>
+            <div class="card-content">
+              <strong>{{ f.titre || 'Formation' }}</strong>
+              <small><mat-icon>location_on</mat-icon> {{ f.lieu || 'N/A' }}</small>
+              <small>{{ formatDate(f.date_debut) }} - {{ formatDate(f.date_fin) }}</small>
+            </div>
+            <span class="chip" [ngClass]="getStatusClass(f.statut)">{{ f.statut || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!tabsLoading['formations'] && formationsDataSource.data.length === 0">
+          <mat-icon>school</mat-icon>
+          <p>Aucune formation enregistree</p>
+        </div>
+      </section>
+
+      <!-- ==================== COMMISSIONS ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'commissions'">
+        <div class="section-header">
+          <h2><mat-icon>directions_walk</mat-icon> Mes Commissions</h2>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterCommissions.dateDebut">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterCommissions.dateFin">
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyCommissionsFilter()">
+            <mat-icon>search</mat-icon> Filtrer
+          </button>
+          <button mat-stroked-button (click)="resetCommissionsFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="loading-section" *ngIf="tabsLoading['commissions']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <div class="list-cards" *ngIf="!tabsLoading['commissions'] && commissionsDataSource.data.length > 0">
+          <div class="list-card" *ngFor="let c of commissionsDataSource.data">
+            <div class="card-icon"><mat-icon>directions_walk</mat-icon></div>
+            <div class="card-content">
+              <strong>{{ c.motif || 'Commission' }}</strong>
+              <small>{{ formatDate(c.date_commission) }}</small>
+              <small>{{ formatHeure(c.heure_depart) }} - {{ formatHeure(c.heure_retour) }}</small>
+            </div>
+            <span class="chip" [ngClass]="getStatusClass(c.statut)">{{ c.statut || 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!tabsLoading['commissions'] && commissionsDataSource.data.length === 0">
+          <mat-icon>directions_walk</mat-icon>
+          <p>Aucune commission enregistree</p>
+        </div>
+      </section>
+
+      <!-- ==================== SALAIRES ==================== -->
+      <section class="content-section" *ngIf="activeSection === 'paies'">
+        <div class="section-header">
+          <h2><mat-icon>payments</mat-icon> Mes Bulletins de Paie</h2>
+        </div>
+
+        <div class="filter-bar">
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterPaies.dateDebut">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <input matInput type="date" [(ngModel)]="filterPaies.dateFin">
+          </mat-form-field>
+          <button mat-flat-button color="primary" (click)="applyPaiesFilter()">
+            <mat-icon>search</mat-icon> Filtrer
+          </button>
+          <button mat-stroked-button (click)="resetPaiesFilter()"><mat-icon>refresh</mat-icon></button>
+        </div>
+
+        <div class="loading-section" *ngIf="tabsLoading['paies']">
+          <mat-spinner diameter="32"></mat-spinner>
+        </div>
+
+        <div class="list-cards" *ngIf="!tabsLoading['paies'] && paiesDataSource.data.length > 0">
+          <div class="list-card" *ngFor="let p of paiesDataSource.data">
+            <div class="card-icon success"><mat-icon>receipt_long</mat-icon></div>
+            <div class="card-content">
+              <strong>{{ p.init_bulletin?.month || 'Bulletin' }} {{ p.init_bulletin?.year }}</strong>
+              <small>Base: {{ p.contrat?.salaire_base | number }} GNF</small>
+              <span class="amount highlight">Net: {{ p.salaire_net | number }} GNF</span>
             </div>
             <span class="chip" [ngClass]="p.salaire_restant > 0 ? 'warning' : 'success'">
-              {{ p.salaire_restant > 0 ? 'Partiel' : 'Soldé' }}
+              {{ p.salaire_restant > 0 ? 'Partiel' : 'Solde' }}
             </span>
           </div>
         </div>
-      </section>
 
-      <!-- ========== MES MISSIONS ========== -->
-      <section *ngIf="activeSection === 'missions'" class="section">
-        <h3 class="section-title"><mat-icon>flight_takeoff</mat-icon> Mes Missions <span class="count">{{ missions.length }}</span></h3>
-
-        <div *ngIf="missions.length === 0" class="empty-state">
-          <mat-icon>flight_takeoff</mat-icon>
-          <p>Aucune mission enregistrée</p>
-        </div>
-
-        <div class="list" *ngIf="missions.length > 0">
-          <div class="list-item" *ngFor="let m of missions">
-            <div class="item-left">
-              <strong>{{ m.date_debut | date:'dd/MM' }}</strong>
-              <small>{{ m.date_debut | date:'yyyy' }}</small>
-            </div>
-            <div class="item-center">
-              <strong>{{ m.titre || m.libelle }}</strong>
-              <small>{{ m.destination || m.lieu || 'N/A' }}</small>
-            </div>
-            <span class="chip" [ngClass]="getStatusClass(m.statut || m.status)">
-              {{ m.statut || m.status || 'N/A' }}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========== MES FORMATIONS ========== -->
-      <section *ngIf="activeSection === 'formations'" class="section">
-        <h3 class="section-title"><mat-icon>school</mat-icon> Mes Formations <span class="count">{{ formations.length }}</span></h3>
-
-        <div *ngIf="formations.length === 0" class="empty-state">
-          <mat-icon>school</mat-icon>
-          <p>Aucune formation enregistrée</p>
-        </div>
-
-        <div class="list" *ngIf="formations.length > 0">
-          <div class="list-item" *ngFor="let f of formations">
-            <div class="item-left">
-              <strong>{{ f.date_debut | date:'dd/MM' }}</strong>
-              <small>{{ f.date_debut | date:'yyyy' }}</small>
-            </div>
-            <div class="item-center">
-              <strong>{{ f.titre }}</strong>
-              <small>{{ f.lieu || 'N/A' }}</small>
-            </div>
-            <span class="chip" [ngClass]="getStatusClass(f.statut)">
-              {{ f.statut || 'N/A' }}
-            </span>
-          </div>
+        <div class="empty-state" *ngIf="!tabsLoading['paies'] && paiesDataSource.data.length === 0">
+          <mat-icon>payments</mat-icon>
+          <p>Aucun bulletin de paie</p>
         </div>
       </section>
 

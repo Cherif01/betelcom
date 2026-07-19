@@ -231,6 +231,22 @@ export class PublicServiceService {
     );
   }
 
+  updateWithFormDataPUT(
+    api: string,
+    suffixURL: string,
+    id: number,
+    data: FormData,
+    skipLoader: boolean = false
+  ): Observable<any> {
+    // Laravel ne gère pas bien PUT avec FormData, utiliser POST avec _method
+    data.append('_method', 'PUT');
+    return this.http.post(`${BASE_URL}${api}/${suffixURL}/${id}`, data, {
+      headers: this.buildHeaders(skipLoader),
+    }).pipe(
+      tap(() => this.invalidateCache(api))
+    );
+  }
+
   // GET ALL avec cache
   getall(
     api: string,

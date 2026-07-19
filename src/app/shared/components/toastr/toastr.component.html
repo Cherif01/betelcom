@@ -1,0 +1,27 @@
+<div class="toastr-container">
+  <div
+    *ngFor="let toast of toasts"
+    class="toast-item"
+    [class.success]="toast.type === 'success'"
+    [class.error]="toast.type === 'error'"
+    [class.warning]="toast.type === 'warning'"
+    [class.info]="toast.type === 'info'"
+    [@toastAnimation]>
+
+    <div class="toast-icon">
+      <mat-icon>{{ getIcon(toast.type) }}</mat-icon>
+    </div>
+
+    <div class="toast-content">
+      <h4 class="toast-title" *ngIf="toast.title">{{ toast.title }}</h4>
+      <p class="toast-message">{{ toast.message }}</p>
+    </div>
+
+    <button class="toast-close" (click)="removeToast(toast.id)" type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <!-- Progress bar -->
+    <div class="toast-progress" *ngIf="toast.duration && toast.duration > 0" [style.animation-duration.ms]="toast.duration"></div>
+  </div>
+</div>

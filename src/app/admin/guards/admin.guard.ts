@@ -41,8 +41,6 @@ export class AdminGuard implements CanActivate {
         ''
       ).toLowerCase();
 
-      console.log('AdminGuard: Rôle détecté:', role);
-
       // Vérifier si l'utilisateur est admin ou super-admin
       const isAdmin =
         role.includes('admin') ||

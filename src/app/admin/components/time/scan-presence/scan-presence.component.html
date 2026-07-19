@@ -1,21 +1,25 @@
 <div class="scan-page">
-  <!-- Background with animated bubbles -->
-  <div class="bg">
-    <!-- Floating bubbles -->
-    <div class="bubble b1"></div>
-    <div class="bubble b2"></div>
-    <div class="bubble b3"></div>
-    <div class="bubble b4"></div>
-    <div class="bubble b5"></div>
-    <div class="bubble b6"></div>
-    <div class="bubble b7"></div>
-    <div class="bubble b8"></div>
-    <div class="bubble b9"></div>
-    <div class="bubble b10"></div>
-    <!-- Static decorative circles -->
-    <div class="bg-circle circle-1"></div>
-    <div class="bg-circle circle-2"></div>
-    <div class="bg-circle circle-3"></div>
+  <!-- Background : filigrane + lignes tech animées -->
+  <div class="bg" aria-hidden="true">
+    <!-- Flux horizontaux (data lines) -->
+    <span class="tech-line tl-h tl-h1"></span>
+    <span class="tech-line tl-h tl-h2"></span>
+    <span class="tech-line tl-h tl-h3"></span>
+    <span class="tech-line tl-h tl-h4"></span>
+    <span class="tech-line tl-h tl-h5"></span>
+
+    <!-- Flux verticaux (data rain) -->
+    <span class="tech-line tl-v tl-v1"></span>
+    <span class="tech-line tl-v tl-v2"></span>
+    <span class="tech-line tl-v tl-v3"></span>
+    <span class="tech-line tl-v tl-v4"></span>
+
+    <!-- Nœuds pulsés (points de connexion) -->
+    <span class="tech-node tn1"></span>
+    <span class="tech-node tn2"></span>
+    <span class="tech-node tn3"></span>
+    <span class="tech-node tn4"></span>
+    <span class="tech-node tn5"></span>
   </div>
 
   <!-- ====== VUE SCANNER ====== -->
@@ -35,19 +39,19 @@
         <span class="fh-subtitle">Scannez votre badge pour pointer</span>
       </div>
       <div class="fh-actions">
-        <button class="fh-btn" (click)="switchCamera()" *ngIf="availableCameras.length > 1" matTooltip="Changer de caméra">
+        <button class="fh-btn" (click)="switchCamera()" *ngIf="availableCameras.length > 1" matTooltip="Changer de caméra" aria-label="Changer de caméra">
           <mat-icon>cameraswitch</mat-icon>
         </button>
-        <button class="fh-btn" (click)="refreshPage()" matTooltip="Rafraîchir">
+        <button class="fh-btn" (click)="refreshPage()" matTooltip="Rafraîchir" aria-label="Rafraîchir">
           <mat-icon>refresh</mat-icon>
         </button>
-        <button class="fh-btn fh-btn-fullscreen" (click)="toggleFullscreen()" [matTooltip]="isFullscreen ? 'Quitter plein écran' : 'Plein écran'">
+        <button class="fh-btn fh-btn-fullscreen" (click)="toggleFullscreen()" [matTooltip]="isFullscreen ? 'Quitter plein écran' : 'Plein écran'" aria-label="Plein écran">
           <mat-icon>{{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}</mat-icon>
         </button>
-        <button class="fh-btn fh-btn-home" (click)="goToHome()" matTooltip="Retour à l'accueil">
+        <button class="fh-btn fh-btn-home" (click)="goToHome()" matTooltip="Retour à l'accueil" aria-label="Accueil">
           <mat-icon>home</mat-icon>
         </button>
-        <button class="fh-btn fh-btn-logout" (click)="logout()" matTooltip="Se déconnecter">
+        <button class="fh-btn fh-btn-logout" (click)="logout()" matTooltip="Se déconnecter" aria-label="Se déconnecter">
           <mat-icon>logout</mat-icon>
         </button>
       </div>
@@ -224,27 +228,33 @@
         </div>
       </div>
 
-      <!-- Boutons de pointage (grands, hors de la card) -->
-      <div class="pointage-grid" [class.closed]="isAfterClosingTime()">
-        <button *ngFor="let p of pointageTypes" class="pg-btn"
-          [class.pg-disabled]="isButtonDisabled(p.type) || isAfterClosingTime()"
-          [style.--pg-color]="p.color"
-          [style.--pg-gradient]="p.gradient"
-          (click)="marquerPointage(p)"
-          [disabled]="showSuccessAnimation || isButtonDisabled(p.type) || isAfterClosingTime()">
-          <div class="pg-icon-wrap">
-            <mat-icon>{{ p.icon }}</mat-icon>
-          </div>
-          <span class="pg-label">{{ p.label }}</span>
-          <mat-icon class="pg-lock" *ngIf="isButtonDisabled(p.type) || isAfterClosingTime()">lock</mat-icon>
+      <!-- Bottom action sheet (sticky sur mobile) -->
+      <div class="action-sheet" [class.closed]="isAfterClosingTime()">
+        <span class="sheet-handle" aria-hidden="true"></span>
+        <div class="sheet-label">Choisissez votre action</div>
+
+        <div class="pointage-grid">
+          <button *ngFor="let p of pointageTypes" class="pg-btn"
+            [class.pg-disabled]="isButtonDisabled(p.type) || isAfterClosingTime()"
+            [style.--pg-color]="p.color"
+            [style.--pg-gradient]="p.gradient"
+            (click)="marquerPointage(p)"
+            [disabled]="showSuccessAnimation || isButtonDisabled(p.type) || isAfterClosingTime()"
+            [attr.aria-label]="p.label">
+            <div class="pg-icon-wrap">
+              <mat-icon>{{ p.icon }}</mat-icon>
+            </div>
+            <span class="pg-label">{{ p.label }}</span>
+            <mat-icon class="pg-lock" *ngIf="isButtonDisabled(p.type) || isAfterClosingTime()">lock</mat-icon>
+          </button>
+        </div>
+
+        <!-- Bouton retour -->
+        <button class="btn-retour" (click)="resetScanner()" [disabled]="showSuccessAnimation">
+          <mat-icon>arrow_back</mat-icon>
+          <span>Retour au scanner</span>
         </button>
       </div>
-
-      <!-- Bouton retour -->
-      <button class="btn-retour" (click)="resetScanner()" [disabled]="showSuccessAnimation">
-        <mat-icon>arrow_back</mat-icon>
-        <span>Retour au scanner</span>
-      </button>
     </div>
   </div>
 </div>

@@ -61,7 +61,7 @@ export const APP_ROUTES: Routes = [
     component: StockLayoutComponent,
     loadChildren: () =>
       import('./stock/stock.routes').then((m) => m.STOCK_ROUTES),
-    canActivate: [AdminGuard], // 🔒 Réservé aux admin/super-admin
+    canActivate: [AuthGuard], // 🚨 protège la page
   },
   {
     path: 'notfound',

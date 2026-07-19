@@ -5,480 +5,168 @@
     <div class="header-left">
       <div class="icon-wrapper">
         <div class="icon-circle">
-          <mat-icon>{{ getPageIcon() }}</mat-icon>
+          <mat-icon>history</mat-icon>
         </div>
       </div>
       <div class="header-text">
-        <h1>{{ getPageTitle() }}</h1>
-        <p class="subtitle">{{ getPageSubtitle() }}</p>
+        <h1>Historique des Paiements</h1>
+        <p class="subtitle">Suivi des paiements traités et payés</p>
       </div>
     </div>
     <div class="header-actions">
-      <button mat-stroked-button (click)="loadDemandes()" class="btn-refresh">
+      <button mat-stroked-button (click)="loadDemandes()" class="btn-refresh" matTooltip="Actualiser">
         <mat-icon>refresh</mat-icon>
       </button>
-      <button mat-raised-button color="accent" (click)="exportData()" class="btn-export">
-        <mat-icon>file_download</mat-icon>
-        <span>Exporter</span>
+    </div>
+  </div>
+
+  <!-- FILTRES -->
+  <div class="filters-card">
+    <div class="periode-presets">
+      <button *ngFor="let p of periodes" type="button" class="periode-btn"
+        [class.active]="periode === p.key" (click)="setPeriode(p.key)">
+        <mat-icon>{{ p.icon }}</mat-icon>
+        <span>{{ p.label }}</span>
       </button>
     </div>
-  </div>
 
-  <!-- MESSAGE ERREUR -->
-  <div class="error-banner" *ngIf="message && demandes.length === 0 && filteredDemandes.length === 0">
-    <mat-icon>error_outline</mat-icon>
-    <span>{{ message }}</span>
-  </div>
-
-  <!-- LOADING INITIAL -->
-  <ng-container *ngIf="isLoading && isFirstLoad">
-    <div class="skeleton-stats">
-      <div class="skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
-    </div>
-    <div class="skeleton-table">
-      <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]"></div>
-    </div>
-  </ng-container>
-
-  <!-- CONTENU PRINCIPAL -->
-  <ng-container *ngIf="!isFirstLoad || !isLoading">
-
-    <!-- STATISTIQUES -->
-    <div class="stats-grid">
-      <div class="stat-card total">
-        <div class="stat-icon-wrapper">
-          <mat-icon>check_circle</mat-icon>
-        </div>
-        <div class="stat-content">
-          <span class="stat-value">{{ stats.total }}</span>
-          <span class="stat-label">Demandes</span>
-        </div>
-      </div>
-
-      <div class="stat-card montant">
-        <div class="stat-icon-wrapper">
-          <mat-icon>account_balance_wallet</mat-icon>
-        </div>
-        <div class="stat-content">
-          <span class="stat-value">{{ formatMontant(stats.montantTotal) }}</span>
-          <span class="stat-label">Montant Total</span>
-        </div>
-      </div>
-
-      <div class="stat-card paye">
-        <div class="stat-icon-wrapper">
-          <mat-icon>payments</mat-icon>
-        </div>
-        <div class="stat-content">
-          <span class="stat-value">{{ formatMontant(stats.montantPaye) }}</span>
-          <span class="stat-label">Total Paye</span>
-        </div>
-      </div>
-
-      <div class="stat-card fichiers">
-        <div class="stat-icon-wrapper">
-          <mat-icon>folder_open</mat-icon>
-        </div>
-        <div class="stat-content">
-          <span class="stat-value">{{ stats.nombreFichiers }}</span>
-          <span class="stat-label">Pieces Jointes</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- FILTRES -->
-    <div class="filters-card">
-      <div class="search-row">
-        <div class="search-box">
-          <mat-icon>search</mat-icon>
-          <input type="text" [(ngModel)]="searchText" (input)="applyFilters()"
-            placeholder="Rechercher par reference, description, demandeur..." />
-          <button *ngIf="searchText" class="clear-search" (click)="searchText = ''; applyFilters()">
-            <mat-icon>close</mat-icon>
-          </button>
-        </div>
-      </div>
-
-      <div class="filters-row">
-        <div class="filter-item">
-          <label><mat-icon>category</mat-icon> Type</label>
-          <select [(ngModel)]="selectedType" (change)="applyFilters()">
-            <option value="all">Tous les types</option>
-            <option *ngFor="let type of uniqueTypes" [value]="type">{{ getTypeLabel(type) }}</option>
-          </select>
-        </div>
-
-        <div class="filter-item">
-          <label><mat-icon>event</mat-icon> Periode</label>
-          <select [(ngModel)]="selectedPeriod" (change)="applyFilters()">
-            <option value="all">Toutes</option>
-            <option value="today">Aujourd'hui</option>
-            <option value="week">7 derniers jours</option>
-            <option value="month">30 derniers jours</option>
-            <option value="year">Cette annee</option>
-          </select>
-        </div>
-
-        <div class="filter-item">
-          <label><mat-icon>date_range</mat-icon> Du</label>
-          <input type="date" [(ngModel)]="dateDebut" (change)="applyFilters()" />
-        </div>
-
-        <div class="filter-item">
-          <label><mat-icon>date_range</mat-icon> Au</label>
-          <input type="date" [(ngModel)]="dateFin" (change)="applyFilters()" />
-        </div>
-
-        <button class="btn-clear-filters" (click)="clearFilters()">
-          <mat-icon>filter_alt_off</mat-icon>
-          <span>Reinitialiser</span>
+    <div class="search-row">
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+        <input type="text" [(ngModel)]="searchText" (input)="applyFilter()"
+          placeholder="Rechercher par référence, description, demandeur..." />
+        <button *ngIf="searchText" class="clear-search" (click)="searchText = ''; applyFilter()">
+          <mat-icon>close</mat-icon>
         </button>
       </div>
     </div>
 
-    <!-- ONGLETS -->
-    <div class="tabs-card">
-      <mat-tab-group [(selectedIndex)]="selectedTabIndex" animationDuration="200ms">
+    <div class="filters-row">
+      <div class="filter-item">
+        <label><mat-icon>date_range</mat-icon> Du</label>
+        <input type="date" [(ngModel)]="dateDebut" (change)="onDateInputChange()" />
+      </div>
 
-        <!-- ONGLET HISTORIQUE (Paye) -->
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <mat-icon>history</mat-icon>
-            <span>Historique</span>
-            <span class="tab-badge">{{ historiqueDataSource.data.length }}</span>
-          </ng-template>
+      <div class="filter-item">
+        <label><mat-icon>date_range</mat-icon> Au</label>
+        <input type="date" [(ngModel)]="dateFin" (change)="onDateInputChange()" />
+      </div>
+    </div>
+  </div>
 
-          <div class="tab-content">
-            <div class="table-wrapper" *ngIf="historiqueDataSource.data.length > 0">
-              <table mat-table [dataSource]="historiqueDataSource" class="data-table">
-
-                <!-- Reference -->
-                <ng-container matColumnDef="reference">
-                  <th mat-header-cell *matHeaderCellDef>Reference</th>
-                  <td mat-cell *matCellDef="let row">
-                    <div class="ref-badge clickable" (click)="openTransactionSheet(row)">
-                      <mat-icon>receipt_long</mat-icon>
-                      {{ row.reference || 'N/A' }}
-                    </div>
-                  </td>
-                </ng-container>
-
-                <!-- Description -->
-                <ng-container matColumnDef="description">
-                  <th mat-header-cell *matHeaderCellDef>Description</th>
-                  <td mat-cell *matCellDef="let row">
-                    <span class="description-text">{{ row.description || 'Sans description' }}</span>
-                    <div class="date-cell">
-                      <mat-icon>schedule</mat-icon>
-                      {{ formatDate(row.created_at) }}
-                    </div>
-                  </td>
-                </ng-container>
-
-                <!-- Montant -->
-                <ng-container matColumnDef="montant">
-                  <th mat-header-cell *matHeaderCellDef>Montant</th>
-                  <td mat-cell *matCellDef="let row">
-                    <span class="montant-cell">{{ formatMontant(row.montant) }}</span>
-                  </td>
-                </ng-container>
-
-                <!-- Status -->
-                <ng-container matColumnDef="status">
-                  <th mat-header-cell *matHeaderCellDef>Statut</th>
-                  <td mat-cell *matCellDef="let row">
-                    <span class="status-chip status-confirmed">
-                      <mat-icon class="status-icon">check_circle</mat-icon>
-                      Paye
-                    </span>
-                  </td>
-                </ng-container>
-
-                <!-- Initiateur -->
-                <ng-container matColumnDef="created_init">
-                  <th mat-header-cell *matHeaderCellDef>Initiateur</th>
-                  <td mat-cell *matCellDef="let row">
-                    <div class="user-cell">
-                      <div class="user-avatar">{{ (row.createdBy?.name || 'N')[0] }}</div>
-                      <span>{{ row.createdBy?.name || 'N/A' }}</span>
-                    </div>
-                  </td>
-                </ng-container>
-
-                <!-- Modification -->
-                <ng-container matColumnDef="updated_by">
-                  <th mat-header-cell *matHeaderCellDef>Modification</th>
-                  <td mat-cell *matCellDef="let row">
-                    <div class="user-cell" *ngIf="row.updatedBy?.name">
-                      <div class="user-avatar updated">{{ (row.updatedBy?.name || 'N')[0] }}</div>
-                      <span>{{ row.updatedBy?.name }}</span>
-                    </div>
-                    <span class="no-data" *ngIf="!row.updatedBy?.name">-</span>
-                  </td>
-                </ng-container>
-
-                <!-- Actions -->
-                <ng-container matColumnDef="actions">
-                  <th mat-header-cell *matHeaderCellDef>Actions</th>
-                  <td mat-cell *matCellDef="let row">
-                    <button mat-raised-button color="primary" [matMenuTriggerFor]="menuHistorique" class="btn-actions-menu">
-                      <mat-icon>more_vert</mat-icon>
-                      Actions
-                    </button>
-                    <mat-menu #menuHistorique="matMenu" class="actions-menu">
-                      <!-- Statut en haut -->
-                      <div class="menu-status-header status-paye">
-                        <mat-icon>check_circle</mat-icon>
-                        <span>Paye</span>
-                      </div>
-                      <mat-divider></mat-divider>
-                      <!-- Options de fiches -->
-                      <button mat-menu-item (click)="openTransactionSheet(row)">
-                        <mat-icon class="icon-primary">receipt_long</mat-icon>
-                        <span>Fiche detaillee</span>
-                      </button>
-                      <button mat-menu-item (click)="openFicheTransaction(row)">
-                        <mat-icon class="icon-warning">description</mat-icon>
-                        <span>Recu de transaction</span>
-                      </button>
-                      <mat-divider></mat-divider>
-                      <button mat-menu-item (click)="viewDetails(row)">
-                        <mat-icon>visibility</mat-icon>
-                        <span>Voir details</span>
-                      </button>
-                    </mat-menu>
-                  </td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-              </table>
-
-              <mat-paginator #historiquePaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]"
-                showFirstLastButtons></mat-paginator>
-            </div>
-
-            <!-- Empty state -->
-            <div class="empty-state" *ngIf="historiqueDataSource.data.length === 0">
-              <mat-icon>inbox</mat-icon>
-              <h3>Aucun paiement dans l'historique</h3>
-              <p>Les paiements valides apparaitront ici</p>
-            </div>
-          </div>
-        </mat-tab>
-
-        <!-- ONGLET PAIEMENTS EN COURS -->
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <mat-icon>pending_actions</mat-icon>
-            <span>Paiements en cours</span>
-            <span class="tab-badge warning">{{ paiementsDataSource.data.length }}</span>
-          </ng-template>
-
-          <div class="tab-content">
-            <div class="table-wrapper" *ngIf="paiementsDataSource.data.length > 0">
-              <table mat-table [dataSource]="paiementsDataSource" class="data-table">
-
-                <!-- Reference -->
-                <ng-container matColumnDef="reference">
-                  <th mat-header-cell *matHeaderCellDef>Reference</th>
-                  <td mat-cell *matCellDef="let row">
-                    <div class="ref-badge">
-                      <mat-icon>receipt_long</mat-icon>
-                      {{ row.reference || 'N/A' }}
-                    </div>
-                  </td>
-                </ng-container>
-
-                <!-- Description -->
-                <ng-container matColumnDef="description">
-                  <th mat-header-cell *matHeaderCellDef>Description</th>
-                  <td mat-cell *matCellDef="let row">
-                    <span class="description-text">{{ row.description || 'Sans description' }}</span>
-                    <div class="date-cell">
-                      <mat-icon>schedule</mat-icon>
-                      {{ formatDate(row.created_at) }}
-                    </div>
-                  </td>
-                </ng-container>
-
-                <!-- Montant -->
-                <ng-container matColumnDef="montant">
-                  <th mat-header-cell *matHeaderCellDef>Montant</th>
-                  <td mat-cell *matCellDef="let row">
-                    <span class="montant-cell">{{ formatMontant(row.montant) }}</span>
-                  </td>
-                </ng-container>
-
-                <!-- Status -->
-                <ng-container matColumnDef="status">
-                  <th mat-header-cell *matHeaderCellDef>Statut</th>
-                  <td mat-cell *matCellDef="let row">
-                    <span class="status-chip" [ngClass]="{
-                      'status-pending': row.status === 0,
-                      'status-validated': row.status === 1,
-                      'status-approved': row.status === 2
-                    }">
-                      <mat-icon class="status-icon">{{
-                        row.status === 0 ? 'hourglass_empty' :
-                        row.status === 1 ? 'engineering' : 'verified_user'
-                      }}</mat-icon>
-                      {{ row.status === 0 ? 'G. Controle' :
-                         row.status === 1 ? 'D. Technique' : 'DG/DGA' }}
-                    </span>
-                  </td>
-                </ng-container>
-
-                <!-- Initiateur -->
-                <ng-container matColumnDef="created_init">
-                  <th mat-header-cell *matHeaderCellDef>Initiateur</th>
-                  <td mat-cell *matCellDef="let row">
-                    <div class="user-cell">
-                      <div class="user-avatar">{{ (row.createdBy?.name || 'N')[0] }}</div>
-                      <span>{{ row.createdBy?.name || 'N/A' }}</span>
-                    </div>
-                  </td>
-                </ng-container>
-
-                <!-- Modification -->
-                <ng-container matColumnDef="updated_by">
-                  <th mat-header-cell *matHeaderCellDef>Modification</th>
-                  <td mat-cell *matCellDef="let row">
-                    <div class="user-cell" *ngIf="row.updatedBy?.name">
-                      <div class="user-avatar updated">{{ (row.updatedBy?.name || 'N')[0] }}</div>
-                      <span>{{ row.updatedBy?.name }}</span>
-                    </div>
-                    <span class="no-data" *ngIf="!row.updatedBy?.name">-</span>
-                  </td>
-                </ng-container>
-
-                <!-- Actions -->
-                <ng-container matColumnDef="actions">
-                  <th mat-header-cell *matHeaderCellDef>Actions</th>
-                  <td mat-cell *matCellDef="let row">
-                    <button mat-raised-button [matMenuTriggerFor]="menuPaiement"
-                      [color]="canAcceptDemande(row) ? 'primary' : 'basic'" class="btn-actions-menu">
-                      <mat-icon>more_vert</mat-icon>
-                      Actions
-                    </button>
-                    <mat-menu #menuPaiement="matMenu" class="actions-menu">
-                      <!-- Statut en attente -->
-                      <div class="menu-status-header" [ngClass]="{
-                        'status-pending': row.status === 0,
-                        'status-validated': row.status === 1,
-                        'status-approved': row.status === 2
-                      }">
-                        <mat-icon>{{
-                          row.status === 0 ? 'hourglass_empty' :
-                          row.status === 1 ? 'engineering' : 'verified_user'
-                        }}</mat-icon>
-                        <span>{{ row.status === 0 ? 'En attente G. Controle' :
-                           row.status === 1 ? 'En attente D. Technique' : 'En attente DG/DGA' }}</span>
-                      </div>
-                      <mat-divider></mat-divider>
-                      <!-- Bouton Valider si autorise -->
-                      <button mat-menu-item *ngIf="canAcceptDemande(row)" (click)="accepterDemande(row)" class="menu-item-validate">
-                        <mat-icon class="icon-success">check_circle</mat-icon>
-                        <span>{{ getNextStatusLabel(row) }}</span>
-                      </button>
-                      <!-- Info si non autorise -->
-                      <div mat-menu-item *ngIf="!canAcceptDemande(row)" class="menu-item-info" disabled>
-                        <mat-icon class="icon-muted">info</mat-icon>
-                        <span>{{ getStatusLabel(row) }}</span>
-                      </div>
-                      <mat-divider></mat-divider>
-                      <!-- Fiches disponibles -->
-                      <button mat-menu-item (click)="openFicheTransaction(row)">
-                        <mat-icon class="icon-warning">description</mat-icon>
-                        <span>Fiche de transaction</span>
-                      </button>
-                      <button mat-menu-item (click)="viewDetails(row)">
-                        <mat-icon>visibility</mat-icon>
-                        <span>Voir details</span>
-                      </button>
-                    </mat-menu>
-                  </td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-              </table>
-
-              <mat-paginator #paiementsPaginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]"
-                showFirstLastButtons></mat-paginator>
-            </div>
-
-            <!-- Empty state -->
-            <div class="empty-state" *ngIf="paiementsDataSource.data.length === 0">
-              <mat-icon>check_circle</mat-icon>
-              <h3>Aucun paiement en attente</h3>
-              <p>Tous les paiements ont ete traites</p>
-            </div>
-          </div>
-        </mat-tab>
-
-      </mat-tab-group>
+  <!-- TABLEAU -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">
+        <mat-icon>history</mat-icon>
+        <span>Historique des paiements</span>
+        <span class="count-badge">{{ dataSource.data.length }}</span>
+      </div>
     </div>
 
-  </ng-container>
+    <!-- Spinner unique -->
+    <div class="table-loading" *ngIf="isLoading">
+      <div class="loading-spinner"></div>
+      <span>Chargement des paiements...</span>
+    </div>
 
-  <!-- FILE VIEWER OVERLAY -->
-  <div class="viewer-overlay" *ngIf="viewingFile" (click)="closeViewer()">
-    <div class="viewer-modal" (click)="$event.stopPropagation()">
-      <div class="viewer-header">
-        <div class="viewer-title">
-          <mat-icon>{{ getFileIcon(viewingFile) }}</mat-icon>
-          <div>
-            <h3>{{ viewingFile.file_name || viewingFile.original_name }}</h3>
-            <span *ngIf="viewingDemande">Fichier {{ getCurrentFileIndex() }} / {{ getTotalFiles() }}</span>
-          </div>
-        </div>
-        <div class="viewer-controls">
-          <button mat-icon-button (click)="prevFile()" [disabled]="getCurrentFileIndex() <= 1"
-            *ngIf="getTotalFiles() > 1">
-            <mat-icon>chevron_left</mat-icon>
-          </button>
-          <button mat-icon-button (click)="nextFile()" [disabled]="getCurrentFileIndex() >= getTotalFiles()"
-            *ngIf="getTotalFiles() > 1">
-            <mat-icon>chevron_right</mat-icon>
-          </button>
-          <a mat-icon-button [href]="viewingFile.path" target="_blank"><mat-icon>open_in_new</mat-icon></a>
-          <a mat-icon-button [href]="viewingFile.path" download><mat-icon>download</mat-icon></a>
-          <button mat-icon-button (click)="closeViewer()"><mat-icon>close</mat-icon></button>
-        </div>
+    <ng-container *ngIf="!isLoading && dataSource.data.length > 0">
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="dataSource" class="data-table">
+
+          <ng-container matColumnDef="reference">
+            <th mat-header-cell *matHeaderCellDef>Référence</th>
+            <td mat-cell *matCellDef="let row">
+              <div class="ref-badge clickable" (click)="openTransactionSheet(row)">
+                <mat-icon>receipt_long</mat-icon>
+                {{ row.reference || 'N/A' }}
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="description-text" [matTooltip]="row.description">{{ row.description || 'Sans description' }}</span>
+              <div class="date-cell">
+                <mat-icon>schedule</mat-icon>
+                {{ formatDate(row.created_at) }}
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="type-pill" [ngClass]="'type-' + (getRowType(row) || 'autre').toLowerCase()">
+                <mat-icon>{{ getTypeIcon(getRowType(row)) }}</mat-icon>
+                {{ getTypeLabel(getRowType(row)) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="montant">
+            <th mat-header-cell *matHeaderCellDef>Montant</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="montant-cell">{{ formatMontant(getMontant(row)) }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="date_paiement">
+            <th mat-header-cell *matHeaderCellDef>Date Paiement</th>
+            <td mat-cell *matCellDef="let row">
+              <div class="payment-date-cell">
+                <mat-icon>event_available</mat-icon>
+                {{ getPaymentDate(row) }}
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let row">
+              <button mat-stroked-button [matMenuTriggerFor]="menu"
+                class="btn-status-action action-btn-green">
+                <mat-icon>check_circle</mat-icon>
+                <span>Payé</span>
+              </button>
+              <mat-menu #menu="matMenu" class="actions-menu">
+                <div class="menu-status-header status-paye">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Payé</span>
+                </div>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="openTransactionSheet(row)">
+                  <mat-icon class="icon-primary">receipt_long</mat-icon>
+                  <span>Fiche détaillée</span>
+                </button>
+                <button mat-menu-item (click)="openFicheTransaction(row)">
+                  <mat-icon class="icon-warning">description</mat-icon>
+                  <span>Reçu de transaction</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="viewDetails(row)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>Voir détails</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
       </div>
 
-      <div class="viewer-body">
-        <iframe
-          *ngIf="(viewingFile.mime_type?.includes('pdf') || viewingFile.file_type?.includes('pdf')) && !iframeError"
-          [src]="viewingFileUrl" class="pdf-frame" (error)="handleIframeError()"></iframe>
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    </ng-container>
 
-        <img *ngIf="viewingFile.mime_type?.includes('image') || viewingFile.file_type?.includes('image')"
-          [src]="viewingFileUrl" class="image-preview" (error)="handleImageError($event)" />
-
-        <div class="fallback-preview"
-          *ngIf="iframeError || (!viewingFile.mime_type?.includes('pdf') && !viewingFile.mime_type?.includes('image') && !viewingFile.file_type?.includes('pdf') && !viewingFile.file_type?.includes('image'))">
-          <mat-icon>{{ getFileIcon(viewingFile) }}</mat-icon>
-          <p>Apercu non disponible</p>
-          <div class="fallback-actions">
-            <a [href]="viewingFile.path" target="_blank" mat-raised-button color="primary">
-              <mat-icon>open_in_new</mat-icon> Ouvrir
-            </a>
-            <a [href]="viewingFile.path" download mat-raised-button>
-              <mat-icon>download</mat-icon> Telecharger
-            </a>
-          </div>
-        </div>
+    <div class="empty-state" *ngIf="!isLoading && dataSource.data.length === 0">
+      <div class="empty-illustration">
+        <mat-icon>inbox</mat-icon>
       </div>
-
-      <div class="viewer-footer" *ngIf="viewingDemande?.files && viewingDemande.files.length > 1">
-        <div class="files-strip">
-          <div *ngFor="let f of viewingDemande.files" class="file-thumb" [class.active]="f === viewingFile"
-            (click)="viewFile(f)">
-            <mat-icon>{{ getFileIcon(f) }}</mat-icon>
-          </div>
-        </div>
-      </div>
+      <h3>Aucun paiement dans l'historique</h3>
+      <p>{{ message || 'Ajustez la période pour voir les paiements enregistrés' }}</p>
     </div>
   </div>
 

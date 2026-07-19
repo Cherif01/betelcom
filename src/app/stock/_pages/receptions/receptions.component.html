@@ -1,0 +1,303 @@
+<div class="receptions-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Réceptions</h1>
+      <p class="page-subtitle">Gérer les réceptions de marchandises</p>
+    </div>
+    <button class="btn-primary" (click)="openForm()" [disabled]="loading">
+      <mat-icon>add</mat-icon>
+      <span>Nouvelle réception</span>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-section">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="text"
+        placeholder="Rechercher une réception..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+      />
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Receptions Table -->
+  <div class="table-container" *ngIf="!loading">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Bon de commande</th>
+          <th>Dépôt</th>
+          <th>Date</th>
+          <th>Montant total</th>
+          <th class="actions-column">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let reception of filteredReceptions">
+          <td><strong>{{ reception.reference }}</strong></td>
+          <td>{{ reception.achat.reference }}</td>
+          <td>{{ reception.depot.name }}</td>
+          <td>{{ reception.date_reception | date: 'dd/MM/yyyy' }}</td>
+          <td><strong>{{ reception.total | number: '1.2-2' }} FCFA</strong></td>
+          <td class="actions-column">
+            <button class="btn-icon" (click)="viewDetails(reception)" title="Voir les détails">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button class="btn-icon btn-danger" (click)="deleteReception(reception)" title="Supprimer">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredReceptions.length === 0">
+          <td colspan="6" class="no-data">
+            <mat-icon>inbox</mat-icon>
+            <p>Aucune réception trouvée</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Form Modal -->
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="modal-content modal-xlarge" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Nouvelle réception</h2>
+        <button class="btn-close" (click)="closeForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form [formGroup]="receptionForm" (ngSubmit)="saveReception()">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="achat_id">Bon de commande <span class="required">*</span></label>
+              <select
+                id="achat_id"
+                formControlName="achat_id"
+                (change)="onAchatChange()"
+                [class.error]="receptionForm.get('achat_id')?.invalid && receptionForm.get('achat_id')?.touched"
+              >
+                <option value="">Sélectionner une commande</option>
+                <option *ngFor="let achat of achats" [value]="achat.id">
+                  {{ achat.reference }} - {{ achat.fournisseur.name }}
+                </option>
+              </select>
+              <span class="error-message" *ngIf="receptionForm.get('achat_id')?.invalid && receptionForm.get('achat_id')?.touched">
+                Le bon de commande est obligatoire
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="depot_id">Dépôt <span class="required">*</span></label>
+              <select
+                id="depot_id"
+                formControlName="depot_id"
+                [class.error]="receptionForm.get('depot_id')?.invalid && receptionForm.get('depot_id')?.touched"
+              >
+                <option value="">Sélectionner un dépôt</option>
+                <option *ngFor="let depot of depots" [value]="depot.id">
+                  {{ depot.name }} - {{ depot.localisation }}
+                </option>
+              </select>
+              <span class="error-message" *ngIf="receptionForm.get('depot_id')?.invalid && receptionForm.get('depot_id')?.touched">
+                Le dépôt est obligatoire
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label for="date_reception">Date <span class="required">*</span></label>
+              <input
+                type="date"
+                id="date_reception"
+                formControlName="date_reception"
+                [class.error]="receptionForm.get('date_reception')?.invalid && receptionForm.get('date_reception')?.touched"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea
+              id="notes"
+              formControlName="notes"
+              placeholder="Notes ou commentaires..."
+              rows="2"
+            ></textarea>
+          </div>
+
+          <!-- Details Section -->
+          <div class="details-section" *ngIf="selectedAchatDetails.length > 0 || details.length > 0">
+            <div class="section-header">
+              <h3>Articles à réceptionner</h3>
+            </div>
+
+            <div class="details-table-container" formArrayName="details">
+              <table class="details-table">
+                <thead>
+                  <tr>
+                    <th style="width: 25%">Produit</th>
+                    <th style="width: 12%">Qté commandée</th>
+                    <th style="width: 12%">Qté restante</th>
+                    <th style="width: 12%">Qté reçue</th>
+                    <th style="width: 12%">Prix unitaire</th>
+                    <th style="width: 10%">Unité</th>
+                    <th style="width: 12%">Total</th>
+                    <th style="width: 5%"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let detail of details.controls; let i = index" [formGroupName]="i">
+                    <td>
+                      <div class="product-info">
+                        <strong>{{ getProductName(detail.get('product_id')?.value) }}</strong>
+                        <small class="text-muted">{{ getProductReference(detail.get('product_id')?.value) }}</small>
+                      </div>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge badge-info">{{ getQuantiteCommandee(i) }}</span>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge badge-warning">{{ getQuantiteRestante(i) }}</span>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        formControlName="quantite"
+                        placeholder="Qté reçue"
+                        min="0"
+                        [max]="getQuantiteRestante(i)"
+                        [class.error]="detail.get('quantite')?.invalid && detail.get('quantite')?.touched"
+                        class="input-qte"
+                      />
+                    </td>
+                    <td class="text-right">
+                      <span>{{ detail.get('prix_unitaire')?.value | number: '1.2-2' }}</span>
+                    </td>
+                    <td class="text-center">
+                      <span>{{ detail.get('unite')?.value }}</span>
+                    </td>
+                    <td class="text-right">
+                      <strong>{{ calculateDetailTotal(detail) | number: '1.2-2' }}</strong>
+                    </td>
+                    <td>
+                      <button type="button" class="btn-icon btn-danger" (click)="removeDetailLine(i)" title="Retirer de la réception">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr *ngIf="details.length === 0 && selectedAchatDetails.length > 0">
+                    <td colspan="8" class="no-data">
+                      <mat-icon>check_circle</mat-icon>
+                      <p>Tous les articles de cette commande ont été réceptionnés</p>
+                    </td>
+                  </tr>
+                  <tr *ngIf="details.length === 0 && selectedAchatDetails.length === 0">
+                    <td colspan="8" class="no-data">
+                      <mat-icon>info</mat-icon>
+                      <p>Sélectionnez un bon de commande pour voir les articles</p>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot *ngIf="details.length > 0">
+                  <tr>
+                    <td colspan="6" class="text-right"><strong>Total réception:</strong></td>
+                    <td colspan="2"><strong>{{ calculateTotal() | number: '1.2-2' }} FCFA</strong></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeForm()" [disabled]="loading">
+            Annuler
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="receptionForm.invalid || details.length === 0 || loading">
+            <span *ngIf="!loading">Enregistrer</span>
+            <span *ngIf="loading">Enregistrement...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div class="modal-overlay" *ngIf="showDetails" (click)="closeDetails()">
+    <div class="modal-content modal-large" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Détails de la réception {{ selectedReception?.reference }}</h2>
+        <button class="btn-close" (click)="closeDetails()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body" *ngIf="selectedReception">
+        <div class="details-info">
+          <div class="info-row">
+            <span class="label">Bon de commande:</span>
+            <span class="value">{{ selectedReception.achat.reference }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Dépôt:</span>
+            <span class="value">{{ selectedReception.depot.name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Date:</span>
+            <span class="value">{{ selectedReception.date_reception | date: 'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="info-row" *ngIf="selectedReception.notes">
+            <span class="label">Notes:</span>
+            <span class="value">{{ selectedReception.notes }}</span>
+          </div>
+        </div>
+
+        <h3 class="section-title">Articles réceptionnés</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Quantité</th>
+              <th>Prix unitaire</th>
+              <th>Unité</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let detail of selectedReception.details">
+              <td>{{ detail.product?.name }}</td>
+              <td>{{ detail.quantite }}</td>
+              <td>{{ detail.prix_unitaire | number: '1.2-2' }}</td>
+              <td>{{ detail.unite }}</td>
+              <td><strong>{{ (detail.quantite * detail.prix_unitaire) | number: '1.2-2' }} FCFA</strong></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-right"><strong>Total:</strong></td>
+              <td><strong>{{ selectedReception.total | number: '1.2-2' }} FCFA</strong></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" (click)="closeDetails()">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

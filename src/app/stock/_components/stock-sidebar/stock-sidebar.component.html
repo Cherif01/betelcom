@@ -1,5 +1,16 @@
 <aside class="stock-sidebar" [class.open]="isOpen">
   <div class="sidebar-content">
+    <!-- Service Banner -->
+    <div *ngIf="category" class="category-banner">
+      <div class="banner-icon">
+        <mat-icon>{{ category.palette.icon }}</mat-icon>
+      </div>
+      <div class="banner-text">
+        <span class="banner-label">Service actif</span>
+        <span class="banner-name">{{ category.libelle }}</span>
+      </div>
+    </div>
+
     <!-- Profile Section -->
     <div class="sidebar-profile">
       <div class="profile-card">
@@ -26,6 +37,8 @@
                routerLinkActive="active"
                [routerLinkActiveOptions]="{ exact: item.exact || false }"
                class="nav-link"
+               [style.--module-color]="item.color"
+               [style.--module-color-rgb]="item.colorRgb"
                (click)="onMobileItemClick()">
               <mat-icon>{{ item.icon }}</mat-icon>
               <span>{{ item.label }}</span>
@@ -34,14 +47,16 @@
         </ul>
       </div>
 
-      <!-- Menu Gestion -->
+      <!-- Menu Configuration -->
       <div class="nav-section">
-        <span class="section-title">Gestion</span>
+        <span class="section-title">Configuration</span>
         <ul class="nav-list">
-          <li *ngFor="let item of stockMenuItems">
+          <li *ngFor="let item of configMenuItems">
             <a [routerLink]="item.route"
                routerLinkActive="active"
                class="nav-link"
+               [style.--module-color]="item.color"
+               [style.--module-color-rgb]="item.colorRgb"
                (click)="onMobileItemClick()">
               <mat-icon>{{ item.icon }}</mat-icon>
               <span>{{ item.label }}</span>
@@ -51,14 +66,34 @@
         </ul>
       </div>
 
-      <!-- Menu Suivi -->
+      <!-- Menu Gestion de Stock -->
       <div class="nav-section">
-        <span class="section-title">Suivi</span>
+        <span class="section-title">Opérations</span>
         <ul class="nav-list">
-          <li *ngFor="let item of suiviMenuItems">
+          <li *ngFor="let item of stockMenuItems">
             <a [routerLink]="item.route"
                routerLinkActive="active"
                class="nav-link"
+               [style.--module-color]="item.color"
+               [style.--module-color-rgb]="item.colorRgb"
+               (click)="onMobileItemClick()">
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Menu Paramètres -->
+      <div class="nav-section">
+        <span class="section-title">Système</span>
+        <ul class="nav-list">
+          <li *ngFor="let item of settingsMenuItems">
+            <a [routerLink]="item.route"
+               routerLinkActive="active"
+               class="nav-link"
+               [style.--module-color]="item.color"
+               [style.--module-color-rgb]="item.colorRgb"
                (click)="onMobileItemClick()">
               <mat-icon>{{ item.icon }}</mat-icon>
               <span>{{ item.label }}</span>
@@ -70,6 +105,10 @@
 
     <!-- Footer -->
     <div class="sidebar-footer">
+      <a routerLink="/stock/categories" class="back-link change-category-link">
+        <mat-icon>swap_horiz</mat-icon>
+        <span>Changer de service</span>
+      </a>
       <a routerLink="/apps" class="back-link">
         <mat-icon>arrow_back</mat-icon>
         <span>Retour aux applications</span>

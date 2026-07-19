@@ -5,6 +5,7 @@
     <div class="header-content">
       <mat-icon>request_quote</mat-icon>
       <h1 class="text-white">Bon de Réquisition</h1>
+      <span class="badge-count" *ngIf="isMultipleDemandes">{{ factures.length }} demandes</span>
     </div>
     <button class="close-btn" (click)="close()">
       <mat-icon>close</mat-icon>
@@ -13,252 +14,411 @@
 
   <!-- CONTENT -->
   <mat-dialog-content class="dialog-content">
-    <div id="requisition-section" class="bon-commande">
 
-      <!-- WATERMARK -->
-      <div class="watermark">GROUPE BETELCOM</div>
+    <!-- AFFICHAGE DE FACTURES SÉPARÉES (quand plusieurs demandes) -->
+    <ng-container *ngIf="isMultipleDemandes && factures.length > 0">
+      <div *ngFor="let facture of factures; let idx = index" class="facture-card" [id]="'facture-' + idx">
 
-      <!-- EN-TÊTE AVEC LOGO ET INFO -->
-      <div class="header-row">
-        <div class="company-block">
-          <img src="public/logo.png" alt="BETELCOM Logo" class="logo" />
-          <div class="company-details">
-            <h2>BETELCOM SARL</h2>
-            <p class="company-tagline">Système de Gestion Intégré</p>
-            <div class="company-contacts">
-              <p><mat-icon>phone</mat-icon> +224 620 xx xx xx</p>
-              <p><mat-icon>email</mat-icon> {{'contact@groupebetelcom.com'}}</p>
-            </div>
-            <p class="rccm">RCCM/GN.TCC.2023.P2.16052</p>
-          </div>
+        <!-- Séparateur entre factures -->
+        <div class="facture-separator" *ngIf="idx > 0">
+          <span class="separator-line"></span>
+          <span class="separator-text">Demande {{ idx + 1 }} / {{ factures.length }}</span>
+          <span class="separator-line"></span>
         </div>
 
-        <div class="order-block px-4">
-          <h1>BON DE RÉQUISITION</h1>
-          <div class="order-number">{{ data.reference || 'REQ-' + (data.id || '000') }}</div>
-          <div class="order-meta">
-            <div class="meta-item">
-              <span class="label">Date</span>
-              <span class="value">{{ data.created_at | date: 'dd/MM/yyyy' }}</span>
+        <div class="bon-commande">
+          <!-- WATERMARK -->
+          <div class="watermark">GROUPE BETELCOM</div>
+
+          <!-- EN-TÊTE -->
+          <div class="header-row">
+            <div class="company-block">
+              <img src="public/logo.png" alt="BETELCOM Logo" class="logo" />
+              <div class="company-details">
+                <h2>BETELCOM SARL</h2>
+                <p class="company-tagline">Système de Gestion Intégré</p>
+                <div class="company-contacts">
+                  <p><mat-icon>phone</mat-icon> +224 620 xx xx xx</p>
+                  <p><mat-icon>email</mat-icon> {{'contact@groupebetelcom.com'}}</p>
+                </div>
+                <p class="rccm">RCCM/GN.TCC.2023.P2.16052</p>
+              </div>
             </div>
-            <div class="meta-item">
-              <span class="label">Statut</span>
-              <span class="badge" [ngClass]="{
-                'badge-draft': data.status === 'draft',
-                'badge-approved': data.status === 'soumis' || data.status === 'approuve'
-              }">
-                {{ data.status === 'draft' ? 'Brouillon' : 'Approuvé' }}
-              </span>
+
+            <div class="order-block px-4">
+              <h1>BON DE RÉQUISITION</h1>
+              <div class="order-number">{{ facture.reference }}</div>
+              <div class="order-meta">
+                <div class="meta-item">
+                  <span class="label">Date</span>
+                  <span class="value">{{ facture.created_at | date: 'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="meta-item">
+                  <span class="label">Statut</span>
+                  <span class="badge badge-approved">Approuvé</span>
+                </div>
+              </div>
             </div>
           </div>
+
+          <!-- INFORMATIONS DEMANDE -->
+          <div class="info-grid">
+            <div class="info-card">
+              <div class="card-title">
+                <mat-icon>person</mat-icon>
+                Demandeur
+              </div>
+              <div class="card-content">
+                <strong>{{ facture.createdBy?.name || 'N/A' }}</strong>
+                <p *ngIf="facture.createdBy?.telephone">
+                  <mat-icon>phone</mat-icon> {{ facture.createdBy.telephone }}
+                </p>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="card-title">
+                <mat-icon>description</mat-icon>
+                Description
+              </div>
+              <div class="card-content">
+                <p>{{ facture.description }}</p>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="card-title">
+                <mat-icon>business</mat-icon>
+                Service
+              </div>
+              <div class="card-content">
+                <strong>{{ facture.createdBy?.service?.libelle || facture.createdBy?.service || 'N/A' }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABLEAU DES ARTICLES -->
+          <table class="products-table">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th class="col-designation">Désignation</th>
+                <th class="col-qty">Quantité</th>
+                <th class="col-total">Montant (GNF)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let item of facture.details; let i = index">
+                <tr>
+                  <td class="col-num">{{ i + 1 }}</td>
+                  <td class="col-designation">{{ item.designation }}</td>
+                  <td class="col-qty">{{ item.nombre || item.quantite || 1 }}</td>
+                  <td class="col-total">{{ fmt(item.prix_unitaire || item.montant || item.unit_price || 0) }}</td>
+                </tr>
+              </ng-container>
+            </tbody>
+            <tfoot>
+              <tr class="row-total">
+                <td colspan="3">TOTAL</td>
+                <td>{{ fmt(calculateFactureTotal(facture)) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- VALIDATIONS -->
+          <div class="validations-section" *ngIf="facture.evolutions && facture.evolutions.length > 0">
+            <div class="section-title">
+              <mat-icon>verified</mat-icon>
+              <span>Validations</span>
+            </div>
+            <table class="validations-table compact">
+              <thead>
+                <tr>
+                  <th class="col-name">Validateur</th>
+                  <th class="col-service">Service</th>
+                  <th class="col-date">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let evolution of facture.evolutions" class="validation-row"
+                  [class.row-approved]="evolution.status === 'accepter'">
+                  <td class="col-name">{{ evolution.user?.name || 'N/A' }}</td>
+                  <td class="col-service">{{ evolution.service?.libelle || '-' }}</td>
+                  <td class="col-date">{{ evolution.action_date || evolution.created_at }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
         </div>
       </div>
 
-      <!-- INFORMATIONS DEMANDE -->
-      <div class="info-grid">
-        <div class="info-card">
-          <div class="card-title">
-            <mat-icon>person</mat-icon>
-            Demandeur
-          </div>
-          <div class="card-content">
-            <strong>{{ data.createdBy?.name || data.demandeur || 'N/A' }}</strong>
-            <p *ngIf="data.createdBy?.telephone">
-              <mat-icon>phone</mat-icon> {{ data.createdBy.telephone }}
-            </p>
-          </div>
-        </div>
-
-        <div class="info-card">
-          <div class="card-title">
-            <mat-icon>description</mat-icon>
-            Description
-          </div>
-          <div class="card-content">
-            <p>{{ data.description || data.objet || 'Réquisition de matériel' }}</p>
-          </div>
-        </div>
-
-        <div class="info-card">
-          <div class="card-title">
-            <mat-icon>business</mat-icon>
-            Service
-          </div>
-          <div class="card-content">
-            <strong>{{ data.createdBy?.service?.libelle || data.createdBy?.service || 'N/A' }}</strong>
-          </div>
+      <!-- TOTAL GLOBAL -->
+      <div class="global-total-banner">
+        <div class="total-content">
+          <span class="total-label">TOTAL GLOBAL ({{ factures.length }} demandes)</span>
+          <span class="total-value">{{ fmt(calculateTotal()) }}</span>
         </div>
       </div>
+    </ng-container>
 
-      <!-- TABLEAU DES ARTICLES -->
-      <table class="products-table">
-        <thead>
-          <tr>
-            <th class="col-num">#</th>
-            <th class="col-designation">Désignation</th>
-            <th class="col-qty">Quantité</th>
-            <th class="col-total">Montant (GNF)</th>
-          </tr>
-        </thead>
+    <!-- AFFICHAGE SIMPLE (une seule demande ou données directes) -->
+    <ng-container *ngIf="!isMultipleDemandes">
+      <div id="requisition-section" class="bon-commande">
 
-        <tbody>
-          <ng-container *ngFor="let item of FactureContent; let i = index">
-            <tr>
-              <td class="col-num">{{ i + 1 }}</td>
-              <td class="col-designation">{{ item.designation }}</td>
-              <td class="col-qty">{{ item.nombre || item.quantite || 1 }}</td>
-              <td class="col-total">{{ fmt(item.prix_unitaire || item.montant || item.unit_price || 0) }}</td>
-            </tr>
-          </ng-container>
-        </tbody>
+        <!-- WATERMARK -->
+        <div class="watermark">GROUPE BETELCOM</div>
 
-        <tfoot>
-          <tr class="row-total">
-            <td colspan="3">TOTAL GÉNÉRAL</td>
-            <td>{{ fmt(calculateTotal()) }}</td>
-          </tr>
-        </tfoot>
-      </table>
+        <!-- EN-TÊTE AVEC LOGO ET INFO -->
+        <div class="header-row">
+          <div class="company-block">
+            <img src="public/logo.png" alt="BETELCOM Logo" class="logo" />
+            <div class="company-details">
+              <h2>BETELCOM SARL</h2>
+              <p class="company-tagline">Système de Gestion Intégré</p>
+              <div class="company-contacts">
+                <p><mat-icon>phone</mat-icon> +224 620 xx xx xx</p>
+                <p><mat-icon>email</mat-icon> {{'contact@groupebetelcom.com'}}</p>
+              </div>
+              <p class="rccm">RCCM/GN.TCC.2023.P2.16052</p>
+            </div>
+          </div>
 
-      <!-- TABLEAU DES VALIDATIONS -->
-      <div class="validations-section">
-        <div class="section-title">
-          <mat-icon>verified</mat-icon>
-          <span>Historique des Validations</span>
+          <div class="order-block px-4">
+            <h1>BON DE RÉQUISITION</h1>
+            <div class="order-number">{{ data.reference || 'REQ-' + (data.id || '000') }}</div>
+            <div class="order-meta">
+              <div class="meta-item">
+                <span class="label">Date</span>
+                <span class="value">{{ data.created_at | date: 'dd/MM/yyyy' }}</span>
+              </div>
+              <div class="meta-item">
+                <span class="label">Statut</span>
+                <span class="badge" [ngClass]="{
+                  'badge-draft': data.status === 'draft',
+                  'badge-approved': data.status === 'soumis' || data.status === 'approuve'
+                }">
+                  {{ data.status === 'draft' ? 'Brouillon' : 'Approuvé' }}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <table class="validations-table">
+        <!-- INFORMATIONS DEMANDE -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="card-title">
+              <mat-icon>person</mat-icon>
+              Demandeur
+            </div>
+            <div class="card-content">
+              <strong>{{ data.createdBy?.name || data.demandeur || 'N/A' }}</strong>
+              <p *ngIf="data.createdBy?.telephone">
+                <mat-icon>phone</mat-icon> {{ data.createdBy.telephone }}
+              </p>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="card-title">
+              <mat-icon>description</mat-icon>
+              Description
+            </div>
+            <div class="card-content">
+              <p>{{ data.description || data.objet || 'Réquisition de matériel' }}</p>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="card-title">
+              <mat-icon>business</mat-icon>
+              Service
+            </div>
+            <div class="card-content">
+              <strong>{{ data.createdBy?.service?.libelle || data.createdBy?.service || 'N/A' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABLEAU DES ARTICLES -->
+        <table class="products-table">
           <thead>
             <tr>
-              <th class="col-name">Validateur</th>
-              <th class="col-service">Service</th>
-              <th class="col-date">Date</th>
-              <th class="col-signature">Signature</th>
+              <th class="col-num">#</th>
+              <th class="col-designation">Désignation</th>
+              <th class="col-qty">Quantité</th>
+              <th class="col-total">Montant (GNF)</th>
             </tr>
           </thead>
+
           <tbody>
-            <!-- Demandeur (créateur) -->
-            <tr class="validation-row">
-              <td class="col-name">
-                <div class="validator-info">
-                  <span class="validator-name">{{ data.createdBy?.name || 'N/A' }}</span>
-                  <span class="validator-role">Demandeur</span>
-                </div>
-              </td>
-              <td class="col-service">{{ data.createdBy?.service?.libelle || data.createdBy?.service || '-' }}</td>
-              <td class="col-date">{{ data.created_at }}</td>
-              <td class="col-signature">
-                <div class="signature-box-cell">
-                  <svg class="signature-svg" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M10,30 Q25,10 40,25 T70,20 T100,28" stroke="#1a237e" stroke-width="1.5" fill="none"
-                      stroke-linecap="round" />
-                    <path d="M15,32 Q30,28 50,30" stroke="#1a237e" stroke-width="1" fill="none"
-                      stroke-linecap="round" />
-                  </svg>
-                </div>
-              </td>
+            <ng-container *ngFor="let item of FactureContent; let i = index">
+              <tr>
+                <td class="col-num">{{ i + 1 }}</td>
+                <td class="col-designation">{{ item.designation }}</td>
+                <td class="col-qty">{{ item.nombre || item.quantite || 1 }}</td>
+                <td class="col-total">{{ fmt(item.prix_unitaire || item.montant || item.unit_price || 0) }}</td>
+              </tr>
+            </ng-container>
+          </tbody>
+
+          <tfoot>
+            <tr class="row-total">
+              <td colspan="3">TOTAL GÉNÉRAL</td>
+              <td>{{ fmt(calculateTotal()) }}</td>
             </tr>
-            <!-- Validations depuis evolutions -->
-            <ng-container *ngIf="data.evolutions && data.evolutions.length > 0">
-              <tr *ngFor="let evolution of data.evolutions" class="validation-row"
-                [class.row-approved]="evolution.status === 'accepter'"
-                [class.row-rejected]="evolution.status === 'rejeter'">
+          </tfoot>
+        </table>
+
+        <!-- TABLEAU DES VALIDATIONS -->
+        <div class="validations-section">
+          <div class="section-title">
+            <mat-icon>verified</mat-icon>
+            <span>Historique des Validations</span>
+          </div>
+
+          <table class="validations-table">
+            <thead>
+              <tr>
+                <th class="col-name">Validateur</th>
+                <th class="col-service">Service</th>
+                <th class="col-date">Date</th>
+                <th class="col-signature">Signature</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Demandeur (créateur) -->
+              <tr class="validation-row">
                 <td class="col-name">
                   <div class="validator-info">
-                    <span class="validator-name">{{ evolution.user?.name || 'N/A' }}</span>
-                    <span class="validator-role">{{ evolution.status === 'accepter' ? 'Validé' : evolution.status ===
-                      'rejeter' ? 'Rejeté' : evolution.status }}</span>
+                    <span class="validator-name">{{ data.createdBy?.name || 'N/A' }}</span>
+                    <span class="validator-role">Demandeur</span>
                   </div>
                 </td>
-                <td class="col-service">{{ evolution.service?.libelle || '-' }}</td>
-                <td class="col-date">{{ evolution.action_date || evolution.created_at }}</td>
+                <td class="col-service">{{ data.createdBy?.service?.libelle || data.createdBy?.service || '-' }}</td>
+                <td class="col-date">{{ data.created_at }}</td>
                 <td class="col-signature">
-                  <!-- Si signature URL disponible -->
-                  <div class="signature-box-cell" *ngIf="evolution.user?.signature">
-                    <img [src]="evolution.user.signature" class="signature-img" alt="Signature" />
-                  </div>
-                  <!-- Sinon SVG par défaut selon le service -->
-                  <div class="signature-box-cell" *ngIf="!evolution.user?.signature && evolution.status === 'accepter'">
+                  <div class="signature-box-cell">
                     <svg class="signature-svg" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
-                      <ng-container [ngSwitch]="evolution.service?.libelle">
-                        <!-- SERVICE ACHAT -->
-                        <ng-container *ngSwitchCase="'SERVICE ACHAT'">
-                          <path d="M8,28 C15,12 25,35 35,18 S50,30 65,22 S85,28 105,20" stroke="#2196f3"
-                            stroke-width="1.8" fill="none" stroke-linecap="round" />
-                          <path d="M12,32 L45,32" stroke="#2196f3" stroke-width="0.8" fill="none" />
-                        </ng-container>
-                        <!-- DIRECTEUR TECHNIQUE -->
-                        <ng-container *ngSwitchCase="'DIRECTEUR TECHNIQUE'">
-                          <path d="M10,25 Q20,8 35,28 T60,15 T90,25 L110,20" stroke="#4caf50" stroke-width="2"
-                            fill="none" stroke-linecap="round" />
-                          <circle cx="105" cy="20" r="3" fill="#4caf50" />
-                        </ng-container>
-                        <!-- DAF -->
-                        <ng-container *ngSwitchCase="'DAF'">
-                          <path d="M5,30 C20,10 30,35 50,18 C70,5 85,30 115,22" stroke="#ff9800" stroke-width="1.8"
-                            fill="none" stroke-linecap="round" />
-                          <path d="M50,35 Q70,30 90,35" stroke="#ff9800" stroke-width="1" fill="none" />
-                        </ng-container>
-                        <!-- GESTION DE CONTROLE -->
-                        <ng-container *ngSwitchCase="'GESTION DE CONTROLE'">
-                          <path d="M10,20 Q25,35 40,18 T70,25 T100,15" stroke="#9c27b0" stroke-width="1.8" fill="none"
-                            stroke-linecap="round" />
-                          <path d="M95,18 L110,25 L108,12" stroke="#9c27b0" stroke-width="1.2" fill="none"
-                            stroke-linecap="round" stroke-linejoin="round" />
-                        </ng-container>
-                        <!-- DGA -->
-                        <ng-container *ngSwitchCase="'DGA'">
-                          <path d="M8,25 C18,8 28,32 45,15 S65,28 85,12 S100,25 112,18" stroke="#e91e63"
-                            stroke-width="2" fill="none" stroke-linecap="round" />
-                          <path d="M20,33 C40,30 60,35 80,32" stroke="#e91e63" stroke-width="1" fill="none" />
-                        </ng-container>
-                        <!-- DG -->
-                        <ng-container *ngSwitchCase="'DG'">
-                          <path d="M5,22 Q15,5 30,25 T55,12 T80,28 T110,15" stroke="#1a237e" stroke-width="2.2"
-                            fill="none" stroke-linecap="round" />
-                          <circle cx="110" cy="15" r="4" fill="none" stroke="#1a237e" stroke-width="1.5" />
-                        </ng-container>
-                        <!-- Default -->
-                        <ng-container *ngSwitchDefault>
-                          <path d="M10,28 Q30,10 50,25 T90,20" stroke="#666" stroke-width="1.5" fill="none"
-                            stroke-linecap="round" />
-                          <path d="M85,22 L95,18 L92,28" stroke="#666" stroke-width="1" fill="none"
-                            stroke-linecap="round" />
-                        </ng-container>
-                      </ng-container>
+                      <path d="M10,30 Q25,10 40,25 T70,20 T100,28" stroke="#1a237e" stroke-width="1.5" fill="none"
+                        stroke-linecap="round" />
+                      <path d="M15,32 Q30,28 50,30" stroke="#1a237e" stroke-width="1" fill="none"
+                        stroke-linecap="round" />
                     </svg>
-                  </div>
-                  <!-- Status rejeté -->
-                  <div class="signature-rejected" *ngIf="evolution.status === 'rejeter'">
-                    <mat-icon>cancel</mat-icon>
                   </div>
                 </td>
               </tr>
-            </ng-container>
-            <!-- Ligne en attente si pas encore validé -->
-            <tr class="validation-row pending-row" *ngIf="!data.evolutions || data.evolutions.length === 0">
-              <td class="col-name">
-                <div class="validator-info">
-                  <span class="validator-name">-</span>
-                  <span class="validator-role">En attente de validation</span>
-                </div>
-              </td>
-              <td class="col-service">-</td>
-              <td class="col-date">-</td>
-              <td class="col-signature">
-                <div class="signature-line"></div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              <!-- Validations depuis evolutions -->
+              <ng-container *ngIf="data.evolutions && data.evolutions.length > 0">
+                <tr *ngFor="let evolution of data.evolutions" class="validation-row"
+                  [class.row-approved]="evolution.status === 'accepter'"
+                  [class.row-rejected]="evolution.status === 'rejeter'">
+                  <td class="col-name">
+                    <div class="validator-info">
+                      <span class="validator-name">{{ evolution.user?.name || 'N/A' }}</span>
+                      <span class="validator-role">{{ evolution.status === 'accepter' ? 'Validé' : evolution.status ===
+                        'rejeter' ? 'Rejeté' : evolution.status }}</span>
+                    </div>
+                  </td>
+                  <td class="col-service">{{ evolution.service?.libelle || '-' }}</td>
+                  <td class="col-date">{{ evolution.action_date || evolution.created_at }}</td>
+                  <td class="col-signature">
+                    <!-- Si signature URL disponible -->
+                    <div class="signature-box-cell" *ngIf="evolution.user?.signature">
+                      <img [src]="evolution.user.signature" class="signature-img" alt="Signature" />
+                    </div>
+                    <!-- Sinon SVG par défaut selon le service -->
+                    <div class="signature-box-cell" *ngIf="!evolution.user?.signature && evolution.status === 'accepter'">
+                      <svg class="signature-svg" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg">
+                        <ng-container [ngSwitch]="evolution.service?.libelle">
+                          <!-- SERVICE ACHAT -->
+                          <ng-container *ngSwitchCase="'SERVICE ACHAT'">
+                            <path d="M8,28 C15,12 25,35 35,18 S50,30 65,22 S85,28 105,20" stroke="#2196f3"
+                              stroke-width="1.8" fill="none" stroke-linecap="round" />
+                            <path d="M12,32 L45,32" stroke="#2196f3" stroke-width="0.8" fill="none" />
+                          </ng-container>
+                          <!-- DIRECTEUR TECHNIQUE -->
+                          <ng-container *ngSwitchCase="'DIRECTEUR TECHNIQUE'">
+                            <path d="M10,25 Q20,8 35,28 T60,15 T90,25 L110,20" stroke="#4caf50" stroke-width="2"
+                              fill="none" stroke-linecap="round" />
+                            <circle cx="105" cy="20" r="3" fill="#4caf50" />
+                          </ng-container>
+                          <!-- DAF -->
+                          <ng-container *ngSwitchCase="'DAF'">
+                            <path d="M5,30 C20,10 30,35 50,18 C70,5 85,30 115,22" stroke="#ff9800" stroke-width="1.8"
+                              fill="none" stroke-linecap="round" />
+                            <path d="M50,35 Q70,30 90,35" stroke="#ff9800" stroke-width="1" fill="none" />
+                          </ng-container>
+                          <!-- GESTION DE CONTROLE -->
+                          <ng-container *ngSwitchCase="'GESTION DE CONTROLE'">
+                            <path d="M10,20 Q25,35 40,18 T70,25 T100,15" stroke="#9c27b0" stroke-width="1.8" fill="none"
+                              stroke-linecap="round" />
+                            <path d="M95,18 L110,25 L108,12" stroke="#9c27b0" stroke-width="1.2" fill="none"
+                              stroke-linecap="round" stroke-linejoin="round" />
+                          </ng-container>
+                          <!-- DGA -->
+                          <ng-container *ngSwitchCase="'DGA'">
+                            <path d="M8,25 C18,8 28,32 45,15 S65,28 85,12 S100,25 112,18" stroke="#e91e63"
+                              stroke-width="2" fill="none" stroke-linecap="round" />
+                            <path d="M20,33 C40,30 60,35 80,32" stroke="#e91e63" stroke-width="1" fill="none" />
+                          </ng-container>
+                          <!-- DG -->
+                          <ng-container *ngSwitchCase="'DG'">
+                            <path d="M5,22 Q15,5 30,25 T55,12 T80,28 T110,15" stroke="#1a237e" stroke-width="2.2"
+                              fill="none" stroke-linecap="round" />
+                            <circle cx="110" cy="15" r="4" fill="none" stroke="#1a237e" stroke-width="1.5" />
+                          </ng-container>
+                          <!-- Default -->
+                          <ng-container *ngSwitchDefault>
+                            <path d="M10,28 Q30,10 50,25 T90,20" stroke="#666" stroke-width="1.5" fill="none"
+                              stroke-linecap="round" />
+                            <path d="M85,22 L95,18 L92,28" stroke="#666" stroke-width="1" fill="none"
+                              stroke-linecap="round" />
+                          </ng-container>
+                        </ng-container>
+                      </svg>
+                    </div>
+                    <!-- Status rejeté -->
+                    <div class="signature-rejected" *ngIf="evolution.status === 'rejeter'">
+                      <mat-icon>cancel</mat-icon>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+              <!-- Ligne en attente si pas encore validé -->
+              <tr class="validation-row pending-row" *ngIf="!data.evolutions || data.evolutions.length === 0">
+                <td class="col-name">
+                  <div class="validator-info">
+                    <span class="validator-name">-</span>
+                    <span class="validator-role">En attente de validation</span>
+                  </div>
+                </td>
+                <td class="col-service">-</td>
+                <td class="col-date">-</td>
+                <td class="col-signature">
+                  <div class="signature-line"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-      <!-- FOOTER -->
-      <div class="footer">
-        <p>Merci pour votre confiance</p>
-      </div>
+        <!-- FOOTER -->
+        <div class="footer">
+          <p>Merci pour votre confiance</p>
+        </div>
 
+      </div>
+    </ng-container>
+
+    <!-- EMPTY STATE -->
+    <div class="empty-state" *ngIf="!isMultipleDemandes && FactureContent.length === 0">
+      <mat-icon>inbox</mat-icon>
+      <h3>Aucun détail disponible</h3>
+      <p>Les détails de cette demande n'ont pas pu être chargés.</p>
     </div>
+
   </mat-dialog-content>
 
   <!-- ACTIONS FOOTER -->

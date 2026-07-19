@@ -333,15 +333,12 @@ export class FloatingNotificationComponent implements OnInit, OnDestroy {
   private autoRemoveTimers = new Map<string, any>();
 
   ngOnInit(): void {
-    console.log('🔔 FloatingNotificationComponent initialisé');
-
     // Initialiser ou s'assurer que le service est connecté
     this.notificationService.ensureConnected();
 
     // Écouter les nouvelles notifications
     this.subscription = this.notificationService.onNewNotification.subscribe(
       (notification) => {
-        console.log('📬 Nouvelle notification reçue dans le composant:', notification);
         this.addNotification(notification);
       }
     );
