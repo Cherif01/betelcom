@@ -75,7 +75,7 @@
 
         <!-- Card Content -->
         <div class="card-inner">
-          <!-- Badge - Disponible (vert) ou Bientôt (gris) -->
+          <!-- Badge - Actif (vert) ou En développement (orange) -->
           <div class="card-badge"
             [class.active]="service.enabled"
             [class.coming]="!service.enabled">
@@ -89,9 +89,28 @@
 
           <!-- Info -->
           <h3 class="card-title">{{ service.title }}</h3>
-          <p class="card-description">{{ service.description }}</p>
+          <p class="card-description" [title]="service.description">
+            {{ service.description.length > 30 ? (service.description | slice:0:30) + '…' : service.description }}
+          </p>
 
-          <!-- Action - Active -->
+          <!-- Progression du développement (pour les apps désactivées) -->
+          <div class="dev-progress" *ngIf="!service.enabled && service.progress !== undefined">
+            <div class="dev-progress-header">
+              <span class="dev-progress-label">Avancement</span>
+              <span class="dev-progress-value">{{ service.progress }}%</span>
+            </div>
+            <div class="dev-progress-track">
+              <div class="dev-progress-fill" [style.width.%]="service.progress"></div>
+            </div>
+          </div>
+
+          <!-- Action - En développement (prioritaire, quel que soit le rôle) -->
+          <div class="card-action disabled" *ngIf="!service.enabled">
+            <mat-icon>build</mat-icon>
+            <span>En développement</span>
+          </div>
+
+          <!-- Action - Active et accessible -->
           <div class="card-action" *ngIf="service.enabled && !isServiceRestricted(service)">
             <span>Ouvrir</span>
             <mat-icon>arrow_forward</mat-icon>
@@ -101,18 +120,6 @@
           <div class="card-action restricted" *ngIf="service.enabled && isServiceRestricted(service)">
             <mat-icon>block</mat-icon>
             <span>{{ hasRoleAccessToService(service) ? 'Non affecté' : 'Aucun accès' }}</span>
-          </div>
-
-          <!-- Action - Coming soon (only if user has role access) -->
-          <div class="card-action disabled" *ngIf="!service.enabled && hasRoleAccessToService(service)">
-            <mat-icon>lock</mat-icon>
-            <span>Prochainement</span>
-          </div>
-
-          <!-- Action - No access for disabled apps -->
-          <div class="card-action restricted" *ngIf="!service.enabled && !hasRoleAccessToService(service)">
-            <mat-icon>block</mat-icon>
-            <span>Aucun accès</span>
           </div>
         </div>
       </div>

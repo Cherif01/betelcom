@@ -7,11 +7,12 @@ import { DefaultDeleteComponent } from '../../../shared/default-delete/default-d
 import { MatDialog } from '@angular/material/dialog';
 import { StockService } from '../../_services/stock.service';
 import { Reception, Achat, Depot, Product, ApiResponse, isApiSuccess } from '../../_services/stock.models';
+import { FilterableSelectComponent, SelectItem } from '../../../shared/filterable-select/filterable-select.component';
 
 @Component({
   selector: 'app-receptions',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, FilterableSelectComponent],
   templateUrl: './receptions.component.html',
   styleUrl: './receptions.component.scss'
 })
@@ -55,6 +56,18 @@ export class ReceptionsComponent implements OnInit {
 
   get details(): FormArray {
     return this.receptionForm.get('details') as FormArray;
+  }
+
+  get achatItems(): SelectItem[] {
+    return this.achats.map(a => ({
+      value: a.id,
+      label: a.reference,
+      sublabel: a.fournisseur?.name
+    }));
+  }
+
+  get depotItems(): SelectItem[] {
+    return this.depots.map(d => ({ value: d.id, label: d.name, sublabel: d.localisation }));
   }
 
   loadAchats(): void {

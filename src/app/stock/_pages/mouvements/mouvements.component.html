@@ -131,34 +131,26 @@
             </div>
 
             <div class="form-group">
-              <label for="depot_source_id">Dépôt source <span class="required">*</span></label>
-              <select
-                id="depot_source_id"
+              <label>Dépôt source <span class="required">*</span></label>
+              <app-filterable-select
                 formControlName="depot_source_id"
-                [class.error]="mouvementForm.get('depot_source_id')?.invalid && mouvementForm.get('depot_source_id')?.touched"
-              >
-                <option value="">Sélectionner un dépôt</option>
-                <option *ngFor="let depot of depots" [value]="depot.id">
-                  {{ depot.name }} - {{ depot.localisation }}
-                </option>
-              </select>
+                [items]="depotItems"
+                placeholder="Sélectionner un dépôt"
+                [hasError]="!!(mouvementForm.get('depot_source_id')?.invalid && mouvementForm.get('depot_source_id')?.touched)"
+              ></app-filterable-select>
               <span class="error-message" *ngIf="mouvementForm.get('depot_source_id')?.invalid && mouvementForm.get('depot_source_id')?.touched">
                 Le dépôt source est obligatoire
               </span>
             </div>
 
             <div class="form-group" *ngIf="mouvementForm.get('type')?.value === 'transfert'">
-              <label for="depot_destination_id">Dépôt destination <span class="required">*</span></label>
-              <select
-                id="depot_destination_id"
+              <label>Dépôt destination <span class="required">*</span></label>
+              <app-filterable-select
                 formControlName="depot_destination_id"
-                [class.error]="mouvementForm.get('depot_destination_id')?.invalid && mouvementForm.get('depot_destination_id')?.touched"
-              >
-                <option value="">Sélectionner un dépôt</option>
-                <option *ngFor="let depot of depots" [value]="depot.id">
-                  {{ depot.name }} - {{ depot.localisation }}
-                </option>
-              </select>
+                [items]="depotItems"
+                placeholder="Sélectionner un dépôt"
+                [hasError]="!!(mouvementForm.get('depot_destination_id')?.invalid && mouvementForm.get('depot_destination_id')?.touched)"
+              ></app-filterable-select>
               <span class="error-message" *ngIf="mouvementForm.get('depot_destination_id')?.invalid && mouvementForm.get('depot_destination_id')?.touched">
                 Le dépôt destination est obligatoire
               </span>
@@ -227,12 +219,12 @@
                 <tbody>
                   <tr *ngFor="let detail of details.controls; let i = index" [formGroupName]="i">
                     <td>
-                      <select formControlName="product_id" [class.error]="detail.get('product_id')?.invalid && detail.get('product_id')?.touched">
-                        <option value="">Sélectionner un produit</option>
-                        <option *ngFor="let product of products" [value]="product.id">
-                          {{ product.name }} ({{ product.reference }})
-                        </option>
-                      </select>
+                      <app-filterable-select
+                        formControlName="product_id"
+                        [items]="productItems"
+                        placeholder="Sélectionner un produit"
+                        [hasError]="!!(detail.get('product_id')?.invalid && detail.get('product_id')?.touched)"
+                      ></app-filterable-select>
                     </td>
                     <td>
                       <input

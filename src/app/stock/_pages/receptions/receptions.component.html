@@ -82,35 +82,27 @@
         <div class="modal-body">
           <div class="form-row">
             <div class="form-group">
-              <label for="achat_id">Bon de commande <span class="required">*</span></label>
-              <select
-                id="achat_id"
+              <label>Bon de commande <span class="required">*</span></label>
+              <app-filterable-select
                 formControlName="achat_id"
-                (change)="onAchatChange()"
-                [class.error]="receptionForm.get('achat_id')?.invalid && receptionForm.get('achat_id')?.touched"
-              >
-                <option value="">Sélectionner une commande</option>
-                <option *ngFor="let achat of achats" [value]="achat.id">
-                  {{ achat.reference }} - {{ achat.fournisseur.name }}
-                </option>
-              </select>
+                [items]="achatItems"
+                placeholder="Sélectionner une commande"
+                [hasError]="!!(receptionForm.get('achat_id')?.invalid && receptionForm.get('achat_id')?.touched)"
+                (valueChange)="onAchatChange()"
+              ></app-filterable-select>
               <span class="error-message" *ngIf="receptionForm.get('achat_id')?.invalid && receptionForm.get('achat_id')?.touched">
                 Le bon de commande est obligatoire
               </span>
             </div>
 
             <div class="form-group">
-              <label for="depot_id">Dépôt <span class="required">*</span></label>
-              <select
-                id="depot_id"
+              <label>Dépôt <span class="required">*</span></label>
+              <app-filterable-select
                 formControlName="depot_id"
-                [class.error]="receptionForm.get('depot_id')?.invalid && receptionForm.get('depot_id')?.touched"
-              >
-                <option value="">Sélectionner un dépôt</option>
-                <option *ngFor="let depot of depots" [value]="depot.id">
-                  {{ depot.name }} - {{ depot.localisation }}
-                </option>
-              </select>
+                [items]="depotItems"
+                placeholder="Sélectionner un dépôt"
+                [hasError]="!!(receptionForm.get('depot_id')?.invalid && receptionForm.get('depot_id')?.touched)"
+              ></app-filterable-select>
               <span class="error-message" *ngIf="receptionForm.get('depot_id')?.invalid && receptionForm.get('depot_id')?.touched">
                 Le dépôt est obligatoire
               </span>

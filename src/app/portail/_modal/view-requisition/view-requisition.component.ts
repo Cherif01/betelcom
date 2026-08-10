@@ -80,6 +80,44 @@ export class ViewRequisitionComponent implements OnInit {
     });
   }
 
+  // Motif du dernier rejet (cherche dans data.motif, currentService.motif ou dans les evolutions)
+  get rejectionInfo(): { motif: string; service: string; user: string; date: string } | null {
+    if (this.data?.motif && (this.data?.etat === 'rejeter' || this.data?.status === 'rejeter')) {
+      return {
+        motif: this.data.motif,
+        service: this.data?.currentService?.libelle || '',
+        user: this.data?.currentService?.user?.name || '',
+        date: this.data?.currentService?.action_date || this.data?.updated_at || '',
+      };
+    }
+    if (this.data?.currentService?.motif && this.data?.currentService?.status === 'rejeter') {
+      return {
+        motif: this.data.currentService.motif,
+        service: this.data.currentService.libelle || '',
+        user: this.data.currentService.user?.name || '',
+        date: this.data.currentService.action_date || '',
+      };
+    }
+    const evolutions: any[] = Array.isArray(this.data?.evolutions) ? this.data.evolutions : [];
+    const rejected = evolutions.filter((e) => e?.status === 'rejeter');
+    if (rejected.length) {
+      const last = rejected.reduce((a, b) => {
+        const da = new Date(a?.action_date || a?.created_at || 0).getTime();
+        const db = new Date(b?.action_date || b?.created_at || 0).getTime();
+        return db > da ? b : a;
+      });
+      if (last?.motif) {
+        return {
+          motif: last.motif,
+          service: last?.service?.libelle || '',
+          user: last?.user?.name || '',
+          date: last?.action_date || last?.created_at || '',
+        };
+      }
+    }
+    return null;
+  }
+
   // Normalise un libellé de service (uppercase, sans accents, trim, "SERVICE " retiré)
   private normalizeServiceName(label: any): string {
     return (label || '')

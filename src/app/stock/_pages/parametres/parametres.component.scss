@@ -1079,6 +1079,409 @@ $white: #ffffff;
   }
 }
 
+// ============================================================
+// TOOLBAR ACTIONS GROUP
+// ============================================================
+$excel-green: #217346;
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.btn-excel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: $white;
+  color: $excel-green;
+  border: 2px solid rgba($excel-green, 0.5);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-family: inherit;
+  white-space: nowrap;
+
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+
+  &:hover:not(:disabled) {
+    background: $excel-green;
+    color: $white;
+    border-color: $excel-green;
+    box-shadow: 0 4px 14px rgba($excel-green, 0.3);
+    transform: translateY(-1px);
+  }
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+// ============================================================
+// IMPORT MODAL
+// ============================================================
+.modal-import {
+  max-width: 860px;
+  width: 100%;
+
+  @media (max-width: 768px) { max-width: 100%; }
+}
+
+.import-mh {
+  .import-mh-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .import-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: $excel-green;
+  }
+
+  h2 { font-size: 19px; margin: 0; }
+}
+
+.import-body {
+  background: #f7f9fb;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  max-height: 62vh;
+
+  &::-webkit-scrollbar { width: 5px; }
+  &::-webkit-scrollbar-thumb { background: $gray-300; border-radius: 3px; }
+}
+
+.import-step {
+  background: $white;
+  border: 1px solid $gray-200;
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.import-step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+
+  .step-badge {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, $primary, $secondary);
+    color: $white;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+
+  .step-text {
+    flex: 1;
+    strong { display: block; font-size: 14px; font-weight: 700; color: $dark; margin-bottom: 2px; }
+    p { margin: 0; font-size: 12.5px; color: $gray-500; }
+  }
+}
+
+.btn-dl-template {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  background: rgba($excel-green, .07);
+  color: $excel-green;
+  border: 1.5px solid rgba($excel-green, .35);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s ease;
+  font-family: inherit;
+  white-space: nowrap;
+
+  mat-icon { font-size: 17px; width: 17px; height: 17px; }
+
+  &:hover { background: $excel-green; color: $white; border-color: $excel-green; }
+}
+
+.payload-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  background: rgba($primary, .04);
+  border: 1px dashed rgba($primary, .2);
+  border-radius: 10px;
+
+  .pl-col {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: monospace;
+    background: $white;
+    border: 1px solid $gray-200;
+    color: $gray-700;
+
+    em { font-style: normal; font-family: inherit; font-weight: 400; font-size: 10.5px; color: $gray-400; }
+    &.req em { color: $error; }
+  }
+}
+
+.import-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border: 2px dashed $gray-300;
+  border-radius: 12px;
+  background: #fafbfc;
+  cursor: pointer;
+  transition: all .25s ease;
+
+  .dz-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: $gray-100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all .25s ease;
+
+    mat-icon { font-size: 24px; width: 24px; height: 24px; color: $gray-400; }
+  }
+
+  .dz-text {
+    strong { display: block; font-size: 14px; font-weight: 700; color: $dark; margin-bottom: 2px; }
+    small  { font-size: 12.5px; color: $gray-500; }
+  }
+
+  &:hover:not(.disabled):not(.has-data) {
+    border-color: $primary;
+    background: rgba($primary, .03);
+    .dz-icon { background: rgba($primary, .12); mat-icon { color: $primary; } }
+    .dz-text strong { color: $primary; }
+  }
+
+  &.has-data {
+    border-color: $success;
+    border-style: solid;
+    background: rgba($success, .04);
+    cursor: pointer;
+    .dz-icon { background: rgba($success, .12); mat-icon { color: $success; } }
+    .dz-text strong { color: $success; }
+  }
+
+  &.disabled { cursor: default; opacity: .7; }
+}
+
+.import-summary {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 13px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 600;
+    mat-icon { font-size: 15px; width: 15px; height: 15px; }
+  }
+
+  .is-valid  { background: rgba($success, .12); color: $success; }
+  .is-error  { background: rgba($error,   .12); color: $error; }
+  .is-total  { background: rgba($info,    .10); color: $info; }
+}
+
+.import-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  .import-progress-track {
+    flex: 1;
+    height: 8px;
+    background: $gray-200;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .import-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, $primary, $secondary);
+    border-radius: 4px;
+    transition: width .35s ease;
+    &.done { background: linear-gradient(90deg, $success, #6ee7b7); }
+  }
+
+  .import-progress-pct {
+    font-size: 13px;
+    font-weight: 700;
+    color: $dark;
+    min-width: 38px;
+    text-align: right;
+  }
+}
+
+.import-result-banner {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  background: #f0fff4;
+  border: 1px solid rgba($success, .3);
+  border-radius: 10px;
+  margin-bottom: 14px;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  }
+
+  .irb-success { color: $success; }
+  .irb-error   { color: $error; }
+}
+
+.import-preview-scroll {
+  border: 1px solid $gray-200;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.import-preview-table {
+  width: 100%;
+  min-width: 500px;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  thead tr {
+    background: rgba($primary, .05);
+    border-bottom: 2px solid $gray-200;
+
+    th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: $gray-600;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      white-space: nowrap;
+    }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid $gray-100;
+    transition: background .15s;
+
+    &:last-child { border-bottom: none; }
+
+    &.ipr-valid {
+      background: rgba($success, .025);
+      &:hover { background: rgba($success, .055); }
+    }
+
+    &.ipr-error {
+      background: rgba($error, .035);
+      &:hover { background: rgba($error, .065); }
+    }
+
+    td { padding: 9px 14px; color: $gray-700; vertical-align: middle; }
+  }
+
+  .row-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 5px;
+    background: $gray-200;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: $gray-600;
+  }
+
+  .cell-name  { font-weight: 700; color: $dark; }
+  .cell-desc  { font-size: 12.5px; color: $gray-600; }
+  .cell-dash  { color: $gray-300; }
+
+  .status-cell { min-width: 160px; }
+
+  .ipr-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: $success;
+    mat-icon { font-size: 15px; width: 15px; height: 15px; }
+  }
+
+  .ipr-errors {
+    .ipr-err-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: $error;
+      mat-icon { font-size: 15px; width: 15px; height: 15px; }
+    }
+    ul {
+      margin: 3px 0 0;
+      padding-left: 14px;
+      li { font-size: 11.5px; color: $error; line-height: 1.5; }
+    }
+  }
+}
+
+.btn-import-go {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+}
+
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba($white, .4);
+  border-top-color: $white;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  flex-shrink: 0;
+}
+
 .category-badge {
   display: inline-block;
   padding: 4px 12px;

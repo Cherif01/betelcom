@@ -1,24 +1,29 @@
-$dark: #0f172a;
-$muted: #64748b;
+// ============================================================
+// SERVICE CARDS — Gestion de Stock · Sélection du service
+// ============================================================
+
+$dark:   #0f172a;
+$muted:  #64748b;
 $border: #e2e8f0;
-$bg: #f8fafc;
-$white: #ffffff;
+$bg:     #f8fafc;
+$white:  #ffffff;
+$navy:   #0d1b3e;
+$orange: #f97316;
 
-:host {
-  display: block;
-  min-height: 100vh;
-}
+:host { display: block; min-height: 100vh; }
 
+// ── Page wrapper ──────────────────────────────────────────────
 .categories-page {
   position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: $bg;
-  padding: 28px clamp(20px, 5vw, 64px) 36px;
+  padding: 28px clamp(16px, 5vw, 64px) 36px;
   box-sizing: border-box;
 }
 
+// ── Background shapes ─────────────────────────────────────────
 .bg-shapes {
   position: absolute;
   inset: 0;
@@ -29,38 +34,60 @@ $white: #ffffff;
     position: absolute;
     border-radius: 50%;
     filter: blur(80px);
-    opacity: 0.18;
+    opacity: 0.13;
   }
 
   .shape-1 {
-    width: 360px;
-    height: 360px;
-    top: -150px;
-    right: -100px;
-    background: #64748b;
+    width: 400px;
+    height: 400px;
+    top: -160px;
+    right: -120px;
+    background: $orange;
   }
 
   .shape-2 {
-    width: 320px;
-    height: 320px;
-    bottom: -120px;
-    left: -100px;
-    background: #14b8a6;
+    width: 340px;
+    height: 340px;
+    bottom: -130px;
+    left: -110px;
+    background: $navy;
   }
 }
 
+// ── Header ────────────────────────────────────────────────────
 .categories-header {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   margin-bottom: 32px;
 
-  @media (max-width: 720px) {
-    flex-wrap: wrap;
-    gap: 16px;
+  @media (max-width: 640px) {
+    margin-bottom: 22px;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 22px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(248,250,252,0.85) 100%);
+    border: 1px solid rgba(226,232,240,0.7);
+    border-radius: 18px;
+    box-shadow:
+      0 1px 3px rgba(15,23,42,0.04),
+      0 12px 32px rgba(15,23,42,0.06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    @media (max-width: 900px) {
+      gap: 14px;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 640px) {
+      flex-wrap: wrap;
+      padding: 14px;
+      border-radius: 16px;
+    }
   }
 
   .back-btn,
@@ -68,27 +95,43 @@ $white: #ffffff;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 14px;
-    border-radius: 10px;
-    border: 1px solid $border;
+    padding: 10px 16px;
+    border-radius: 11px;
+    border: 1.5px solid $border;
     background: $white;
     color: #334155;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.2s ease;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
 
-    mat-icon {
-      font-size: 18px;
-      width: 18px;
-      height: 18px;
-    }
+    mat-icon { font-size: 18px; width: 18px; height: 18px; }
 
     &:hover {
-      border-color: #cbd5e1;
-      background: #f8fafc;
-      color: $dark;
+      border-color: $navy;
+      background: $navy;
+      color: $white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(13,27,62,0.2);
+    }
+
+    @media (max-width: 640px) {
+      padding: 9px 12px;
+
+      .btn-label { display: none; }
+    }
+  }
+
+  .refresh-btn {
+    &:hover {
+      border-color: $orange;
+      background: $orange;
+      box-shadow: 0 6px 16px rgba(249,115,22,0.28);
+
+      mat-icon { animation: spin 0.8s linear; }
     }
   }
 
@@ -97,43 +140,139 @@ $white: #ffffff;
     align-items: center;
     gap: 14px;
     flex: 1;
-    justify-content: center;
+    min-width: 0;
+
+    @media (max-width: 640px) {
+      order: -1;
+      flex: 1 1 100%;
+      justify-content: flex-start;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed $border;
+      margin-bottom: 4px;
+    }
 
     .brand-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0f172a;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, $navy 0%, #1e3a8a 100%);
       color: $white;
+      flex-shrink: 0;
+      box-shadow:
+        0 8px 20px rgba(13,27,62,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      position: relative;
 
-      mat-icon {
-        font-size: 26px;
-        width: 26px;
-        height: 26px;
+      &::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, $orange, transparent 60%);
+        z-index: -1;
+        opacity: 0.5;
+      }
+
+      mat-icon { font-size: 28px; width: 28px; height: 28px; }
+
+      @media (max-width: 480px) {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        mat-icon { font-size: 24px; width: 24px; height: 24px; }
       }
     }
 
     .brand-text {
-      h1 {
-        margin: 0;
-        font-size: 20px;
+      min-width: 0;
+      flex: 1;
+
+      .brand-eyebrow {
+        display: inline-block;
+        font-size: 10.5px;
         font-weight: 700;
-        color: $dark;
-        letter-spacing: -0.3px;
+        color: $orange;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        padding: 2px 8px;
+        background: rgba(249,115,22,0.1);
+        border-radius: 999px;
+        margin-bottom: 4px;
       }
 
+      h1 {
+        margin: 0;
+        font-size: clamp(18px, 2.2vw, 22px);
+        font-weight: 800;
+        color: $dark;
+        letter-spacing: -0.4px;
+        line-height: 1.2;
+      }
       p {
-        margin: 3px 0 0;
+        margin: 4px 0 0;
         font-size: 13px;
         color: $muted;
+        line-height: 1.4;
+
+        @media (max-width: 480px) { font-size: 12px; }
       }
+    }
+  }
+
+  .header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+
+    @media (max-width: 640px) {
+      margin-left: auto;
+    }
+  }
+
+  .header-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(15,118,110,0.1), rgba(20,184,166,0.06));
+    border: 1.5px solid rgba(15,118,110,0.18);
+    color: #0f766e;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f766e;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: $muted;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 640px) {
+      padding: 7px 10px;
+      .stat-label { display: none; }
     }
   }
 }
 
+// ── Main area ─────────────────────────────────────────────────
 .categories-main {
   position: relative;
   z-index: 2;
@@ -147,48 +286,60 @@ $white: #ffffff;
 
 .intro {
   text-align: center;
-  max-width: 640px;
+  max-width: 600px;
 
   h2 {
     margin: 0;
-    font-size: clamp(22px, 3vw, 28px);
-    font-weight: 700;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 800;
     color: $dark;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.4px;
   }
 
   p {
     margin: 10px 0 0;
     font-size: 14px;
-    line-height: 1.55;
+    line-height: 1.6;
     color: $muted;
   }
 }
 
-// ============================================
-// SERVICE CARDS · v2026 — Bento moderne
-// ============================================
+// ═══════════════════════════════════════════════════════════
+// CARDS GRID
+// ═══════════════════════════════════════════════════════════
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1400px;
 
-  @media (max-width: 540px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 1200px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 }
 
+// ═══════════════════════════════════════════════════════════
+// SERVICE CARD
+// ═══════════════════════════════════════════════════════════
 .service-card {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   text-align: left;
-  padding: 22px 22px 20px;
-  border-radius: 20px;
+  border-radius: 18px;
   border: 1px solid $border;
   background: $white;
   color: $dark;
@@ -196,24 +347,27 @@ $white: #ffffff;
   overflow: hidden;
   min-height: 280px;
   font-family: inherit;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 3px rgba(15,23,42,0.05), 0 4px 12px rgba(15,23,42,0.04);
   transition:
     transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     border-color 0.25s ease;
+  padding: 0;
 
-  // Halo coloré d'arrière-plan (au hover)
+  @media (max-width: 480px) { min-height: 240px; }
+
+  // Glow (hover)
   .card-glow {
     position: absolute;
-    top: -40%;
-    right: -30%;
-    width: 60%;
+    top: 0;
+    right: -20%;
+    width: 70%;
     aspect-ratio: 1;
     border-radius: 50%;
     background: radial-gradient(
       circle,
-      rgba(var(--card-primary-rgb, 71, 85, 105), 0.2),
-      transparent 70%
+      rgba(var(--card-primary-rgb, 71,85,105), 0.14),
+      transparent 65%
     );
     opacity: 0;
     transition: opacity 0.4s ease;
@@ -221,111 +375,105 @@ $white: #ffffff;
     z-index: 0;
   }
 
-  // Accent vertical gauche
+  // Left accent bar
   .card-accent {
     position: absolute;
-    top: 22px;
-    bottom: 22px;
+    top: 0;
+    bottom: 0;
     left: 0;
     width: 4px;
-    border-radius: 0 4px 4px 0;
     background: linear-gradient(
       to bottom,
       var(--card-primary, #334155),
       var(--card-secondary, #64748b)
     );
-    transform: scaleY(0.4);
-    transform-origin: center;
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 2;
   }
 
-  // ============================================
-  // CARD TOP : icon + status + admin action
-  // ============================================
+  // Card top — colored gradient header band
   .card-top {
     position: relative;
     z-index: 1;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
-    margin-bottom: 18px;
+    padding: 18px 20px 16px;
+    background: linear-gradient(
+      135deg,
+      rgba(var(--card-primary-rgb, 71,85,105), 0.11),
+      rgba(var(--card-primary-rgb, 71,85,105), 0.03)
+    );
+    border-bottom: 2px solid var(--card-primary, #334155);
+    flex-shrink: 0;
   }
 
   .card-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
     display: grid;
     place-items: center;
-    background: linear-gradient(
-      135deg,
-      rgba(var(--card-primary-rgb, 71, 85, 105), 0.12),
-      rgba(var(--card-primary-rgb, 71, 85, 105), 0.04)
-    );
-    border: 1px solid rgba(var(--card-primary-rgb, 71, 85, 105), 0.18);
-    color: var(--card-primary, #334155);
+    background: var(--card-primary, #334155);
     flex-shrink: 0;
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 4px 12px rgba(var(--card-primary-rgb, 71,85,105), 0.3);
 
-    mat-icon {
-      font-size: 28px;
-      width: 28px;
-      height: 28px;
-    }
+    mat-icon { font-size: 26px; width: 26px; height: 26px; color: $white; }
   }
 
   .card-status {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     margin-left: auto;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.1);
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(16,185,129,0.1);
     color: #047857;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
 
     .dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
       background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.2);
+      animation: pulse-dot 2.4s ease-in-out infinite;
     }
   }
 
-  // Shortcut admin (en pill, à droite, à côté du status)
   .card-quick-action {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 6px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(var(--card-primary-rgb, 71, 85, 105), 0.28);
-    background: $white;
+    padding: 5px 10px;
+    border-radius: 99px;
+    border: 1px solid rgba(var(--card-primary-rgb, 71,85,105), 0.25);
+    background: rgba($white, 0.85);
     color: var(--card-primary, #334155);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
     transition: all 0.2s ease;
     flex-shrink: 0;
+    backdrop-filter: blur(4px);
 
-    mat-icon {
-      font-size: 14px;
-      width: 14px;
-      height: 14px;
-    }
+    mat-icon { font-size: 13px; width: 13px; height: 13px; }
 
     &:hover {
       background: var(--card-primary, #334155);
       color: $white;
       border-color: var(--card-primary, #334155);
       transform: translateY(-1px);
-      box-shadow: 0 6px 14px rgba(var(--card-primary-rgb, 71, 85, 105), 0.35);
+      box-shadow: 0 4px 12px rgba(var(--card-primary-rgb, 71,85,105), 0.3);
     }
 
     &:focus-visible {
@@ -334,17 +482,16 @@ $white: #ffffff;
     }
   }
 
-  // ============================================
-  // CARD BODY
-  // ============================================
+  // Card body
   .card-body {
     position: relative;
     z-index: 1;
     flex: 1;
+    padding: 18px 20px 0;
 
     h3 {
       margin: 0 0 8px;
-      font-size: 19px;
+      font-size: 22px;
       font-weight: 800;
       color: $dark;
       letter-spacing: -0.02em;
@@ -367,44 +514,45 @@ $white: #ffffff;
     }
   }
 
-  // ============================================
-  // META ROW : produits + ID
-  // ============================================
+  // Meta row
   .card-meta-row {
     position: relative;
     z-index: 1;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 18px 0 16px;
-    padding: 12px;
-    background: #f8fafc;
-    border: 1px dashed $border;
-    border-radius: 12px;
-    transition: background 0.25s ease, border-color 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 14px 20px;
+    padding: 10px 12px;
+    background: rgba(var(--card-primary-rgb, 71,85,105), 0.06);
+    border: 1px solid rgba(var(--card-primary-rgb, 71,85,105), 0.12);
+    border-radius: 11px;
+    transition: background 0.25s, border-color 0.25s;
+    flex-wrap: wrap;
   }
 
   .card-meta {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex: 1 1 0;
     min-width: 0;
 
+    & + .card-meta {
+      padding-left: 8px;
+      border-left: 1px dashed rgba(var(--card-primary-rgb, 71,85,105), 0.18);
+    }
+
     .meta-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: rgba(var(--card-primary-rgb, 71, 85, 105), 0.1);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(var(--card-primary-rgb, 71,85,105), 0.12);
       color: var(--card-primary, #334155);
       display: grid;
       place-items: center;
       flex-shrink: 0;
 
-      mat-icon {
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
-      }
+      mat-icon { font-size: 14px; width: 14px; height: 14px; }
     }
 
     .meta-value {
@@ -419,20 +567,19 @@ $white: #ffffff;
         color: $dark;
         letter-spacing: -0.01em;
       }
+
       small {
-        font-size: 10.5px;
+        font-size: 10px;
         color: $muted;
         text-transform: uppercase;
         letter-spacing: 0.06em;
         font-weight: 600;
-        margin-top: 2px;
+        margin-top: 1px;
       }
     }
   }
 
-  // ============================================
-  // FOOTER : hint + CTA
-  // ============================================
+  // Card footer
   .card-footer {
     position: relative;
     z-index: 1;
@@ -440,68 +587,61 @@ $white: #ffffff;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    padding: 0 20px 18px;
   }
 
   .card-hint {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 11.5px;
+    gap: 4px;
+    font-size: 11px;
     font-weight: 600;
     color: $muted;
-    opacity: 0.85;
 
-    mat-icon {
-      font-size: 14px;
-      width: 14px;
-      height: 14px;
-    }
+    mat-icon { font-size: 13px; width: 13px; height: 13px; }
   }
 
   .card-cta {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 9px 16px;
+    padding: 9px 18px;
     border-radius: 10px;
     background: var(--card-primary, #334155);
     color: $white;
     font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.02em;
-    box-shadow: 0 4px 12px rgba(var(--card-primary-rgb, 71, 85, 105), 0.25);
-    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 4px 10px rgba(var(--card-primary-rgb, 71,85,105), 0.28);
+    transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 
     mat-icon {
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
-      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      font-size: 15px;
+      width: 15px;
+      height: 15px;
+      transition: transform 0.25s ease;
     }
   }
 
-  // ============================================
-  // STATES : hover / focus / loading / disabled
-  // ============================================
+  // Hover
   &:hover {
-    transform: translateY(-4px);
-    border-color: rgba(var(--card-primary-rgb, 71, 85, 105), 0.45);
+    transform: translateY(-5px);
+    border-color: rgba(var(--card-primary-rgb, 71,85,105), 0.4);
     box-shadow:
-      0 18px 38px rgba(15, 23, 42, 0.1),
-      0 4px 12px rgba(var(--card-primary-rgb, 71, 85, 105), 0.12);
+      0 22px 44px rgba(15,23,42,0.1),
+      0 6px 16px rgba(var(--card-primary-rgb, 71,85,105), 0.14);
 
-    .card-glow { opacity: 1; }
+    .card-glow   { opacity: 1; }
     .card-accent { transform: scaleY(1); }
-    .card-icon { transform: scale(1.06) rotate(-3deg); }
+    .card-icon   { transform: scale(1.08) rotate(-4deg); }
 
     .card-meta-row {
-      background: rgba(var(--card-primary-rgb, 71, 85, 105), 0.04);
-      border-color: rgba(var(--card-primary-rgb, 71, 85, 105), 0.2);
-      border-style: solid;
+      background: rgba(var(--card-primary-rgb, 71,85,105), 0.1);
+      border-color: rgba(var(--card-primary-rgb, 71,85,105), 0.22);
     }
 
     .card-cta {
-      box-shadow: 0 8px 20px rgba(var(--card-primary-rgb, 71, 85, 105), 0.4);
+      box-shadow: 0 8px 20px rgba(var(--card-primary-rgb, 71,85,105), 0.4);
       transform: translateX(2px);
       mat-icon { transform: translateX(3px); }
     }
@@ -509,23 +649,31 @@ $white: #ffffff;
 
   &:focus-visible {
     outline: 3px solid var(--card-primary, #334155);
-    outline-offset: 4px;
+    outline-offset: 3px;
   }
 
   &.loading {
     cursor: progress;
     transform: none;
-
     .card-cta { background: var(--card-secondary, #64748b); }
   }
 
   &.disabled {
-    opacity: 0.45;
+    opacity: 0.42;
     pointer-events: none;
-    filter: grayscale(20%);
+    filter: grayscale(25%);
   }
 }
 
+@keyframes pulse-dot {
+  0%   { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); }
+  60%  { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// ÉTATS (loading / error / empty)
+// ═══════════════════════════════════════════════════════════
 .state-message {
   display: flex;
   flex-direction: column;
@@ -535,29 +683,10 @@ $white: #ffffff;
   text-align: center;
   max-width: 480px;
 
-  mat-icon {
-    font-size: 44px;
-    width: 44px;
-    height: 44px;
-    color: #cbd5e1;
-  }
-
-  p {
-    margin: 0;
-    font-size: 14px;
-    color: $dark;
-    font-weight: 600;
-  }
-
-  small {
-    font-size: 12.5px;
-    color: $muted;
-    line-height: 1.5;
-  }
-
-  &.error mat-icon {
-    color: #ef4444;
-  }
+  mat-icon { font-size: 48px; width: 48px; height: 48px; color: #cbd5e1; }
+  p { margin: 0; font-size: 14px; color: $dark; font-weight: 600; }
+  small { font-size: 12.5px; color: $muted; line-height: 1.5; }
+  &.error mat-icon { color: #ef4444; }
 
   .retry-btn {
     margin-top: 8px;
@@ -573,30 +702,20 @@ $white: #ffffff;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    transition: all 0.2s ease;
 
-    mat-icon {
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
-    }
-
-    &:hover { background: #1e293b; }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    mat-icon { font-size: 16px; width: 16px; height: 16px; }
+    &:hover { background: #1e293b; transform: translateY(-1px); }
+    &:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
   }
 
   .create-btn {
     background: linear-gradient(135deg, #0f766e, #14b8a6);
-
-    &:hover {
-      background: linear-gradient(135deg, #0d655e, #0f9d8f);
-    }
+    &:hover { background: linear-gradient(135deg, #0d655e, #0f9d8f); }
   }
 }
 
+// ── Create form ───────────────────────────────────────────────
 .create-service-form {
   width: 100%;
   max-width: 420px;
@@ -604,11 +723,11 @@ $white: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 20px;
+  padding: 22px;
   background: $white;
   border: 1px solid $border;
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(15,23,42,0.06);
 
   .form-field {
     display: flex;
@@ -623,39 +742,30 @@ $white: #ffffff;
       text-transform: uppercase;
       letter-spacing: 0.04em;
 
-      strong {
-        color: #dc2626;
-        font-weight: 700;
-      }
+      strong { color: #dc2626; }
     }
 
-    input,
-    textarea {
+    input, textarea {
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid $border;
+      border: 1.5px solid $border;
       background: $bg;
       font-size: 13.5px;
       font-family: inherit;
       color: $dark;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s, background 0.2s;
 
       &:focus {
         outline: none;
         border-color: #0f766e;
         background: $white;
+        box-shadow: 0 0 0 3px rgba(15,118,110,0.08);
       }
 
-      &:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
+      &:disabled { opacity: 0.6; cursor: not-allowed; }
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 64px;
-    }
+    textarea { resize: vertical; min-height: 64px; }
   }
 
   .form-actions {
@@ -677,48 +787,37 @@ $white: #ffffff;
     font-family: inherit;
     transition: all 0.2s ease;
 
-    &:hover:not(:disabled) {
-      background: #f1f5f9;
-      color: $dark;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    &:hover:not(:disabled) { background: #f1f5f9; color: $dark; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 }
 
+// ── Spinner ───────────────────────────────────────────────────
 .spinner {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 3px solid #e2e8f0;
+  border: 3px solid $border;
   border-top-color: $dark;
   animation: spin 0.8s linear infinite;
 
   &.spinner-sm {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.4);
+    border-color: rgba(255,255,255,0.35);
     border-top-color: $white;
   }
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
+// ── Footer page ───────────────────────────────────────────────
 .categories-footer {
   position: relative;
   z-index: 2;
   text-align: center;
   padding-top: 28px;
 
-  p {
-    margin: 0;
-    font-size: 12px;
-    color: $muted;
-  }
+  p { margin: 0; font-size: 12px; color: $muted; }
 }

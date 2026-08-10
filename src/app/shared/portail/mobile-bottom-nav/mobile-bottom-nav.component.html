@@ -18,10 +18,13 @@
         class="nav-item"
         [class.active]="isActive(item)"
         (click)="navigate(item)">
-        <div class="nav-icon">
-          <mat-icon [matBadge]="item.badge" [matBadgeHidden]="!item.badge" matBadgeSize="small" matBadgeColor="warn">
-            {{ item.icon }}
-          </mat-icon>
+        <div
+          class="nav-icon"
+          [matBadge]="item.badge"
+          [matBadgeHidden]="!item.badge"
+          matBadgeSize="small"
+          matBadgeColor="warn">
+          <mat-icon>{{ item.icon }}</mat-icon>
         </div>
         <span class="nav-label">{{ item.label }}</span>
       </button>

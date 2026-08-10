@@ -1,0 +1,239 @@
+$blue:      #1d4ed8;
+$blue-dark: #1e3a8a;
+$blue-light: #eff6ff;
+$blue-mid:  #dbeafe;
+$gray-100:  #f1f5f9;
+$gray-200:  #e2e8f0;
+$gray-400:  #94a3b8;
+$gray-600:  #475569;
+$gray-800:  #1e293b;
+$red:       #ef4444;
+$radius:    8px;
+
+.fs-wrapper {
+  position: relative;
+  width: 100%;
+  font-size: 14px;
+}
+
+/* ── Trigger ── */
+.fs-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  min-height: 40px;
+  background: #fff;
+  border: 1.5px solid $gray-200;
+  border-radius: $radius;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+  user-select: none;
+
+  .fs-wrapper:hover & { border-color: $blue; }
+  .fs-wrapper.fs-open & {
+    border-color: $blue;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, .12);
+  }
+  .fs-wrapper.fs-error & { border-color: $red; box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
+  .fs-wrapper.fs-disabled & { background: $gray-100; cursor: not-allowed; opacity: .65; }
+}
+
+.fs-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fs-display-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fs-display-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: $gray-800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-display-sub {
+  font-size: 11px;
+  color: $gray-400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-display-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: $blue-light;
+  color: $blue-dark;
+  border: 1px solid $blue-mid;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+
+.fs-placeholder {
+  color: $gray-400;
+  font-size: 13.5px;
+  flex: 1;
+}
+
+.fs-trigger-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.fs-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  color: $gray-400;
+  transition: background .15s, color .15s;
+  padding: 0;
+
+  &:hover { background: $gray-200; color: $red; }
+
+  mat-icon { font-size: 14px; width: 14px; height: 14px; }
+}
+
+.fs-chevron {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: $gray-400;
+  transition: transform .2s;
+  .fs-wrapper.fs-open & { transform: rotate(180deg); }
+}
+
+/* ── Dropdown panel ── */
+.fs-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #fff;
+  border: 1.5px solid $blue;
+  border-radius: $radius;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  overflow: hidden;
+  animation: fs-slide-in .15s ease;
+}
+
+@keyframes fs-slide-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fs-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid $gray-100;
+  background: $gray-100;
+
+  mat-icon { font-size: 17px; width: 17px; height: 17px; color: $gray-400; flex-shrink: 0; }
+}
+
+.fs-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  color: $gray-800;
+  outline: none;
+
+  &::placeholder { color: $gray-400; }
+}
+
+/* ── List ── */
+.fs-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 220px;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb { background: $gray-200; border-radius: 4px; }
+}
+
+.fs-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background .12s;
+
+  &:hover { background: $blue-light; }
+  &.fs-option-active { background: $blue-mid; }
+}
+
+.fs-option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.fs-option-label {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: $gray-800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-option-sub {
+  font-size: 11.5px;
+  color: $gray-400;
+}
+
+.fs-option-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: $blue-light;
+  color: $blue-dark;
+  border: 1px solid $blue-mid;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+
+.fs-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  color: $gray-400;
+  font-size: 13px;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+}

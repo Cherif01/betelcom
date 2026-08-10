@@ -98,17 +98,13 @@
         <div class="modal-body">
           <div class="form-row">
             <div class="form-group">
-              <label for="fournisseur_id">Fournisseur <span class="required">*</span></label>
-              <select
-                id="fournisseur_id"
+              <label>Fournisseur <span class="required">*</span></label>
+              <app-filterable-select
                 formControlName="fournisseur_id"
-                [class.error]="achatForm.get('fournisseur_id')?.invalid && achatForm.get('fournisseur_id')?.touched"
-              >
-                <option value="">Sélectionner un fournisseur</option>
-                <option *ngFor="let fournisseur of fournisseurs" [value]="fournisseur.id">
-                  {{ fournisseur.name }}
-                </option>
-              </select>
+                [items]="fournisseurItems"
+                placeholder="Sélectionner un fournisseur"
+                [hasError]="!!(achatForm.get('fournisseur_id')?.invalid && achatForm.get('fournisseur_id')?.touched)"
+              ></app-filterable-select>
               <span class="error-message" *ngIf="achatForm.get('fournisseur_id')?.invalid && achatForm.get('fournisseur_id')?.touched">
                 Le fournisseur est obligatoire
               </span>
@@ -160,12 +156,13 @@
                 <tbody>
                   <tr *ngFor="let detail of details.controls; let i = index" [formGroupName]="i">
                     <td>
-                      <select formControlName="product_id" (change)="onProductChange(i)" [class.error]="detail.get('product_id')?.invalid && detail.get('product_id')?.touched">
-                        <option value="">Sélectionner un produit</option>
-                        <option *ngFor="let product of products" [value]="product.id">
-                          {{ product.name }} ({{ product.reference }})
-                        </option>
-                      </select>
+                      <app-filterable-select
+                        formControlName="product_id"
+                        [items]="productItems"
+                        placeholder="Sélectionner un produit"
+                        [hasError]="!!(detail.get('product_id')?.invalid && detail.get('product_id')?.touched)"
+                        (valueChange)="onProductChange(i)"
+                      ></app-filterable-select>
                     </td>
                     <td>
                       <input

@@ -1,0 +1,56 @@
+<div class="fs-wrapper" [class.fs-open]="isOpen" [class.fs-error]="hasError" [class.fs-disabled]="disabled">
+
+  <!-- Trigger button -->
+  <div class="fs-trigger" (click)="toggle()">
+    <div class="fs-display" *ngIf="selectedItem; else emptyPlaceholder">
+      <div class="fs-display-main">
+        <span class="fs-display-label">{{ selectedItem.label }}</span>
+        <span class="fs-display-sub" *ngIf="selectedItem.sublabel">{{ selectedItem.sublabel }}</span>
+      </div>
+      <span class="fs-display-badge" *ngIf="selectedItem.badge">{{ selectedItem.badge }}</span>
+    </div>
+    <ng-template #emptyPlaceholder>
+      <span class="fs-placeholder">{{ placeholder }}</span>
+    </ng-template>
+    <div class="fs-trigger-end">
+      <button type="button" class="fs-clear" *ngIf="selectedItem" (click)="clear($event)">
+        <mat-icon>close</mat-icon>
+      </button>
+      <mat-icon class="fs-chevron">expand_more</mat-icon>
+    </div>
+  </div>
+
+  <!-- Dropdown panel -->
+  <div class="fs-panel" *ngIf="isOpen">
+    <div class="fs-search-row">
+      <mat-icon>search</mat-icon>
+      <input
+        class="fs-search-input"
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Rechercher..."
+        (click)="$event.stopPropagation()"
+        autofocus
+      />
+    </div>
+    <ul class="fs-list">
+      <li
+        *ngFor="let item of filteredItems"
+        class="fs-option"
+        [class.fs-option-active]="item.value == selectedItem?.value"
+        (click)="select(item)"
+      >
+        <div class="fs-option-body">
+          <span class="fs-option-label">{{ item.label }}</span>
+          <span class="fs-option-sub" *ngIf="item.sublabel">{{ item.sublabel }}</span>
+        </div>
+        <span class="fs-option-badge" *ngIf="item.badge">{{ item.badge }}</span>
+      </li>
+      <li class="fs-empty" *ngIf="filteredItems.length === 0">
+        <mat-icon>search_off</mat-icon>
+        <span>Aucun résultat</span>
+      </li>
+    </ul>
+  </div>
+
+</div>

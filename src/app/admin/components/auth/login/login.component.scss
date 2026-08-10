@@ -1,432 +1,452 @@
-// ============================================
-// LOGIN · v2026 — Bleu premium
-// Bulles transparentes + effet souris 3D
-// ============================================
+// ============================================================
+// LOGIN — Split layout : hero violet + formulaire
+// ============================================================
 
-// Brand · palette bleue
-$primary: #2563EB;         // Blue 600
-$primary-light: #60A5FA;   // Blue 400
-$primary-lighter: #93C5FD; // Blue 300
-$primary-dark: #1D4ED8;    // Blue 700
-$primary-deep: #1E3A8A;    // Blue 900
-$primary-50: #EFF6FF;
-$primary-100: #DBEAFE;
+$purple-950: #2e1065;
+$purple-900: #4c1d95;
+$purple-800: #5b21b6;
+$purple-700: #6d28d9;
+$purple-600: #7c3aed;
+$purple-500: #8b5cf6;
+$purple-400: #a78bfa;
+$purple-300: #c4b5fd;
+$purple-200: #ddd6fe;
+$purple-100: #ede9fe;
+$purple-50:  #f5f3ff;
 
-// Guinée (badge bas)
-$gn-red: #CE1126;
-$gn-yellow: #FCD116;
-$gn-green: #009460;
-
-// Neutres
-$bg: #F5F8FF;
-$ink: #0F172A;
-$ink-2: #334155;
-$muted: #64748B;
-$muted-2: #94A3B8;
-$line: #E2E8F0;
 $white: #ffffff;
+$text:  #0f172a;
+$text-muted: #64748b;
+$text-soft:  #94a3b8;
+$border: #e2e8f0;
+$error:  #ef4444;
+$success:#10b981;
 
-$ease: cubic-bezier(.2, .8, .2, 1);
-$shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
-$shadow-md: 0 14px 40px rgba(15, 23, 42, 0.1);
-$shadow-lg: 0 28px 70px rgba(37, 99, 235, 0.22);
+:host { display: block; }
 
-// ============================================
-// ANIMATIONS
-// ============================================
-@keyframes rise {
-  from { opacity: 0; transform: translateY(16px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes floatUp {
-  0% {
-    transform: translateY(0) translateX(0) scale(1);
-    opacity: 0;
-  }
-  10% { opacity: .9; }
-  50% {
-    transform: translateY(-45vh) translateX(20px) scale(1.06);
-    opacity: .7;
-  }
-  90% { opacity: .5; }
-  100% {
-    transform: translateY(-100vh) translateX(-15px) scale(.85);
-    opacity: 0;
-  }
-}
-@keyframes logoPulse {
-  0%, 100% { box-shadow: 0 10px 26px rgba(37, 99, 235, .35), 0 0 0 0 rgba(37, 99, 235, .35); }
-  50% { box-shadow: 0 10px 26px rgba(37, 99, 235, .45), 0 0 0 14px rgba(37, 99, 235, 0); }
-}
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-// ============================================
-// PAGE
-// ============================================
-.auth-page {
-  position: relative;
+.login-page {
   min-height: 100vh;
-  width: 100%;
-  background:
-    radial-gradient(ellipse at top left, rgba(96, 165, 250, .22), transparent 60%),
-    radial-gradient(ellipse at bottom right, rgba(147, 197, 253, .28), transparent 60%),
-    linear-gradient(180deg, #EAF2FF 0%, $bg 100%);
-  color: $ink;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  -webkit-font-smoothing: antialiased;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: $white;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   overflow: hidden;
+  color: $text;
 
-  * { box-sizing: border-box; }
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
 }
 
-// ============================================
-// BACKGROUND · Bulles transparentes
-// ============================================
-.auth-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.bubble {
-  position: absolute;
-  bottom: -180px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 30%,
-      rgba(255, 255, 255, .55) 0%,
-      rgba(96, 165, 250, .22) 45%,
-      rgba(37, 99, 235, .1) 100%);
-  border: 1px solid rgba(255, 255, 255, .45);
-  backdrop-filter: blur(2px);
-  box-shadow:
-    inset 0 0 22px rgba(255, 255, 255, .35),
-    0 6px 18px rgba(37, 99, 235, .1);
-  animation: floatUp 22s linear infinite;
-  will-change: transform, opacity;
-}
-
-.b1  { left:  6%;  width:  70px; height:  70px; animation-duration: 24s; animation-delay:  -2s; }
-.b2  { left: 18%;  width: 110px; height: 110px; animation-duration: 30s; animation-delay:  -8s; }
-.b3  { left: 30%;  width:  45px; height:  45px; animation-duration: 18s; animation-delay:  -4s; }
-.b4  { left: 45%;  width:  90px; height:  90px; animation-duration: 26s; animation-delay: -14s; }
-.b5  { left: 58%;  width:  60px; height:  60px; animation-duration: 20s; animation-delay: -10s; }
-.b6  { left: 70%;  width: 140px; height: 140px; animation-duration: 32s; animation-delay:  -6s; }
-.b7  { left: 82%;  width:  55px; height:  55px; animation-duration: 22s; animation-delay: -16s; }
-.b8  { left: 90%;  width:  85px; height:  85px; animation-duration: 28s; animation-delay: -12s; }
-.b9  { left: 12%;  width: 100px; height: 100px; animation-duration: 34s; animation-delay: -20s; }
-.b10 { left: 65%;  width:  40px; height:  40px; animation-duration: 16s; animation-delay:  -3s; }
-
-.bg-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(37, 99, 235, .04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, .04) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse at center, #000 25%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, transparent 70%);
-}
-
-// ============================================
-// CENTER LAYOUT
-// ============================================
-.auth-center {
+// ============================================================
+// HERO (Colonne gauche)
+// ============================================================
+.login-hero {
   position: relative;
-  z-index: 1;
-  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(196, 181, 253, 0.35), transparent 55%),
+    radial-gradient(circle at 90% 100%, rgba(46, 16, 101, 0.45), transparent 55%),
+    linear-gradient(135deg, $purple-700 0%, $purple-900 55%, $purple-950 100%);
+  color: $white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(28px, 5vw, 64px);
+
+  @media (max-width: 960px) {
+    display: none;
+  }
+
+  .hero-orbs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.55;
+
+      &.orb-1 {
+        width: 320px; height: 320px;
+        top: -80px; left: -60px;
+        background: $purple-400;
+        animation: floaty 12s ease-in-out infinite;
+      }
+      &.orb-2 {
+        width: 260px; height: 260px;
+        bottom: -70px; right: -40px;
+        background: $purple-500;
+        animation: floaty 14s ease-in-out infinite reverse;
+      }
+      &.orb-3 {
+        width: 200px; height: 200px;
+        top: 55%; left: 60%;
+        background: #d946ef;
+        opacity: 0.35;
+        animation: floaty 16s ease-in-out infinite;
+      }
+    }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 520px;
+    margin: 0 auto;
+    width: 100%;
+    gap: clamp(24px, 3vw, 40px);
+  }
+
+  // ---- Illustration folder ----
+  .hero-illustration {
+    display: flex;
+    justify-content: flex-start;
+    animation: fadeUp 0.7s ease both;
+
+    .folder-svg {
+      width: clamp(220px, 30vw, 320px);
+      height: auto;
+      filter: drop-shadow(0 24px 40px rgba(15, 23, 42, 0.4));
+      animation: floaty 6s ease-in-out infinite;
+    }
+  }
+
+  // ---- Titre 2 lignes ----
+  .hero-title {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: fadeUp 0.7s .1s ease both;
+
+    span { color: rgba($white, 0.92); }
+
+    .highlight {
+      background: linear-gradient(135deg, $purple-300 0%, #fff 60%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+  }
+
+  // ---- Sous-titre discret en bas ----
+  .hero-subtitle {
+    margin: 0;
+    font-size: clamp(13px, 1.05vw, 15px);
+    color: rgba($white, 0.72);
+    line-height: 1.6;
+    max-width: 440px;
+    animation: fadeUp 0.7s .2s ease both;
+  }
+}
+
+// ============================================================
+// FORM PANEL (Colonne droite)
+// ============================================================
+.login-form-panel {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
-  perspective: 1400px;
-}
+  padding: clamp(20px, 4vw, 56px);
+  background: $white;
+  overflow-y: auto;
 
-// ============================================
-// CARD · Glass + Tilt 3D
-// ============================================
-.auth-card {
-  --mx: 50%;
-  --my: 50%;
-  --rx: 0deg;
-  --ry: 0deg;
+  .btn-back-home {
+    position: absolute;
+    top: clamp(16px, 3vw, 28px);
+    right: clamp(16px, 3vw, 28px);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 999px;
+    background: $white;
+    border: 1.5px solid $border;
+    color: $text-muted;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    transition: all .22s ease;
+    z-index: 3;
 
-  position: relative;
-  width: 100%;
-  max-width: 430px;
-  background: rgba(255, 255, 255, .78);
-  backdrop-filter: blur(20px) saturate(1.3);
-  -webkit-backdrop-filter: blur(20px) saturate(1.3);
-  border: 1px solid rgba(255, 255, 255, .7);
-  border-radius: 24px;
-  box-shadow: $shadow-lg;
-  padding: 32px 30px 24px;
-  animation: rise .6s $ease both;
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: $purple-600;
+      transition: transform .22s ease;
+    }
 
-  transform-style: preserve-3d;
-  transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry));
-  transition: transform .45s $ease, box-shadow .3s ease;
+    &:hover {
+      background: $purple-50;
+      border-color: $purple-300;
+      color: $purple-800;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba($purple-700, 0.18);
 
-  &:hover {
-    box-shadow: 0 34px 80px rgba(37, 99, 235, 0.28);
+      mat-icon {
+        color: $purple-700;
+        transform: translateX(-3px);
+      }
+    }
+
+    @media (max-width: 960px) {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: $white;
+      backdrop-filter: blur(12px);
+
+      mat-icon { color: $white; }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.28);
+        border-color: rgba(255, 255, 255, 0.55);
+        color: $white;
+
+        mat-icon { color: $white; }
+      }
+    }
+
+    @media (max-width: 480px) {
+      top: 14px;
+      right: 14px;
+      padding: 7px 12px 7px 8px;
+      font-size: 11.5px;
+
+      span { display: none; }
+    }
   }
 
-  // Reflet subtil bord supérieur
+  @media (max-width: 960px) {
+    min-height: 100vh;
+    min-height: 100svh;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(196, 181, 253, 0.35), transparent 55%),
+      radial-gradient(circle at 90% 90%, rgba(46, 16, 101, 0.4), transparent 55%),
+      linear-gradient(135deg, $purple-700 0%, $purple-900 55%, $purple-950 100%);
+    padding: 16px;
+  }
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  animation: fadeUp 0.6s ease both;
+
+  // Contour + ombre visible sur tous les écrans
+  background: $white;
+  border: 1px solid rgba($purple-200, 0.7);
+  border-radius: 22px;
+  padding: clamp(24px, 3vw, 36px);
+  box-shadow:
+    0 22px 60px rgba(76, 29, 149, 0.18),
+    0 8px 22px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  position: relative;
+
+  // Halo violet discret au-dessus
   &::before {
     content: '';
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
+    inset: -1px;
+    border-radius: 22px;
     padding: 1px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 50%);
+    background: linear-gradient(135deg, rgba($purple-400, 0.35), rgba($purple-100, 0) 60%);
     -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
             mask-composite: exclude;
     pointer-events: none;
-    z-index: 1;
   }
-}
 
-// Glow suivant la souris
-.card-glow {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity .3s ease;
-  background: radial-gradient(
-    380px circle at var(--mx) var(--my),
-    rgba(96, 165, 250, .28),
-    rgba(37, 99, 235, .08) 40%,
-    transparent 70%
-  );
-}
-.auth-card:hover .card-glow { opacity: 1; }
-
-// Contenu au-dessus du glow
-.auth-card > *:not(.card-glow) { position: relative; z-index: 2; }
-
-// Drapeau Guinée (mini)
-.gn-flag {
-  display: inline-flex;
-  width: 20px;
-  height: 14px;
-  border-radius: 3px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
-  flex-shrink: 0;
-
-  .gn-stripe {
-    flex: 1;
-    &.gn-red { background: $gn-red; }
-    &.gn-yellow { background: $gn-yellow; }
-    &.gn-green { background: $gn-green; }
+  @media (max-width: 960px) {
+    box-shadow:
+      0 30px 80px rgba(15, 23, 42, 0.35),
+      0 10px 24px rgba(76, 29, 149, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.6);
   }
-}
 
-// ============================================
-// BRAND MARK · Centré en haut
-// ============================================
-.brand-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 4px;
-  margin-bottom: 22px;
-  text-decoration: none;
-  color: $ink;
-
-  .brand-logo {
-    width: 66px;
-    height: 66px;
+  @media (max-width: 420px) {
+    gap: 16px;
+    padding: 24px 20px;
     border-radius: 18px;
-    background: linear-gradient(135deg, $primary-light, $primary-dark);
+  }
+}
+
+// ---- Brand ----
+.form-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  align-self: flex-start;
+  padding: 6px 10px 6px 6px;
+  border-radius: 14px;
+  transition: background .2s ease;
+
+  &:hover { background: $purple-50; }
+
+  .brand-mark {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, $purple-600 0%, $purple-800 100%);
+    color: $white;
     display: grid;
     place-items: center;
+    box-shadow: 0 8px 20px rgba($purple-700, 0.35);
+    flex-shrink: 0;
     overflow: hidden;
-    margin-bottom: 8px;
-    animation: logoPulse 3s ease-in-out infinite;
-    transition: transform .35s $ease;
 
     img {
-      width: 68%;
-      height: 68%;
-      object-fit: contain;
-      filter: brightness(0) invert(1);
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      object-fit: cover;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: $white;
+      letter-spacing: 0.02em;
     }
   }
-  &:hover .brand-logo {
-    transform: scale(1.05) rotate(-3deg);
-  }
-  .brand-name {
-    display: block;
-    font-weight: 900;
-    font-size: 22px;
-    letter-spacing: -.02em;
-    line-height: 1.1;
-    color: $primary-deep;
-    background: linear-gradient(135deg, $primary-deep, $primary);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .brand-tag {
-    display: block;
-    font-size: 11.5px;
-    color: $muted;
-    text-transform: uppercase;
-    letter-spacing: .18em;
-    font-weight: 600;
-    margin-top: 2px;
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+
+    strong {
+      font-size: 17px;
+      font-weight: 800;
+      color: $text;
+      letter-spacing: -0.02em;
+    }
+
+    small {
+      font-size: 11.5px;
+      color: $text-muted;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
   }
 }
 
-// ============================================
-// FORM HEAD
-// ============================================
+// ---- Head ----
 .form-head {
-  text-align: center;
-  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .form-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 800;
+    color: $purple-700;
+    background: $purple-100;
+    padding: 5px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
 
   h2 {
-    font-size: clamp(1.3rem, 3.5vw, 1.6rem);
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 28px);
     font-weight: 800;
-    color: $ink;
-    margin: 0 0 6px;
-    letter-spacing: -.02em;
-    line-height: 1.15;
+    color: $text;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
+
   p {
     margin: 0;
-    font-size: 13px;
-    color: $muted;
+    font-size: 14px;
+    color: $text-muted;
     line-height: 1.5;
   }
 }
 
-// ============================================
-// FORM
-// ============================================
-.form {
+// ============================================================
+// FORM FIELDS (Material overrides)
+// ============================================================
+.login-form {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
 
-// Material form fields — inputs plus grands, gras, icônes alignées avec espace
-.field {
-  width: 100%;
-  margin-bottom: 4px;
+  .field {
+    width: 100%;
 
-  ::ng-deep .mdc-text-field--outlined {
-    background: rgba(239, 246, 255, .5);
-    border-radius: 14px;
-  }
+    .field-icon {
+      color: $purple-500;
+      margin-right: 8px;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
 
-  ::ng-deep .mat-mdc-form-field-infix {
-    padding-top: 14px !important;
-    padding-bottom: 14px !important;
-    min-height: 52px !important;
-  }
-
-  ::ng-deep .mdc-notched-outline__leading,
-  ::ng-deep .mdc-notched-outline__notch,
-  ::ng-deep .mdc-notched-outline__trailing {
-    border-color: $line !important;
-    transition: border-color .2s ease;
-  }
-
-  ::ng-deep .mdc-text-field--focused {
-    .mdc-notched-outline__leading,
-    .mdc-notched-outline__notch,
-    .mdc-notched-outline__trailing {
-      border-color: $primary !important;
-      border-width: 2px !important;
+    ::ng-deep {
+      .mat-mdc-form-field-focus-overlay { background: transparent; }
+      .mdc-text-field--outlined:not(.mdc-text-field--disabled).mdc-text-field--focused {
+        .mdc-notched-outline__leading,
+        .mdc-notched-outline__notch,
+        .mdc-notched-outline__trailing {
+          border-color: $purple-600 !important;
+          border-width: 2px !important;
+        }
+      }
+      .mdc-floating-label,
+      .mat-mdc-floating-label,
+      .mdc-floating-label--float-above { color: $text-muted !important; }
+      .mdc-text-field--focused .mdc-floating-label { color: $purple-700 !important; }
     }
   }
-
-  // Espace entre l'icône préfixe et le texte
-  ::ng-deep .mat-mdc-form-field-icon-prefix {
-    padding-left: 14px;
-    padding-right: 12px;
-    display: inline-flex;
-    align-items: center;
-    align-self: center;
-  }
-
-  // Icône préfixe adaptée à la hauteur du champ
-  ::ng-deep .input-icon {
-    color: $primary;
-    font-size: 22px;
-    width: 22px;
-    height: 22px;
-    line-height: 22px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  // Texte de saisie plus grand + gras
-  ::ng-deep input.mat-mdc-input-element {
-    font-family: inherit;
-    color: $ink;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: .01em;
-    padding: 4px 0;
-    caret-color: $primary;
-  }
-
-  ::ng-deep input.mat-mdc-input-element::placeholder {
-    font-weight: 500;
-    color: $muted-2;
-    letter-spacing: 0;
-  }
-
-  ::ng-deep .mat-mdc-form-field-label,
-  ::ng-deep .mdc-floating-label {
-    color: $muted;
-    font-weight: 600;
-  }
-  ::ng-deep .mdc-text-field--focused .mdc-floating-label {
-    color: $primary !important;
-  }
-
-  ::ng-deep .mat-mdc-form-field-error {
-    font-size: 12px;
-    color: #ef4444;
-    font-weight: 500;
-  }
-
-  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
-    height: 18px;
-  }
-
-  // Suffixe (bouton œil)
-  ::ng-deep .mat-mdc-form-field-icon-suffix {
-    padding-right: 6px;
-    color: $muted;
-  }
 }
 
-// Helpers row : remember + forgot password
+// ---- Helpers ----
 .form-helpers {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin: 8px 2px 18px;
-  font-size: 13px;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 4px 6px;
+  flex-wrap: wrap;
 
   .remember {
     display: inline-flex;
@@ -434,228 +454,186 @@ $shadow-lg: 0 28px 70px rgba(37, 99, 235, 0.22);
     gap: 8px;
     cursor: pointer;
     user-select: none;
-    color: $ink-2;
-    font-weight: 600;
+    font-size: 13px;
+    color: $text-muted;
+    font-weight: 500;
+    position: relative;
 
-    input[type='checkbox'] {
-      width: 16px;
-      height: 16px;
-      accent-color: $primary;
-      cursor: pointer;
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.8px solid $border;
+      background: $white;
+      display: inline-grid;
+      place-items: center;
+      transition: all .2s ease;
+      flex-shrink: 0;
+
+      &::after {
+        content: '';
+        width: 10px;
+        height: 6px;
+        border-left: 2px solid $white;
+        border-bottom: 2px solid $white;
+        transform: rotate(-45deg) translate(1px, -1px);
+        opacity: 0;
+        transition: opacity .18s ease;
+      }
+    }
+
+    input:checked + .check-box {
+      background: linear-gradient(135deg, $purple-600, $purple-800);
+      border-color: $purple-700;
+      box-shadow: 0 3px 8px rgba($purple-700, 0.35);
+      &::after { opacity: 1; }
     }
   }
-}
 
-.link {
-  color: $primary-dark;
-  text-decoration: none;
-  font-weight: 600;
-  transition: color .2s ease;
-  &:hover { color: $primary; }
+  .link-forgot {
+    font-size: 13px;
+    color: $purple-700;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s ease;
 
-  &.link-muted {
-    color: $muted;
-    font-weight: 500;
-    &:hover { color: $primary-dark; }
+    &:hover { color: $purple-900; text-decoration: underline; }
   }
 }
 
-// ============================================
-// CTA
-// ============================================
-.btn-cta {
+// ---- Submit ----
+.btn-submit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  width: 100%;
   padding: 15px 22px;
-  border-radius: 14px;
   border: none;
-  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  border-radius: 14px;
+  background: linear-gradient(135deg, $purple-600 0%, $purple-800 100%);
   color: $white;
-  font-family: inherit;
-  font-weight: 800;
   font-size: 15px;
-  letter-spacing: .02em;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(37, 99, 235, .38);
-  transition: all .25s $ease;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  transition: all .25s cubic-bezier(.4, 0, .2, 1);
+  box-shadow:
+    0 10px 24px rgba($purple-700, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
   position: relative;
   overflow: hidden;
 
   &::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .28), transparent);
-    transition: left .6s ease;
+    inset: 0;
+    background: linear-gradient(135deg, $purple-700 0%, $purple-900 100%);
+    opacity: 0;
+    transition: opacity .25s ease;
   }
-  &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 32px rgba(37, 99, 235, .5);
-    &::before { left: 100%; }
-  }
-  &:active:not(:disabled) { transform: translateY(0); }
 
-  &:disabled {
-    cursor: not-allowed;
-    opacity: .85;
-    transform: none;
-  }
+  span, mat-icon, mat-spinner { position: relative; z-index: 1; }
 
   mat-icon {
     font-size: 20px;
     width: 20px;
     height: 20px;
-    transition: transform .25s $ease;
+    transition: transform .25s ease;
   }
-  &:hover:not(:disabled) mat-icon { transform: translateX(4px); }
 
-  ::ng-deep .mat-mdc-progress-spinner circle { stroke: $white; }
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba($purple-700, 0.42);
+    &::before { opacity: 1; }
+    mat-icon { transform: translateX(4px); }
+  }
+
+  &:active:not(:disabled) { transform: translateY(0); }
+
+  &:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  ::ng-deep .mdc-circular-progress__indeterminate-circle-graphic {
+    stroke: $white !important;
+  }
 }
 
-// ============================================
-// FOOTER
-// ============================================
+// ---- Footer ----
 .form-foot {
-  margin-top: 20px;
-  padding-top: 18px;
-  border-top: 1px dashed rgba(37, 99, 235, .12);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
+  gap: 12px;
+  margin-top: 6px;
 
-  p {
+  .foot-text {
     margin: 0;
-    font-size: 13px;
-    color: $muted;
     text-align: center;
-  }
-}
+    font-size: 13.5px;
+    color: $text-muted;
 
-// Badge Made in Guinea
-.made-in-guinea {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 12px 6px 8px;
-  background: linear-gradient(135deg, rgba(239, 246, 255, .9), rgba(219, 234, 254, .6));
-  border: 1px solid rgba(37, 99, 235, .18);
-  border-radius: 999px;
-  transition: transform .3s $ease;
-  backdrop-filter: blur(4px);
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(15, 23, 42, .08);
-  }
-
-  .mig-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.05;
-    small {
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: .12em;
-      color: $muted;
-      font-weight: 600;
-    }
-    strong {
-      font-size: 11.5px;
+    .link-primary {
+      color: $purple-700;
       font-weight: 700;
-      color: $ink;
-      letter-spacing: -.005em;
+      text-decoration: none;
+      transition: color .2s ease;
+      &:hover { color: $purple-900; text-decoration: underline; }
+    }
+  }
+
+  .trust-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: $text-soft;
+    font-weight: 600;
+
+    mat-icon {
+      font-size: 15px;
+      width: 15px;
+      height: 15px;
+      color: $success;
     }
   }
 }
 
-.trust-line {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: $muted-2;
-  font-weight: 500;
-
-  mat-icon {
-    font-size: 13px;
-    width: 13px;
-    height: 13px;
-    color: $gn-green;
-  }
+// ============================================================
+// Animations
+// ============================================================
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-// ============================================
-// RESPONSIVE
-// ============================================
-
-// Mobile (< 600px)
-@media (max-width: 600px) {
-  .auth-center { padding: 16px 14px; }
-  .auth-card {
-    max-width: 100%;
-    padding: 26px 22px 20px;
-    border-radius: 22px;
-  }
-  .brand-mark { margin-bottom: 18px; }
-  .brand-mark .brand-logo { width: 60px; height: 60px; border-radius: 16px; }
-  .brand-mark .brand-name { font-size: 20px; }
-  .form-head { margin-bottom: 18px; }
-  .form-head h2 { font-size: 1.35rem; }
-  .field ::ng-deep input.mat-mdc-input-element { font-size: 15.5px; }
-  .bubble { opacity: .7; }
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50%      { transform: translateY(-14px) translateX(6px); }
 }
 
-// Petit mobile (< 380px)
+// ============================================================
+// Mobile compact — pas de scroll
+// ============================================================
+@media (max-width: 960px) and (max-height: 780px) {
+  .form-wrapper { gap: 14px; padding: 20px 20px; }
+  .form-head h2 { font-size: 20px; }
+  .form-head p  { font-size: 13px; }
+  .login-form { gap: 4px; }
+  .btn-submit { padding: 13px 18px; font-size: 14px; }
+  .form-brand .brand-mark { width: 40px; height: 40px; }
+}
+
 @media (max-width: 380px) {
-  .auth-center { padding: 12px 10px; }
-  .auth-card { padding: 22px 18px 18px; border-radius: 20px; }
-  .brand-mark .brand-logo { width: 54px; height: 54px; border-radius: 14px; }
-  .brand-mark .brand-name { font-size: 18px; }
-  .form-head h2 { font-size: 1.2rem; }
-  .form-head p { font-size: 12.5px; }
-  .field ::ng-deep .mat-mdc-form-field-infix { min-height: 48px !important; }
-  .btn-cta { padding: 13px 20px; font-size: 14.5px; }
-}
-
-// Tablette (601 – 1024px)
-@media (min-width: 601px) and (max-width: 1024px) {
-  .auth-card { max-width: 440px; padding: 34px 32px 26px; }
-}
-
-// Desktop (>= 1025px)
-@media (min-width: 1025px) {
-  .auth-card { max-width: 450px; padding: 36px 34px 28px; }
-}
-
-// Grand écran (>= 1600px)
-@media (min-width: 1600px) {
-  .auth-card { max-width: 470px; }
-  .bubble { opacity: 1; }
-}
-
-// Écran très bas (paysage court)
-@media (max-height: 720px) and (min-width: 600px) {
-  .auth-center { align-items: flex-start; padding-top: 28px; padding-bottom: 28px; }
-  .auth-card { padding: 26px 28px 20px; }
-  .brand-mark { margin-bottom: 14px; }
-  .brand-mark .brand-logo { width: 56px; height: 56px; }
-  .form-head { margin-bottom: 14px; }
-  .form-foot { margin-top: 14px; padding-top: 12px; gap: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .001ms !important;
-  }
-  .bubble { animation: none !important; opacity: .35; }
-  .auth-card { transform: none !important; }
+  .form-wrapper { padding: 18px 16px; }
+  .form-head .form-eyebrow { font-size: 10px; padding: 4px 10px; }
 }

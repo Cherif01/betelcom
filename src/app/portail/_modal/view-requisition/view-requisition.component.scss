@@ -83,6 +83,83 @@ $white: #ffffff;
 }
 
 // ============================================
+// BANDEAU MOTIF DE REJET (version épurée)
+// ============================================
+.rejection-banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  margin: 16px 24px 4px;
+  background: #fef8f8;
+  border: 1px solid #f4d0d0;
+  border-left: 3px solid #dc2626;
+  border-radius: 8px;
+
+  .rejection-icon {
+    flex-shrink: 0;
+    color: #dc2626;
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .rejection-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rejection-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    .rejection-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #b91c1c;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .rejection-meta {
+      font-size: 11.5px;
+      color: #64748b;
+
+      b {
+        color: #334155;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .rejection-motif {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #334155;
+
+    .motif-label {
+      font-weight: 600;
+      color: #475569;
+      margin-right: 4px;
+    }
+
+    .motif-text {
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  }
+}
+
+// ============================================
 // BON DE COMMANDE CONTAINER
 // ============================================
 .bon-commande {

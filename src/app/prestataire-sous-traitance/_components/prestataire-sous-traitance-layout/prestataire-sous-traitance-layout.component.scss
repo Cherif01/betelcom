@@ -1,0 +1,57 @@
+:host {
+  --pst-primary: #F59E0B;
+  --pst-primary-rgb: 245, 158, 11;
+  --pst-gradient: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
+  display: block;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.pst-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.pst-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.pst-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: margin-left 0.3s ease;
+
+  .content-wrapper {
+    flex: 1;
+    padding: 20px;
+  }
+}
+
+.pst-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+
+  &.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

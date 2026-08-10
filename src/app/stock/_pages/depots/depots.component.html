@@ -115,22 +115,29 @@
 
       <!-- Card Footer Actions -->
       <div class="card-footer">
-        <button class="action-btn view" (click)="viewStock(depot)" title="Voir le stock" aria-label="Voir le stock">
-          <mat-icon>inventory</mat-icon>
-          <span>Stock</span>
-        </button>
-        <button class="action-btn edit" (click)="editDepot(depot)" title="Modifier" aria-label="Modifier">
-          <mat-icon>edit</mat-icon>
-          <span>Modifier</span>
-        </button>
-        <button class="action-btn toggle" (click)="toggleStatus(depot)" [title]="depot.status ? 'Désactiver' : 'Activer'" [attr.aria-label]="depot.status ? 'Désactiver' : 'Activer'">
-          <mat-icon>{{ depot.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
-          <span>{{ depot.status ? 'Désactiver' : 'Activer' }}</span>
-        </button>
-        <button class="action-btn delete" (click)="deleteDepot(depot)" title="Supprimer" aria-label="Supprimer">
-          <mat-icon>delete</mat-icon>
-          <span>Supprimer</span>
-        </button>
+        <div class="cf-group cf-group-primary">
+          <button class="cf-btn cf-view" (click)="viewStock(depot)" title="Voir le stock">
+            <span class="cf-icon"><mat-icon>inventory_2</mat-icon></span>
+            <span class="cf-label">Stock</span>
+          </button>
+          <button class="cf-btn cf-edit" (click)="editDepot(depot)" title="Modifier">
+            <span class="cf-icon"><mat-icon>edit</mat-icon></span>
+            <span class="cf-label">Modifier</span>
+          </button>
+        </div>
+        <div class="cf-group cf-group-secondary">
+          <button class="cf-btn" [class.cf-deactivate]="depot.status" [class.cf-activate]="!depot.status"
+            (click)="toggleStatus(depot)" [title]="depot.status ? 'Désactiver' : 'Activer'">
+            <span class="cf-icon">
+              <mat-icon>{{ depot.status ? 'pause_circle' : 'play_circle' }}</mat-icon>
+            </span>
+            <span class="cf-label">{{ depot.status ? 'Désactiver' : 'Activer' }}</span>
+          </button>
+          <button class="cf-btn cf-delete" (click)="deleteDepot(depot)" title="Supprimer">
+            <span class="cf-icon"><mat-icon>delete_outline</mat-icon></span>
+            <span class="cf-label">Supprimer</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -216,44 +223,30 @@
                 </span>
               </td>
               <td class="col-actions">
-                <div class="row-actions">
-                  <button
-                    type="button"
-                    class="icon-btn view"
-                    (click)="viewStock(depot)"
-                    title="Voir le stock"
-                    aria-label="Voir le stock"
-                  >
-                    <mat-icon>inventory</mat-icon>
+                <button class="action-btn-menu" [matMenuTriggerFor]="depotMenu" type="button">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #depotMenu="matMenu" xPosition="before" class="depot-actions-menu">
+                  <button mat-menu-item (click)="viewStock(depot)">
+                    <mat-icon class="mi-blue">inventory_2</mat-icon>
+                    <span>Voir le stock</span>
                   </button>
-                  <button
-                    type="button"
-                    class="icon-btn edit"
-                    (click)="editDepot(depot)"
-                    title="Modifier"
-                    aria-label="Modifier"
-                  >
-                    <mat-icon>edit</mat-icon>
+                  <button mat-menu-item (click)="editDepot(depot)">
+                    <mat-icon class="mi-green">edit</mat-icon>
+                    <span>Modifier</span>
                   </button>
-                  <button
-                    type="button"
-                    class="icon-btn toggle"
-                    (click)="toggleStatus(depot)"
-                    [title]="depot.status ? 'Désactiver' : 'Activer'"
-                    [attr.aria-label]="depot.status ? 'Désactiver' : 'Activer'"
-                  >
-                    <mat-icon>{{ depot.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                  <button mat-menu-item (click)="toggleStatus(depot)">
+                    <mat-icon [class]="depot.status ? 'mi-orange' : 'mi-green'">
+                      {{ depot.status ? 'pause_circle' : 'play_circle' }}
+                    </mat-icon>
+                    <span>{{ depot.status ? 'Désactiver' : 'Activer' }}</span>
                   </button>
-                  <button
-                    type="button"
-                    class="icon-btn delete"
-                    (click)="deleteDepot(depot)"
-                    title="Supprimer"
-                    aria-label="Supprimer"
-                  >
-                    <mat-icon>delete</mat-icon>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item class="menu-danger" (click)="deleteDepot(depot)">
+                    <mat-icon>delete_outline</mat-icon>
+                    <span>Supprimer</span>
                   </button>
-                </div>
+                </mat-menu>
               </td>
             </tr>
           </tbody>

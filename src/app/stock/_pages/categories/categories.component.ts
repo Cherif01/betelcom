@@ -5,6 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { StockService } from '../../_services/stock.service';
 import {
   StockCategoryContextService,
@@ -12,6 +14,7 @@ import {
 } from '../../_services/stock-category-context.service';
 import {
   StockService as StockServiceModel,
+  StockServiceAffectation,
   isApiSuccess,
 } from '../../_services/stock.models';
 import { AffectationsDialogComponent } from '../../_dialogs/affectations/affectations.component';
@@ -19,6 +22,8 @@ import { AffectationsDialogComponent } from '../../_dialogs/affectations/affecta
 interface ServiceCard {
   service: StockServiceModel;
   palette: StockServicePalette;
+  productsCount: number;
+  affectationsCount: number;
 }
 
 @Component({
@@ -41,6 +46,7 @@ export class StockCategoriesComponent implements OnInit {
   loading = signal(true);
   loadError = signal<string | null>(null);
   services = signal<StockServiceModel[]>([]);
+  affectations = signal<StockServiceAffectation[]>([]);
 
   // ----- Création d'un service de stock (super-admin uniquement, quand la liste est vide) -----
   showCreateForm = signal(false);
@@ -56,6 +62,14 @@ export class StockCategoriesComponent implements OnInit {
   readonly cards = computed<ServiceCard[]>(() => {
     const isAdmin = this.isAdmin();
     const affectedIds = this.userStockServiceIds();
+    const affectations = this.affectations();
+
+    const affectationsByService = new Map<number, number>();
+    for (const a of affectations) {
+      const sid = a?.service?.id;
+      if (!sid) continue;
+      affectationsByService.set(sid, (affectationsByService.get(sid) ?? 0) + 1);
+    }
 
     return this.services()
       .filter((s) => s.status)
@@ -64,6 +78,9 @@ export class StockCategoriesComponent implements OnInit {
       .map((service) => ({
         service,
         palette: this.context.paletteFor(service),
+        productsCount:
+          service.products?.length ?? service.products_count ?? 0,
+        affectationsCount: affectationsByService.get(service.id) ?? 0,
       }));
   });
 
@@ -74,15 +91,26 @@ export class StockCategoriesComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.loadError.set(null);
-    this.stockService.getStockServices().subscribe({
-      next: (res) => {
+
+    forkJoin({
+      services: this.stockService.getStockServices(),
+      affectations: this.stockService
+        .getStockServiceAffectations()
+        .pipe(catchError(() => of(null))),
+    }).subscribe({
+      next: ({ services, affectations }) => {
         this.loading.set(false);
-        if (isApiSuccess(res) && res.data) {
-          this.services.set(res.data);
-          // keep the persisted choice in sync with fresh server data
-          this.context.syncFromList(res.data);
+        if (isApiSuccess(services) && services.data) {
+          this.services.set(services.data);
+          this.context.syncFromList(services.data);
         } else {
           this.services.set([]);
+        }
+
+        if (affectations && isApiSuccess(affectations) && affectations.data) {
+          this.affectations.set(affectations.data);
+        } else {
+          this.affectations.set([]);
         }
       },
       error: (err) => {

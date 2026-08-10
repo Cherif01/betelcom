@@ -392,76 +392,124 @@ $white: #ffffff;
   }
 
   .card-footer {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    align-items: stretch;
+    display: flex;
+    flex-direction: column;
     border-top: 1px solid $gray-200;
-    background: $gray-50;
+    background: linear-gradient(180deg, $gray-50 0%, #ffffff 100%);
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
 
-    .action-btn {
+    .cf-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 12px;
+
+      &.cf-group-primary {
+        border-bottom: 1px dashed $gray-200;
+      }
+    }
+
+    .cf-btn {
+      position: relative;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 14px 8px;
-      min-height: 70px;
-      background: transparent;
-      border: none;
-      border-right: 1px solid $gray-200;
+      gap: 8px;
+      padding: 10px 12px;
+      background: $white;
+      border: 1.5px solid $gray-200;
+      border-radius: 10px;
       cursor: pointer;
-      transition: all 0.25s ease;
-      position: relative;
+      transition: all .25s ease;
       font-family: inherit;
-      text-align: center;
+      overflow: hidden;
 
-      &:last-child {
-        border-right: none;
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity .25s ease;
+        z-index: 0;
       }
 
-      mat-icon {
-        font-size: 20px;
-        width: 20px;
-        height: 20px;
-        color: $gray-500;
-        transition: all 0.25s ease;
-        margin: 0;
+      .cf-icon {
+        position: relative;
+        z-index: 1;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform .25s ease, box-shadow .25s ease;
+        flex-shrink: 0;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+          color: $white;
+        }
       }
 
-      span {
-        font-size: 11px;
-        font-weight: 600;
-        color: $gray-600;
-        line-height: 1;
-        letter-spacing: 0.02em;
+      .cf-label {
+        position: relative;
+        z-index: 1;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .02em;
         white-space: nowrap;
-        transition: all 0.25s ease;
+        transition: color .25s;
       }
 
       &:hover {
-        background: $white;
-
-        &.view {
-          mat-icon, span { color: $info; }
-        }
-        &.edit {
-          mat-icon, span { color: $primary; }
-        }
-        &.toggle {
-          mat-icon, span { color: $warning; }
-        }
-        &.delete {
-          mat-icon, span { color: $error; }
-        }
+        transform: translateY(-2px);
+        .cf-icon { transform: scale(1.08); }
+        &::before { opacity: 1; }
       }
+      &:active { transform: translateY(0) scale(.98); }
 
-      &:focus-visible {
-        outline: 2px solid $primary;
-        outline-offset: -2px;
+      // View — bleu
+      &.cf-view {
+        border-color: rgba(59,130,246,.25);
+        &::before { background: linear-gradient(135deg, rgba(59,130,246,.08), rgba(29,78,216,.05)); }
+        .cf-icon { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 10px rgba(59,130,246,.3); }
+        .cf-label { color: #1d4ed8; }
+        &:hover { border-color: #3b82f6; box-shadow: 0 6px 16px rgba(59,130,246,.2); }
       }
-
-      &:active {
-        transform: scale(0.96);
+      // Edit — vert primary
+      &.cf-edit {
+        border-color: rgba($primary,.25);
+        &::before { background: linear-gradient(135deg, rgba($primary,.08), rgba($secondary,.05)); }
+        .cf-icon { background: linear-gradient(135deg, $primary, $secondary); box-shadow: 0 4px 10px rgba($primary,.3); }
+        .cf-label { color: $primary; }
+        &:hover { border-color: $primary; box-shadow: 0 6px 16px rgba($primary,.2); }
+      }
+      // Désactiver — orange
+      &.cf-deactivate {
+        border-color: rgba(245,158,11,.25);
+        &::before { background: linear-gradient(135deg, rgba(245,158,11,.08), rgba(217,119,6,.05)); }
+        .cf-icon { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 10px rgba(245,158,11,.3); }
+        .cf-label { color: #d97706; }
+        &:hover { border-color: #f59e0b; box-shadow: 0 6px 16px rgba(245,158,11,.2); }
+      }
+      // Activer — vert émeraude
+      &.cf-activate {
+        border-color: rgba(16,185,129,.25);
+        &::before { background: linear-gradient(135deg, rgba(16,185,129,.08), rgba(5,150,105,.05)); }
+        .cf-icon { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 10px rgba(16,185,129,.3); }
+        .cf-label { color: #059669; }
+        &:hover { border-color: #10b981; box-shadow: 0 6px 16px rgba(16,185,129,.2); }
+      }
+      // Delete — rouge
+      &.cf-delete {
+        border-color: rgba(239,68,68,.25);
+        &::before { background: linear-gradient(135deg, rgba(248,113,113,.08), rgba(239,68,68,.05)); }
+        .cf-icon { background: linear-gradient(135deg, #f87171, #ef4444); box-shadow: 0 4px 10px rgba(239,68,68,.25); }
+        .cf-label { color: $error; }
+        &:hover { border-color: $error; box-shadow: 0 6px 16px rgba(239,68,68,.2); }
       }
     }
   }
@@ -657,58 +705,118 @@ $white: #ffffff;
     }
 
     .col-actions {
-      width: 1%;
+      width: 56px;
       white-space: nowrap;
+      text-align: center;
     }
+  }
+}
 
-    .row-actions {
+// ── Trigger bouton ⋮ (partagé liste + ng-deep menu) ──
+.action-btn-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid $gray-200;
+  border-radius: 10px;
+  background: $white;
+  cursor: pointer;
+  transition: all .2s ease;
+  padding: 0;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: $gray-500;
+    transition: color .2s ease;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, rgba($primary,.08), rgba($secondary,.08));
+    border-color: $primary;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba($primary,.15);
+    mat-icon { color: $primary; }
+  }
+
+  &:active { transform: translateY(0); }
+}
+
+::ng-deep .depot-actions-menu {
+  &.mat-mdc-menu-panel,
+  .mat-mdc-menu-panel {
+    min-width: 220px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 12px 32px rgba(0,0,0,.16) !important;
+    border: 1px solid $gray-200;
+    overflow: hidden;
+  }
+
+  .mat-mdc-menu-content {
+    padding: 8px !important;
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 44px !important;
+    border-radius: 8px !important;
+    margin-bottom: 2px;
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 0 12px !important;
+    transition: all .18s ease;
+
+    .mat-mdc-menu-item-text {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      justify-content: flex-end;
+      gap: 0;
     }
 
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      background: $white;
-      border: 1px solid $gray-200;
-      color: $gray-500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-family: inherit;
+    mat-icon {
+      margin-right: 12px !important;
+      font-size: 20px !important;
+      width: 20px !important;
+      height: 20px !important;
+      padding: 4px;
+      border-radius: 6px;
+      transition: all .18s ease;
+    }
 
-      mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-      }
+    .mi-blue   { color: #2563eb; background: rgba(59,130,246,.1); }
+    .mi-green  { color: $primary; background: rgba($primary,.1); }
+    .mi-orange { color: #d97706; background: rgba(245,158,11,.12); }
 
-      &:hover {
-        background: $gray-50;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
-      }
+    &:hover {
+      background: $gray-50;
+      transform: translateX(2px);
 
-      &.view:hover { color: $info; border-color: rgba($info, 0.4); }
-      &.edit:hover { color: $primary; border-color: rgba($primary, 0.4); }
-      &.toggle:hover { color: $warning; border-color: rgba($warning, 0.4); }
-      &.delete:hover { color: $error; border-color: rgba($error, 0.4); }
-
-      &:focus-visible {
-        outline: 2px solid $primary;
-        outline-offset: 2px;
-      }
-
-      &:active { transform: scale(0.95); }
+      mat-icon { transform: scale(1.08); }
     }
   }
 
-  // Responsive : passe en carte sur mobile
+  .mat-mdc-menu-item.menu-danger {
+    color: $error;
+
+    mat-icon {
+      color: $error;
+      background: rgba($error, .1);
+    }
+
+    &:hover {
+      background: rgba($error, .08);
+    }
+  }
+
+  .mat-divider {
+    margin: 6px 4px !important;
+    border-top-color: $gray-200;
+  }
+}
+
+// Responsive dépôts liste : passe en carte sur mobile
+.depots-list {
   @media (max-width: 900px) {
     .depots-table {
       thead { display: none; }
@@ -730,7 +838,7 @@ $white: #ffffff;
           &.col-actions {
             grid-column: 1 / -1;
             margin-top: 8px;
-            .row-actions { justify-content: flex-start; }
+            text-align: left;
           }
         }
       }

@@ -116,9 +116,9 @@ $gray-900: #111827;
             cursor: not-allowed;
           }
 
-          // Bouton Bleu (ACHAT)
+          // Bouton Bleu (Nouvelle Achat)
           &.btn-blue {
-            background-color: #FF6B35;
+            background-color: #2563eb;
             color: white;
 
             &:hover:not(:disabled) {
@@ -126,11 +126,25 @@ $gray-900: #111827;
             }
 
             &:active:not(:disabled) {
-              background-color: #C9491A;
+              background-color: #1e3a8a;
             }
           }
 
-          // Bouton Rouge (REQUISITION)
+          // Bouton Orange foncé (Nouvelle Requisition)
+          &.btn-orange-dark {
+            background-color: #C2410C;
+            color: white;
+
+            &:hover:not(:disabled) {
+              background-color: #9A3412;
+            }
+
+            &:active:not(:disabled) {
+              background-color: #7C2D12;
+            }
+          }
+
+          // Bouton Rouge (legacy — conservé pour compat)
           &.btn-red {
             background-color: #dc2626;
             color: white;
@@ -173,6 +187,7 @@ $gray-900: #111827;
               background-color: $gray-800;
             }
           }
+
         }
       }
     }
@@ -452,22 +467,261 @@ $gray-900: #111827;
   }
 
   // ============================================
-  // HISTORIQUE TABLE - En-tête bleu nuit + accents orange
+  // HISTORIQUE TABLE - En-tête bleu (aligné avec la sidebar)
   // ============================================
   #maTableHistorique {
-    $navy: #1e3a8a;
-    $orange: #FF6B35;
+    $navy: #1e40af;
 
-    .mat-mdc-header-row { background-color: $navy; }
+    .mat-mdc-header-row {
+      background: linear-gradient(180deg, #1e40af 0%, #1d4ed8 100%) !important;
+    }
     .mat-mdc-header-row th {
       color: white;
-      .header-cell mat-icon { color: $orange; }
+      .header-cell mat-icon { color: rgba(255, 255, 255, 0.85); }
     }
-    .mat-mdc-row:hover { background-color: rgba($navy, 0.04); }
+    .mat-mdc-row:hover { background-color: rgba($navy, 0.05); }
 
     .id-badge { background-color: rgba($navy, 0.1); color: $navy; }
     .ref-badge { background-color: rgba($navy, 0.08); color: $navy; }
-    .service-badge { background-color: rgba($orange, 0.1); color: $orange; }
+    .service-badge {
+      background-color: rgba($navy, 0.08);
+      color: $navy;
+      border: 1px solid rgba($navy, 0.18);
+    }
+  }
+
+  // ============================================
+  // TAB TOOLBAR (recherche + filtres type + export)
+  // ============================================
+  .tab-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid $gray-200;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+
+    .toolbar-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 260px;
+      min-width: 220px;
+      max-width: 420px;
+      background: #f8fafc;
+      border: 1px solid $gray-200;
+      border-radius: 8px;
+      padding: 0 8px;
+      transition: border-color 0.15s, background 0.15s;
+
+      &:focus-within {
+        background: #ffffff;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+
+      > mat-icon {
+        color: #94a3b8;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 8px 6px;
+        font-size: 13px;
+        color: #0f172a;
+        outline: none;
+        min-width: 0;
+
+        &::placeholder {
+          color: #94a3b8;
+        }
+      }
+
+      .clear-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 2px;
+        color: #94a3b8;
+        border-radius: 4px;
+        display: flex;
+
+        &:hover {
+          background: #f1f5f9;
+          color: #334155;
+        }
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+
+    .toolbar-type-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+
+      .type-filter-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        color: $gray-600;
+        font-weight: 600;
+
+        mat-icon {
+          font-size: 16px;
+          width: 16px;
+          height: 16px;
+        }
+      }
+
+      .type-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        user-select: none;
+
+        input[type="checkbox"] {
+          appearance: none;
+          -webkit-appearance: none;
+          width: 16px;
+          height: 16px;
+          margin: 0;
+          border: 2px solid #94a3b8;
+          border-radius: 4px;
+          background: #ffffff;
+          position: relative;
+          cursor: pointer;
+          transition: all 0.15s;
+          flex-shrink: 0;
+
+          &:hover {
+            border-color: #1d4ed8;
+          }
+
+          &:checked {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+
+            &::after {
+              content: '';
+              position: absolute;
+              left: 4px;
+              top: 0px;
+              width: 4px;
+              height: 9px;
+              border: solid #ffffff;
+              border-width: 0 2px 2px 0;
+              transform: rotate(45deg);
+            }
+          }
+        }
+
+        .type-check-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px 10px;
+          border-radius: 999px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.4px;
+          text-transform: uppercase;
+          border: 1px solid transparent;
+          transition: all 0.15s;
+
+          mat-icon {
+            font-size: 12px;
+            width: 12px;
+            height: 12px;
+          }
+
+          &.type-achat-badge {
+            background: rgba(37, 99, 235, 0.1);
+            color: #1d4ed8;
+            border-color: rgba(37, 99, 235, 0.3);
+          }
+
+          &.type-requisition-badge {
+            background: rgba(194, 65, 12, 0.1);
+            color: #C2410C;
+            border-color: rgba(194, 65, 12, 0.3);
+          }
+
+          &.disabled {
+            background: #f1f5f9;
+            color: #94a3b8;
+            border-color: #e2e8f0;
+            opacity: 0.7;
+          }
+        }
+      }
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+
+      .toolbar-count {
+        font-size: 12px;
+        color: $gray-500;
+        font-weight: 600;
+      }
+    }
+
+    .btn-export {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background-color: #059669;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover:not(:disabled) {
+        background-color: #047857;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+
+        &.spinning {
+          animation: spin 1s linear infinite;
+        }
+      }
+    }
   }
 
   // ============================================
@@ -651,18 +905,19 @@ $gray-900: #111827;
   .type-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 600;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
 
     mat-icon {
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
+      font-size: 12px;
+      width: 12px;
+      height: 12px;
     }
 
     &.type-achat {
@@ -804,60 +1059,67 @@ $gray-900: #111827;
 
     .elegant-table {
       width: 100%;
-      min-width: 800px;
       background: white;
-      table-layout: fixed;
+      table-layout: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
 
-      // Largeurs de colonnes équilibrées
-      .mat-column-no        { width: 72px; }
-      .mat-column-ref       { width: 190px; }
-      .mat-column-type      { width: 140px; }
-      .mat-column-description { min-width: 220px; overflow: hidden; }
-      .mat-column-service   { width: 160px; }
-      .mat-column-etat      { width: 150px; }
-      .mat-column-statut    { width: 170px; }
-      .mat-column-actions   { width: 210px; text-align: center; }
+      // Colonnes 100% automatiques : aucune largeur imposée, chaque colonne
+      // se dimensionne selon son contenu (mode "shrink-to-fit").
+      // Seule l'alignement de la colonne actions reste centré.
+      .mat-column-actions { text-align: center; }
 
-      @media (max-width: 1200px) {
-        table-layout: auto;
-      }
-
-      // Header
+      // Header - style Excel, bleu identique à la sidebar (blue-700 → blue-900)
       .mat-mdc-header-row {
-        background-color: $gray-50;
-        border-bottom: 2px solid $gray-200;
+        background: linear-gradient(135deg, #1e3a8a 0%, #0b1f4d 100%) !important;
+        border-bottom: none;
+        height: 42px;
 
         th {
-          padding: 1rem 1.25rem;
-          font-weight: 700;
-          color: $gray-900;
-          font-size: 0.813rem;
+          padding: 0 12px;
+          font-weight: 600;
+          color: #ffffff !important;
+          font-size: 12px;
           text-transform: uppercase;
-          letter-spacing: 0.5px;
+          letter-spacing: 0.4px;
+          border-right: 1px solid rgba(255, 255, 255, 0.12);
           border-bottom: none;
+          background: transparent !important;
+
+          &:last-child { border-right: none; }
 
           .header-cell {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 6px;
 
             mat-icon {
-              font-size: 18px;
-              width: 18px;
-              height: 18px;
-              color: $gray-600;
+              font-size: 16px;
+              width: 16px;
+              height: 16px;
+              color: rgba(255, 255, 255, 0.85);
             }
           }
+
+          // Override le style de tri de Material qui remet noir
+          .mat-sort-header-content { color: #ffffff !important; }
+          .mat-sort-header-arrow { color: rgba(255, 255, 255, 0.75) !important; }
         }
       }
 
-      // Rows
+      // Rows - style tableur avec zebra + grille légère
       .mat-mdc-row {
-        border-bottom: 1px solid $gray-100;
-        transition: all 0.2s ease;
+        border-bottom: 1px solid #eef2f7;
+        transition: background 0.15s ease;
+        height: 48px;
+
+        &:nth-child(even) {
+          background-color: #f8fafc;
+        }
 
         &:hover {
-          background-color: $gray-50;
+          background-color: #eff6ff;
         }
 
         &:last-child {
@@ -865,10 +1127,13 @@ $gray-900: #111827;
         }
 
         td {
-          padding: 1rem 1.25rem;
-          font-size: 0.875rem;
-          color: $gray-700;
+          padding: 8px 12px;
+          font-size: 13px;
+          color: #1e293b;
           vertical-align: middle;
+          border-right: 1px solid #eef2f7;
+
+          &:last-child { border-right: none; }
         }
       }
 
@@ -876,85 +1141,91 @@ $gray-900: #111827;
       .id-badge {
         display: inline-flex;
         align-items: center;
-        padding: 0.375rem 0.75rem;
-        background-color: rgba($primary, 0.1);
-        color: $primary;
+        padding: 2px 8px;
+        background-color: #eff6ff;
+        color: #1e40af;
+        border: 1px solid rgba(30, 64, 175, 0.15);
         border-radius: 6px;
         font-weight: 700;
-        font-size: 0.875rem;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
       }
 
       .ref-cell {
         display: flex;
         flex-direction: column;
-        gap: 4px;
+        gap: 3px;
       }
 
       .ref-badge {
         display: inline-flex;
-        padding: 0.375rem 0.875rem;
-        background-color: $gray-100;
-        color: $gray-800;
-        border-radius: 6px;
+        padding: 3px 8px;
+        background-color: #f1f5f9;
+        color: #0f172a;
+        border-radius: 5px;
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: 12px;
         font-family: "Consolas", "Monaco", monospace;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.2px;
+        max-width: fit-content;
       }
 
       .ref-date {
-        font-size: 0.75rem;
-        color: $gray-500;
-        padding-left: 4px;
+        font-size: 11px;
+        color: #94a3b8;
+        padding-left: 2px;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        min-width: 148px;
+        gap: 5px;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
         font-feature-settings: "tnum";
         font-family: "Consolas", "Menlo", "Monaco", monospace;
-        letter-spacing: 0.2px;
 
         &::before {
           content: '';
           flex-shrink: 0;
-          width: 4px;
-          height: 4px;
-          background: $gray-400;
+          width: 3px;
+          height: 3px;
+          background: #cbd5e1;
           border-radius: 50%;
         }
       }
 
       .desc-text {
         display: block;
-        color: $gray-700;
-        line-height: 1.5;
-        max-width: 350px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        color: #334155;
+        line-height: 1.4;
+        font-size: 13px;
+        // Pas de largeur forcée : la colonne s'ajuste au contenu
       }
 
       .service-badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        padding: 0.375rem 0.875rem;
-        background-color: rgba($info, 0.1);
-        color: $info;
-        border-radius: 6px;
+        gap: 4px;
+        padding: 3px 8px;
+        max-width: 100%;
+        background-color: rgba(30, 64, 175, 0.08);
+        color: #1e40af;
+        border: 1px solid rgba(30, 64, 175, 0.18);
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 0.813rem;
+        font-size: 11px;
+        line-height: 1.4;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
 
         mat-icon {
-          font-size: 16px;
-          width: 16px;
-          height: 16px;
+          flex-shrink: 0;
+          font-size: 12px;
+          width: 12px;
+          height: 12px;
         }
       }
 
-      // Status/état — style mat-stroked-button (outline + hover fill)
+      // Status/état — style compact tableur
       .status-badge {
         $btn-blue: #0d6efd;
         $btn-green: #198754;
@@ -965,20 +1236,21 @@ $gray-900: #111827;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        min-width: 108px;
-        height: 32px;
-        padding: 0 12px;
-        border: 1.5px solid;
-        border-radius: 8px;
+        gap: 4px;
+        min-width: 0;
+        height: 24px;
+        padding: 0 10px;
+        border: 1px solid;
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 12px;
+        font-size: 11px;
         letter-spacing: .2px;
-        line-height: 30px;
+        line-height: 22px;
         cursor: default;
         transition: all .2s ease;
+        white-space: nowrap;
 
-        mat-icon { font-size: 16px; width: 16px; height: 16px; }
+        mat-icon { font-size: 12px; width: 12px; height: 12px; }
 
         // ORANGE - en attente / brouillon
         &.status-warning,
@@ -1260,7 +1532,47 @@ $gray-900: #111827;
   }
 
   // ============================================
-  // ACTION BUTTONS INLINE - Style Bootstrap Simple
+  // ACTIONS COMPACT (mat-menu unique dans la colonne actions)
+  // ============================================
+  .actions-compact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .btn-action-menu {
+      // Assez large pour contenir un mat-icon 24x24 sans clipper le glyphe
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      padding: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      overflow: visible; // Ne PAS clipper l'icône Material
+
+      // On laisse mat-icon avec ses tailles Material par défaut (24×24)
+      // pour que la font-ligature "more_vert" -> icône fonctionne.
+
+      &:hover:not(:disabled) {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #ffffff;
+      }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  // ACTION BUTTONS INLINE - Style Bootstrap Simple (legacy - conservé pour boîte de réception)
   // ============================================
   .action-buttons-inline {
     display: flex;
@@ -1874,5 +2186,205 @@ $gray-900: #111827;
     background: rgba(255, 255, 255, 0.7);
     pointer-events: none;
     z-index: 5;
+  }
+}
+
+// ============================================================
+// ANALYTICS SECTION (IA + KPI cards + Charts)
+// ============================================================
+.analytics-section {
+  margin: 20px 12px 16px;
+  padding: 18px 16px;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  .analytics-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .analytics-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+
+      .ai-icon {
+        color: #8B5CF6;
+        font-size: 26px;
+        width: 26px;
+        height: 26px;
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      h3 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .ai-insight {
+        margin: 0;
+        font-size: 12.5px;
+        color: #475569;
+        line-height: 1.5;
+        max-width: 900px;
+      }
+    }
+  }
+
+  // -------- KPI cards --------
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+
+    .kpi-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #94a3b8;
+      border-radius: 10px;
+      transition: box-shadow 0.15s, transform 0.15s;
+
+      &:hover {
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        transform: translateY(-1px);
+      }
+
+      .kpi-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        flex-shrink: 0;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          color: #475569;
+        }
+      }
+
+      .kpi-body {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+
+        .kpi-label {
+          font-size: 10.5px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          color: #64748b;
+          font-weight: 600;
+        }
+        .kpi-value {
+          font-size: 20px;
+          font-weight: 800;
+          color: #0f172a;
+          line-height: 1.1;
+        }
+        .kpi-value-sm {
+          font-size: 13px;
+          font-weight: 700;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .kpi-hint {
+          font-size: 10.5px;
+          color: #94a3b8;
+          margin-top: 2px;
+        }
+      }
+
+      // Palettes
+      &.kpi-primary { border-left-color: #1e40af; .kpi-icon { background: rgba(30, 64, 175, 0.1); mat-icon { color: #1e40af; } } }
+      &.kpi-info    { border-left-color: #2563eb; .kpi-icon { background: rgba(37, 99, 235, 0.1); mat-icon { color: #2563eb; } } }
+      &.kpi-warning { border-left-color: #C2410C; .kpi-icon { background: rgba(194, 65, 12, 0.1); mat-icon { color: #C2410C; } } }
+      &.kpi-success { border-left-color: #059669; .kpi-icon { background: rgba(5, 150, 105, 0.1); mat-icon { color: #059669; } } }
+      &.kpi-danger  { border-left-color: #DC2626; .kpi-icon { background: rgba(220, 38, 38, 0.1); mat-icon { color: #DC2626; } } }
+      &.kpi-neutral { border-left-color: #8B5CF6; .kpi-icon { background: rgba(139, 92, 246, 0.1); mat-icon { color: #8B5CF6; } } }
+    }
+  }
+
+  // -------- Charts grid --------
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+
+      &.chart-wide {
+        grid-column: span 2;
+
+        @media (max-width: 900px) {
+          grid-column: span 1;
+        }
+      }
+
+      .chart-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eef2f7;
+        margin-bottom: 8px;
+
+        mat-icon {
+          color: #1e40af;
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        h4 {
+          margin: 0;
+          font-size: 13px;
+          font-weight: 700;
+          color: #0f172a;
+        }
+      }
+
+      .chart-body {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 0;
+      }
+    }
+  }
+
+  @media (max-width: 640px) {
+    margin: 12px 8px;
+    padding: 14px 10px;
+
+    .analytics-header .analytics-title h3 { font-size: 14px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   }
 }

@@ -13,8 +13,12 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { ToastrService } from 'ngx-toastr';
-import { Subject, interval, of } from 'rxjs';
-import { takeUntil, switchMap } from 'rxjs/operators';
+import { Subject, interval, of, forkJoin, Observable } from 'rxjs';
+import { takeUntil, switchMap, map, catchError } from 'rxjs/operators';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
+import { GoogleChartsModule, ChartType } from 'angular-google-charts';
 import { DefaultDeleteComponent } from '../../../shared/default-delete/default-delete.component';
 import { PublicServiceService } from '../../../shared/services/public/public-service.service';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
@@ -50,7 +54,7 @@ interface StatusFilter {
 @Component({
   selector: 'app-purchase-order',
   standalone: true,
-  imports: [SHARED_IMPORTS],
+  imports: [SHARED_IMPORTS, GoogleChartsModule],
   templateUrl: './process-achat.component.html',
   styleUrls: ['./process-achat.component.scss'],
 })
@@ -81,6 +85,17 @@ export class ProcessAchatComponent implements OnInit, OnDestroy, AfterViewInit {
   // Lignes en cours de traitement
   processingRows: Set<number> = new Set();
   processingAction: Map<number, string> = new Map(); // 'accepting' | 'rejecting' | 'sending'
+
+  // Export en cours (PDF/Excel)
+  exporting = false;
+
+  // Recherche + filtre type par onglet
+  tabSearch: { [tab: number]: string } = { 0: '', 1: '', 2: '' };
+  tabTypeFilter: { [tab: number]: { achat: boolean; requisition: boolean } } = {
+    0: { achat: true, requisition: true },
+    1: { achat: true, requisition: true },
+    2: { achat: true, requisition: true },
+  };
 
   // Filtres par statut (dépend de l'onglet)
   selectedStatusFilter = 'all';
@@ -232,9 +247,11 @@ export class ProcessAchatComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private reloadMesDemandes(): void {
-    // Vider le cache local pour forcer un nouvel appel avec les nouveaux params
-    this.tabs.mesDemandes.data = [];
-    this.tabs.mesDemandes.lastUpdate = null;
+    // Applique immédiatement le filtre client-side sur les données déjà en cache
+    if (this.selectedTabIndex === 0 && this.tabs.mesDemandes.data.length) {
+      this.reapplyFilters();
+    }
+    // Puis refetch en arrière-plan pour synchroniser avec l'API
     this.loadTabData(0, true);
   }
 
@@ -319,9 +336,11 @@ export class ProcessAchatComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onHistoriqueDateChange(): void {
-    // Reset cache de l'onglet pour forcer un nouvel appel avec les nouveaux params
-    this.tabs.historique.data = [];
-    this.tabs.historique.lastUpdate = null;
+    // Applique immédiatement le filtre client-side sur les données déjà en cache
+    if (this.selectedTabIndex === 2 && this.tabs.historique.data.length) {
+      this.reapplyFilters();
+    }
+    // Puis refetch en arrière-plan pour synchroniser avec l'API
     this.loadTabData(2, true);
   }
 
@@ -1131,11 +1150,20 @@ export class ProcessAchatComponent implements OnInit, OnDestroy, AfterViewInit {
   // - Autres onglets: combine d.status + d.etat
   updateStatusFilterCounts(data: any[]): void {
     const isHistorique = this.selectedTabIndex === 2;
+    const dateRange = this.getActiveDateRange();
 
     // Reset tous les compteurs
     this.statusFilters.forEach(f => f.count = 0);
 
     data.forEach((d: any) => {
+      // Skip si hors de la plage de dates active
+      if (dateRange.start !== null || dateRange.end !== null) {
+        const ts = this.demandeDayTs(d);
+        if (ts === null) return;
+        if (dateRange.start !== null && ts < dateRange.start) return;
+        if (dateRange.end !== null && ts > dateRange.end) return;
+      }
+
       // Total
       this.statusFilters[0].count++;
 
@@ -1178,19 +1206,89 @@ export class ProcessAchatComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  // Appliquer le filtre de statut selon l'onglet actif
-  applyStatusFilter(data: any[]): void {
-    if (this.selectedStatusFilter === 'all') {
-      this.dataSource.data = data;
-      return;
+  // Parser la date de création d'une demande (accepte "dd-MM-yyyy HH:mm:ss" ou ISO).
+  // Retourne le timestamp du DÉBUT du jour (00:00) pour comparaison inclusive.
+  private demandeDayTs(d: any): number | null {
+    const raw = d?.created_at;
+    if (!raw) return null;
+
+    // Format "dd-MM-yyyy HH:mm:ss" ou "dd-MM-yyyy HH:mm"
+    const m = String(raw).match(/^(\d{2})-(\d{2})-(\d{4})/);
+    if (m) {
+      const day = Number(m[1]);
+      const month = Number(m[2]) - 1;
+      const year = Number(m[3]);
+      return new Date(year, month, day).getTime();
     }
 
+    // ISO ou autre : parse standard puis normalise au début du jour
+    const dt = new Date(raw);
+    if (isNaN(dt.getTime())) return null;
+    return new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+  }
+
+  // Retourne l'intervalle actif [début, fin] pour l'onglet, ou null si aucun filtre
+  private getActiveDateRange(): { start: number | null; end: number | null } {
+    if (this.selectedTabIndex === 0) {
+      return {
+        start: this.mesDemandesDateDebut ? this.parseISODate(this.mesDemandesDateDebut)?.getTime() ?? null : null,
+        end: this.mesDemandesDateFin ? this.parseISODate(this.mesDemandesDateFin)?.getTime() ?? null : null,
+      };
+    }
+    if (this.selectedTabIndex === 2) {
+      return {
+        start: this.historiqueDateDebut ? this.parseISODate(this.historiqueDateDebut)?.getTime() ?? null : null,
+        end: this.historiqueDateFin ? this.parseISODate(this.historiqueDateFin)?.getTime() ?? null : null,
+      };
+    }
+    return { start: null, end: null };
+  }
+
+  // Appliquer le filtre de statut selon l'onglet actif (+ recherche + type + dates)
+  applyStatusFilter(data: any[]): void {
     const isHistorique = this.selectedTabIndex === 2;
+    const search = (this.tabSearch[this.selectedTabIndex] || '').trim().toLowerCase();
+    const typeFilter = this.tabTypeFilter[this.selectedTabIndex] || { achat: true, requisition: true };
+    const dateRange = this.getActiveDateRange();
 
     const filtered = data.filter((d: any) => {
       const etat = this.etat(d);
       const status = this.status(d);
       const paid = this.isPaid(d);
+
+      // ---- 0. Filtre par plage de dates (Mes demandes / Historique) ----
+      if (dateRange.start !== null || dateRange.end !== null) {
+        const ts = this.demandeDayTs(d);
+        if (ts === null) return false;
+        if (dateRange.start !== null && ts < dateRange.start) return false;
+        if (dateRange.end !== null && ts > dateRange.end) return false;
+      }
+
+      // ---- 1. Filtre par type de demande ----
+      const type = (d?.type_demande || '').toString().toUpperCase();
+      if (type === 'ACHAT' && !typeFilter.achat) return false;
+      if (type === 'REQUISITION' && !typeFilter.requisition) return false;
+
+      // ---- 2. Recherche texte (id, ref, description, service, créateur) ----
+      if (search) {
+        const haystack = [
+          d.id,
+          d.reference,
+          d.description,
+          d?.currentService?.libelle,
+          d?.createdBy?.name,
+          d?.created_by?.name,
+          d?.destiner,
+          type,
+        ]
+          .filter((v) => v !== null && v !== undefined)
+          .map((v) => v.toString().toLowerCase())
+          .join(' | ');
+        if (!haystack.includes(search)) return false;
+      }
+
+      // ---- 3. Filtre statut ----
+      if (this.selectedStatusFilter === 'all') return true;
 
       if (isHistorique) {
         switch (this.selectedStatusFilter) {
@@ -1214,6 +1312,37 @@ export class ProcessAchatComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.dataSource.data = filtered;
+    // Recalcule les analytics à partir des données filtrées
+    this.computeAnalytics();
+  }
+
+  // Réappliquer tous les filtres (statut + recherche + type) sur les données de l'onglet actif
+  reapplyFilters(): void {
+    const tabIndex = this.selectedTabIndex;
+    const tabKey = this.getTabKey(tabIndex);
+    const tab = this.tabs[tabKey as keyof typeof this.tabs];
+    const filtered = this.filterTabData(tab.data, tabIndex);
+    this.updateStatusFilterCounts(filtered);
+    this.applyStatusFilter(filtered);
+  }
+
+  onTabSearchChange(): void {
+    this.reapplyFilters();
+  }
+
+  toggleTypeFilter(kind: 'achat' | 'requisition'): void {
+    const f = this.tabTypeFilter[this.selectedTabIndex];
+    f[kind] = !f[kind];
+    // Au moins un des deux doit rester actif
+    if (!f.achat && !f.requisition) {
+      f[kind] = true;
+      return;
+    }
+    this.reapplyFilters();
+  }
+
+  isTypeFilterActive(kind: 'achat' | 'requisition'): boolean {
+    return !!this.tabTypeFilter[this.selectedTabIndex]?.[kind];
   }
 
   // Changer le filtre de statut
@@ -1429,6 +1558,642 @@ export class ProcessAchatComponent implements OnInit, OnDestroy, AfterViewInit {
       return 'check_circle';
     }
     return 'info';
+  }
+
+  // ============ ANALYTICS "IA" (calculés à partir des données du tab actif) ============
+
+  // Types de graphiques Google Charts
+  readonly pieChartType = ChartType.PieChart;
+  readonly columnChartType = ChartType.ColumnChart;
+
+  // ---- États mémoïsés (pour éviter de créer de nouveaux tableaux/objets à
+  // chaque digest Angular, ce qui provoquerait des boucles de change detection
+  // avec google-charts).
+  analyticsTotal = 0;
+  analyticsByType: { achat: number; requisition: number } = { achat: 0, requisition: 0 };
+  analyticsByStatus = { valider: 0, rejeter: 0, encours: 0, paye: 0, autres: 0 };
+  analyticsValidationRate = 0;
+  analyticsRejectionRate = 0;
+  analyticsTopService: { name: string; count: number } | null = null;
+  analyticsAiInsight = 'Aucune donnée à analyser.';
+  chartTypeData: (string | number)[][] = [['Aucune donnée', 0]];
+  chartStatusData: (string | number)[][] = [['Aucune donnée', 0]];
+  chartHistoData: (string | number)[][] = [['—', 0]];
+
+  readonly chartTypeOptions = {
+    pieHole: 0.55,
+    legend: { position: 'bottom', textStyle: { fontSize: 11, fontName: 'Inter' } },
+    colors: ['#2563eb', '#C2410C'],
+    backgroundColor: 'transparent',
+    chartArea: { width: '90%', height: '75%' },
+    pieSliceTextStyle: { fontSize: 11, fontName: 'Inter', color: '#fff' },
+    animation: { startup: true, duration: 700, easing: 'out' },
+  };
+
+  readonly chartStatusOptions = {
+    pieHole: 0.55,
+    legend: { position: 'bottom', textStyle: { fontSize: 11, fontName: 'Inter' } },
+    colors: ['#059669', '#8B5CF6', '#F59E0B', '#DC2626', '#94A3B8'],
+    backgroundColor: 'transparent',
+    chartArea: { width: '90%', height: '75%' },
+    pieSliceTextStyle: { fontSize: 11, fontName: 'Inter', color: '#fff' },
+    animation: { startup: true, duration: 700, easing: 'out' },
+  };
+
+  readonly chartHistoOptions = {
+    legend: { position: 'none' },
+    colors: ['#1e40af'],
+    backgroundColor: 'transparent',
+    chartArea: { width: '85%', height: '70%' },
+    hAxis: {
+      textStyle: { fontSize: 10, color: '#64748b', fontName: 'Inter' },
+      gridlines: { color: '#f1f5f9' },
+    },
+    vAxis: {
+      textStyle: { fontSize: 10, color: '#64748b', fontName: 'Inter' },
+      gridlines: { color: '#f1f5f9' },
+      minValue: 0,
+    },
+    bar: { groupWidth: '55%' },
+    animation: { startup: true, duration: 700, easing: 'out' },
+  };
+
+  // Recalcule tous les KPI + jeux de données des graphiques.
+  // Appelé UNIQUEMENT quand dataSource.data change (via applyStatusFilter).
+  private computeAnalytics(): void {
+    const data = this.dataSource.data || [];
+    const total = data.length;
+
+    // Types
+    const byType = { achat: 0, requisition: 0 };
+    // Statuts
+    const byStatus = { valider: 0, rejeter: 0, encours: 0, paye: 0, autres: 0 };
+    // Services
+    const serviceMap = new Map<string, number>();
+    // Histogramme 7 jours
+    const buckets = new Map<string, number>();
+    const labels: string[] = [];
+    const now = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = this.toInputDate(d);
+      labels.push(key);
+      buckets.set(key, 0);
+    }
+
+    data.forEach((d) => {
+      const t = (d?.type_demande || '').toString().toUpperCase();
+      if (t === 'ACHAT') byType.achat++;
+      else if (t === 'REQUISITION') byType.requisition++;
+
+      const etat = this.etat(d);
+      if (this.isPaid(d)) byStatus.paye++;
+      else if (etat === 'valider') byStatus.valider++;
+      else if (etat === 'rejeter') byStatus.rejeter++;
+      else if (etat === 'encours') byStatus.encours++;
+      else byStatus.autres++;
+
+      const svc = d?.currentService?.libelle || d?.destiner || 'Inconnu';
+      serviceMap.set(svc, (serviceMap.get(svc) ?? 0) + 1);
+
+      const dt = new Date(d.created_at);
+      if (!isNaN(dt.getTime())) {
+        const key = this.toInputDate(new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+        if (buckets.has(key)) buckets.set(key, (buckets.get(key) ?? 0) + 1);
+      }
+    });
+
+    // Top service
+    let topSvc: { name: string; count: number } | null = null;
+    serviceMap.forEach((count, name) => {
+      if (!topSvc || count > topSvc.count) topSvc = { name, count };
+    });
+
+    const validationRate = total ? Math.round(((byStatus.valider + byStatus.paye) / total) * 100) : 0;
+    const rejectionRate = total ? Math.round((byStatus.rejeter / total) * 100) : 0;
+
+    // ---- Chart data (tableaux prêts pour Google Charts) ----
+    const typeRows: (string | number)[][] = [];
+    if (byType.achat) typeRows.push(['Achat', byType.achat]);
+    if (byType.requisition) typeRows.push(['Requisition', byType.requisition]);
+    if (!typeRows.length) typeRows.push(['Aucune donnée', 0]);
+
+    const statusRows: (string | number)[][] = [];
+    if (byStatus.valider) statusRows.push(['Validées', byStatus.valider]);
+    if (byStatus.paye) statusRows.push(['Payées', byStatus.paye]);
+    if (byStatus.encours) statusRows.push(['En cours', byStatus.encours]);
+    if (byStatus.rejeter) statusRows.push(['Rejetées', byStatus.rejeter]);
+    if (byStatus.autres) statusRows.push(['Autres', byStatus.autres]);
+    if (!statusRows.length) statusRows.push(['Aucune donnée', 0]);
+
+    const histoRows: (string | number)[][] = labels.map((k) => [k.slice(5), buckets.get(k) ?? 0]);
+
+    // ---- Insight IA (heuristique simple) ----
+    let insight: string;
+    if (!total) {
+      insight = 'Aucune donnée à analyser sur ce tab. Créez ou filtrez des demandes pour obtenir une analyse.';
+    } else {
+      const parts: string[] = [`${total} demande(s) analysée(s).`];
+      if (validationRate >= 70) parts.push(`Taux de validation élevé (${validationRate}%) : processus fluide.`);
+      else if (validationRate >= 40) parts.push(`Taux de validation moyen (${validationRate}%) : quelques blocages à surveiller.`);
+      else parts.push(`Taux de validation faible (${validationRate}%) : nécessite attention.`);
+      if (rejectionRate >= 20) parts.push(`Alerte : ${rejectionRate}% de rejets.`);
+      if (byStatus.encours >= total * 0.5) parts.push('Plus de la moitié des demandes sont en cours.');
+      if (topSvc && (topSvc as any).count) parts.push(`Service le plus sollicité : ${(topSvc as any).name} (${(topSvc as any).count}).`);
+      insight = parts.join(' ');
+    }
+
+    // ---- Affectation atomique ----
+    this.analyticsTotal = total;
+    this.analyticsByType = byType;
+    this.analyticsByStatus = byStatus;
+    this.analyticsValidationRate = validationRate;
+    this.analyticsRejectionRate = rejectionRate;
+    this.analyticsTopService = topSvc;
+    this.analyticsAiInsight = insight;
+    this.chartTypeData = typeRows;
+    this.chartStatusData = statusRows;
+    this.chartHistoData = histoRows;
+  }
+
+  // ============ EXPORT PDF / EXCEL ============
+
+  private getExportTitle(): string {
+    switch (this.selectedTabIndex) {
+      case 0: return 'Mes demandes';
+      case 1: return 'Boîte de réception';
+      case 2: return 'Historique';
+      default: return 'Demandes';
+    }
+  }
+
+  private getExportPeriodLabel(): string {
+    if (this.selectedTabIndex === 0 && (this.mesDemandesDateDebut || this.mesDemandesDateFin)) {
+      return `Période : ${this.mesDemandesDateDebut || '—'} au ${this.mesDemandesDateFin || '—'}`;
+    }
+    if (this.selectedTabIndex === 2 && (this.historiqueDateDebut || this.historiqueDateFin)) {
+      return `Période : ${this.historiqueDateDebut || '—'} au ${this.historiqueDateFin || '—'}`;
+    }
+    return '';
+  }
+
+  // S'assure que chaque demande possède ses "details" (charge via API si manquant)
+  private ensureDetailsLoaded(rows: any[]): Observable<any[]> {
+    const calls = rows.map((row) => {
+      if (Array.isArray(row.details) && row.details.length > 0) {
+        return of(row);
+      }
+      return this.service.getInURL('portail', 'init-demandes', row.id, true).pipe(
+        map((res: any) => ({ ...row, details: res?.data?.details || [] })),
+        catchError(() => of({ ...row, details: [] })),
+      );
+    });
+    return calls.length ? forkJoin(calls) : of([]);
+  }
+
+  private currentTabRows(): any[] {
+    // On exporte tout le dataset filtré (statut + filtre texte + périodes déjà appliquées)
+    const data = this.dataSource.filteredData?.length
+      ? this.dataSource.filteredData
+      : this.dataSource.data;
+    return data || [];
+  }
+
+  private groupByType(rows: any[]): { [type: string]: any[] } {
+    return rows.reduce((acc: { [k: string]: any[] }, row: any) => {
+      const type = (row?.type_demande || 'AUTRE').toString().toUpperCase();
+      (acc[type] = acc[type] || []).push(row);
+      return acc;
+    }, {});
+  }
+
+  private itemQty(item: any): number {
+    return Number(item?.nombre ?? item?.quantite ?? 0) || 0;
+  }
+
+  private itemUnit(item: any): string {
+    return (item?.unite || item?.unit || '').toString();
+  }
+
+  private itemPrice(item: any): number {
+    return Number(item?.unit_price ?? item?.prix_unitaire ?? item?.montant ?? 0) || 0;
+  }
+
+  private itemTotal(item: any): number {
+    return this.itemQty(item) * this.itemPrice(item);
+  }
+
+  private fmtMoney(n: number): string {
+    if (!isFinite(n)) return '0';
+    // On formate manuellement avec un espace ASCII ( ) comme séparateur
+    // de milliers : les fonts PDF (helvetica) ne connaissent pas le NNBSP
+    // ( ) que renvoie Intl.NumberFormat('fr-FR'), ce qui le fait rendre
+    // en "/" dans le PDF.
+    const rounded = Math.round(n);
+    const sign = rounded < 0 ? '-' : '';
+    const abs = Math.abs(rounded).toString();
+    return sign + abs.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  exportCurrentTab(format: 'pdf' | 'excel'): void {
+    if (this.exporting) return;
+    const rows = this.currentTabRows();
+    if (!rows.length) {
+      this.toastr.info('Aucune demande à exporter', 'Information');
+      return;
+    }
+    this.exporting = true;
+    this.toastr.info('Préparation du fichier en cours...', 'Export');
+
+    this.ensureDetailsLoaded(rows).subscribe({
+      next: (loaded) => {
+        try {
+          if (format === 'pdf') {
+            this.buildPDF(loaded);
+          } else {
+            this.buildExcel(loaded);
+          }
+          this.toastr.success('Export généré avec succès', 'Succès');
+        } catch (e) {
+          this.toastr.error("Erreur lors de la génération de l'export", 'Erreur');
+        } finally {
+          this.exporting = false;
+        }
+      },
+      error: () => {
+        this.exporting = false;
+        this.toastr.error('Impossible de charger les détails', 'Erreur');
+      },
+    });
+  }
+
+  private buildPDF(rows: any[]): void {
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const marginX = 12;
+
+    const title = this.getExportTitle();
+    const periodLabel = this.getExportPeriodLabel();
+    const generatedAt = new Date().toLocaleString('fr-FR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
+
+    // ---- Header (bandeau bleu) ----
+    doc.setFillColor(30, 58, 95);
+    doc.rect(0, 0, pageWidth, 26, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('GROUPE BETELCOM', marginX, 11);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Portail de validation — Demandes', marginX, 17);
+    doc.setFontSize(9);
+    doc.text(`Généré le ${generatedAt}`, pageWidth - marginX, 11, { align: 'right' });
+    doc.text(`Utilisateur : ${this.currentUser?.name || '—'}`, pageWidth - marginX, 17, { align: 'right' });
+
+    // ---- Sous-titre ----
+    let y = 34;
+    doc.setTextColor(30, 58, 95);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text(title, marginX, y);
+    y += 6;
+
+    doc.setTextColor(90, 90, 90);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    const summary = `${rows.length} demande(s) exportée(s)`;
+    doc.text(periodLabel ? `${periodLabel}  •  ${summary}` : summary, marginX, y);
+    y += 6;
+
+    // Trait séparateur
+    doc.setDrawColor(220, 220, 220);
+    doc.setLineWidth(0.3);
+    doc.line(marginX, y, pageWidth - marginX, y);
+    y += 4;
+
+    // ---- Regroupement par type ----
+    const grouped = this.groupByType(rows);
+    const types = Object.keys(grouped).sort();
+
+    const typeColors: { [k: string]: [number, number, number] } = {
+      ACHAT: [37, 99, 235],       // bleu
+      REQUISITION: [239, 68, 68], // rouge
+      AUTRE: [107, 114, 128],     // gris
+    };
+
+    const ensureSpace = (needed: number) => {
+      if (y + needed > pageHeight - 15) {
+        doc.addPage();
+        y = 15;
+      }
+    };
+
+    types.forEach((type) => {
+      const list = grouped[type];
+      const color = typeColors[type] || typeColors['AUTRE'];
+
+      ensureSpace(14);
+      // Bandeau de section (type)
+      doc.setFillColor(color[0], color[1], color[2]);
+      doc.rect(marginX, y, pageWidth - marginX * 2, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(`${type}  (${list.length})`, marginX + 3, y + 5.5);
+      y += 12;
+
+      // Pour chaque demande de ce type
+      list.forEach((d, idx) => {
+        ensureSpace(30);
+
+        // Encart infos demande
+        doc.setDrawColor(color[0], color[1], color[2]);
+        doc.setLineWidth(0.4);
+        doc.setFillColor(248, 250, 252);
+        const boxStart = y;
+        // Titre demande
+        doc.setTextColor(30, 41, 59);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text(`#${idx + 1} · ${d.reference || 'Sans référence'}`, marginX + 3, y + 5);
+
+        // Statut à droite
+        const statut = this.getStatutLabel(d) || '—';
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(color[0], color[1], color[2]);
+        doc.text(statut, pageWidth - marginX - 3, y + 5, { align: 'right' });
+
+        // Description + méta
+        doc.setTextColor(60, 60, 60);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        const desc = (d.description || '—').toString();
+        const descLines = doc.splitTextToSize(desc, pageWidth - marginX * 2 - 6);
+        doc.text(descLines, marginX + 3, y + 10);
+        const descHeight = descLines.length * 4;
+
+        const metaY = y + 10 + descHeight + 2;
+        doc.setTextColor(90, 90, 90);
+        doc.setFontSize(8);
+        const service = this.getServiceName(d) === '-' ? '—' : this.getServiceName(d);
+        const createdBy = d?.createdBy?.name || d?.created_by?.name || '—';
+        const createdAt = this.formatDate(d.created_at);
+        doc.text(`Créée par : ${createdBy}   •   Le : ${createdAt}   •   Service : ${service}   •   État : ${d.etat || '—'}`,
+          marginX + 3, metaY);
+
+        // Rectangle englobant
+        const infoBoxHeight = (metaY - y) + 3;
+        doc.setDrawColor(color[0], color[1], color[2]);
+        doc.roundedRect(marginX, boxStart, pageWidth - marginX * 2, infoBoxHeight, 1.5, 1.5, 'S');
+
+        y = boxStart + infoBoxHeight + 2;
+
+        // Tableau des articles
+        const details: any[] = Array.isArray(d.details) ? d.details : [];
+
+        // Détection automatique : afficher prix/total si au moins un article a un prix > 0
+        const hasPrices = details.some((it) => this.itemPrice(it) > 0);
+
+        const head: string[][] = hasPrices
+          ? [['#', 'Désignation', 'Qté', 'Unité', 'P.U.', 'Total']]
+          : [['#', 'Désignation', 'Qté', 'Unité']];
+
+        const body: any[][] = details.length
+          ? details.map((it, i) => {
+              const q = this.itemQty(it);
+              const p = this.itemPrice(it);
+              const base = [
+                String(i + 1),
+                (it.designation || '—').toString(),
+                String(q || '—'),
+                this.itemUnit(it) || '—',
+              ];
+              return hasPrices
+                ? [...base, p > 0 ? this.fmtMoney(p) : '—', p > 0 ? this.fmtMoney(q * p) : '—']
+                : base;
+            })
+          : [[{
+              content: 'Aucun article',
+              colSpan: hasPrices ? 6 : 4,
+              styles: { halign: 'center', textColor: [150, 150, 150], fontStyle: 'italic' },
+            }] as any];
+
+        const total = hasPrices
+          ? details.reduce((s, it) => s + this.itemTotal(it), 0)
+          : 0;
+
+        ensureSpace(20);
+        autoTable(doc, {
+          startY: y,
+          head,
+          body,
+          theme: 'grid',
+          styles: {
+            fontSize: 8,
+            cellPadding: 2,
+            lineColor: [230, 230, 230],
+            lineWidth: 0.2,
+            textColor: [40, 40, 40],
+            valign: 'middle',
+          },
+          headStyles: {
+            fillColor: [color[0], color[1], color[2]],
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center',
+          },
+          columnStyles: hasPrices
+            ? {
+                0: { cellWidth: 10, halign: 'center' },
+                2: { cellWidth: 15, halign: 'center' },
+                3: { cellWidth: 20, halign: 'center' },
+                4: { cellWidth: 25, halign: 'right' },
+                5: { cellWidth: 30, halign: 'right' },
+              }
+            : {
+                0: { cellWidth: 10, halign: 'center' },
+                2: { cellWidth: 20, halign: 'center' },
+                3: { cellWidth: 30, halign: 'center' },
+              },
+          margin: { left: marginX, right: marginX },
+          foot: hasPrices && details.length && total > 0
+            ? [[
+                { content: 'TOTAL', colSpan: 5, styles: { halign: 'right', fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [30, 58, 95] } },
+                { content: this.fmtMoney(total), styles: { halign: 'right', fontStyle: 'bold', fillColor: [241, 245, 249], textColor: [30, 58, 95] } },
+              ] as any]
+            : undefined,
+        });
+
+        y = (doc as any).lastAutoTable.finalY + 4;
+
+        // ---- Séparateur de fin de fiche : ---- N° ---- ----
+        ensureSpace(8);
+        this.drawFicheSeparator(doc, y, marginX, pageWidth, idx + 1, color);
+        y += 6;
+      });
+
+      y += 2;
+    });
+
+    // ---- Footer sur chaque page ----
+    const totalPages = doc.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      doc.setDrawColor(220, 220, 220);
+      doc.setLineWidth(0.2);
+      doc.line(marginX, pageHeight - 10, pageWidth - marginX, pageHeight - 10);
+      doc.setFontSize(8);
+      doc.setTextColor(130, 130, 130);
+      doc.text('GROUPE BETELCOM — Portail de validation', marginX, pageHeight - 5);
+      doc.text(`Page ${i} / ${totalPages}`, pageWidth - marginX, pageHeight - 5, { align: 'right' });
+    }
+
+    const fname = `demandes_${title.replace(/\s+/g, '_').toLowerCase()}_${this.dateStamp()}.pdf`;
+    doc.save(fname);
+  }
+
+  // Dessine un séparateur de fin de fiche : "───────────── N° X ─────────────"
+  private drawFicheSeparator(
+    doc: jsPDF,
+    y: number,
+    marginX: number,
+    pageWidth: number,
+    ficheNo: number,
+    color: [number, number, number],
+  ): void {
+    const label = `— Fiche N° ${ficheNo} —`;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(color[0], color[1], color[2]);
+    const labelWidth = doc.getTextWidth(label);
+    const gap = 3;
+    const totalWidth = pageWidth - marginX * 2;
+    const dashSide = (totalWidth - labelWidth - gap * 2) / 2;
+
+    doc.setDrawColor(color[0], color[1], color[2]);
+    doc.setLineWidth(0.3);
+    doc.setLineDashPattern([1.2, 1.2], 0);
+    // trait gauche
+    doc.line(marginX, y, marginX + dashSide, y);
+    // trait droit
+    doc.line(pageWidth - marginX - dashSide, y, pageWidth - marginX, y);
+    doc.setLineDashPattern([], 0);
+
+    doc.text(label, pageWidth / 2, y + 1.5, { align: 'center' });
+  }
+
+  private buildExcel(rows: any[]): void {
+    const wb = XLSX.utils.book_new();
+    const title = this.getExportTitle();
+    const grouped = this.groupByType(rows);
+    const types = Object.keys(grouped).sort();
+
+    // Feuille "Résumé"
+    const resumeRows: any[] = [
+      ['Rapport', title],
+      ['Généré le', new Date().toLocaleString('fr-FR')],
+      ['Utilisateur', this.currentUser?.name || '—'],
+      ['Période', this.getExportPeriodLabel() || 'Toutes'],
+      [],
+      ['Type', 'Nombre de demandes', 'Total (GNF)'],
+    ];
+    types.forEach((t) => {
+      const list = grouped[t];
+      const total = list.reduce((s, d) => {
+        return s + (Array.isArray(d.details) ? d.details.reduce((ss: number, it: any) => ss + this.itemTotal(it), 0) : 0);
+      }, 0);
+      resumeRows.push([t, list.length, total]);
+    });
+    const wsResume = XLSX.utils.aoa_to_sheet(resumeRows);
+    wsResume['!cols'] = [{ wch: 22 }, { wch: 22 }, { wch: 22 }];
+    XLSX.utils.book_append_sheet(wb, wsResume, 'Résumé');
+
+    // Une feuille par type
+    types.forEach((type) => {
+      const list = grouped[type];
+      // Prix inclus si au moins une demande du type a un article avec prix > 0
+      const withPrices = list.some((d) => {
+        const details: any[] = Array.isArray(d.details) ? d.details : [];
+        return details.some((it) => this.itemPrice(it) > 0);
+      });
+      const header = withPrices
+        ? ['Ref. demande', 'Description', 'Créée par', 'Créée le', 'Service', 'État', 'Statut',
+           '# Article', 'Désignation', 'Quantité', 'Unité', 'Prix unitaire', 'Total ligne']
+        : ['Ref. demande', 'Description', 'Créée par', 'Créée le', 'Service', 'État', 'Statut',
+           '# Article', 'Désignation', 'Quantité', 'Unité'];
+
+      const aoa: any[] = [header];
+
+      list.forEach((d, idx) => {
+        const service = this.getServiceName(d) === '-' ? '' : this.getServiceName(d);
+        const createdBy = d?.createdBy?.name || d?.created_by?.name || '';
+        const statut = this.getStatutLabel(d) || '';
+        const details: any[] = Array.isArray(d.details) ? d.details : [];
+
+        if (details.length === 0) {
+          aoa.push([
+            d.reference || '', d.description || '', createdBy,
+            this.formatDate(d.created_at), service, d.etat || '', statut,
+            '', '(aucun article)', '', '',
+            ...(withPrices ? ['', ''] : []),
+          ]);
+        } else {
+          details.forEach((it, i) => {
+            const q = this.itemQty(it);
+            const p = this.itemPrice(it);
+            const line: any[] = [
+              i === 0 ? (d.reference || '') : '',
+              i === 0 ? (d.description || '') : '',
+              i === 0 ? createdBy : '',
+              i === 0 ? this.formatDate(d.created_at) : '',
+              i === 0 ? service : '',
+              i === 0 ? (d.etat || '') : '',
+              i === 0 ? statut : '',
+              i + 1,
+              it.designation || '',
+              q,
+              this.itemUnit(it) || '',
+            ];
+            if (withPrices) line.push(p > 0 ? p : '', p > 0 ? q * p : '');
+            aoa.push(line);
+          });
+
+          // Ligne total si prix
+          const totalDemande = details.reduce((s, it) => s + this.itemTotal(it), 0);
+          if (withPrices && totalDemande > 0) {
+            const totalRow: any[] = ['', '', '', '', '', '', '', '', 'TOTAL', '', ''];
+            totalRow.push('', totalDemande);
+            aoa.push(totalRow);
+          }
+        }
+        // Séparateur de fin de fiche
+        const sep: any[] = new Array(header.length).fill('');
+        sep[Math.floor(header.length / 2)] = `— Fiche N° ${idx + 1} —`;
+        aoa.push(sep);
+        aoa.push([]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      ws['!cols'] = withPrices
+        ? [{ wch: 18 }, { wch: 30 }, { wch: 20 }, { wch: 16 }, { wch: 20 }, { wch: 12 }, { wch: 18 },
+           { wch: 8 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }]
+        : [{ wch: 18 }, { wch: 30 }, { wch: 20 }, { wch: 16 }, { wch: 20 }, { wch: 12 }, { wch: 18 },
+           { wch: 8 }, { wch: 28 }, { wch: 10 }, { wch: 10 }];
+      XLSX.utils.book_append_sheet(wb, ws, type.substring(0, 30));
+    });
+
+    const fname = `demandes_${title.replace(/\s+/g, '_').toLowerCase()}_${this.dateStamp()}.xlsx`;
+    XLSX.writeFile(wb, fname);
+  }
+
+  private dateStamp(): string {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
   // Formater une date (gere le format dd-MM-yyyy HH:mm:ss)

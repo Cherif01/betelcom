@@ -17,6 +17,8 @@ interface ServiceCard {
   requiresServices?: boolean;
   adminOnly?: boolean;
   requiresStockServices?: boolean;
+  // Pourcentage d'avancement du développement (affiché quand enabled = false)
+  progress?: number;
 }
 
 @Component({
@@ -91,10 +93,41 @@ export class ServicesHubComponent implements OnInit {
       color: '#667eea',
       gradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
       route: '/projet/filiales',
-      enabled: true,
-      badge: 'Actif',
+      enabled: false,
+      badge: 'En développement',
       requiresServices: false,
       adminOnly: true,
+      progress: 0,
+    },
+    {
+      id: 'prestataire-sous-traitance',
+      title: 'Prestataire et sous-traitance',
+      description:
+        'Contrats de prestation, suivi des sous-traitants et pilotage des interventions externes.',
+      icon: 'handshake',
+      color: '#F59E0B',
+      gradient: 'linear-gradient(135deg, #F59E0B 0%, #F97316 100%)',
+      route: '/prestataire-sous-traitance/dashboard',
+      enabled: false,
+      badge: 'En développement',
+      requiresServices: false,
+      adminOnly: true,
+      progress: 0,
+    },
+    {
+      id: 'maintenance-sites',
+      title: 'Maintenance des sites',
+      description:
+        'Planification et suivi des maintenances préventives et curatives des sites techniques.',
+      icon: 'build_circle',
+      color: '#0EA5E9',
+      gradient: 'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)',
+      route: '/maintenance-sites/dashboard',
+      enabled: false,
+      badge: 'En développement',
+      requiresServices: false,
+      adminOnly: true,
+      progress: 0,
     },
   ];
 
@@ -111,6 +144,13 @@ export class ServicesHubComponent implements OnInit {
     this.showLoadingOverlay = false;
     this.loadingProgress = 0;
     this.loadingAppName = '';
+
+    // Assigner un pourcentage d'avancement aléatoire (5-15%) aux apps en développement
+    this.services.forEach((s) => {
+      if (!s.enabled && s.progress !== undefined) {
+        s.progress = Math.floor(Math.random() * 11) + 5; // 5..15 inclus
+      }
+    });
 
     this.loadUserInfo();
   }
@@ -280,22 +320,10 @@ export class ServicesHubComponent implements OnInit {
     return this.userStockServices.length > 0;
   }
 
-  // Afficher les applications disponibles selon le rôle
+  // Afficher toutes les applications du système
+  // (les apps sans accès seront marquées "Aucun accès" dans la vue)
   get availableServices(): ServiceCard[] {
-    // Les super_admin et admin voient toutes les apps
-    if (this.isAdmin || this.isSuperAdmin) {
-      return this.services;
-    }
-    // Filtrer :
-    //   - exclure les apps adminOnly
-    //   - exclure les apps requiresStockServices si pas d'affectation
-    return this.services.filter((service) => {
-      if (service.adminOnly) return false;
-      if (service.requiresStockServices && this.userStockServices.length === 0) {
-        return false;
-      }
-      return true;
-    });
+    return this.services;
   }
 
   // Vérifier si l'utilisateur a accès à une application spécifique
@@ -334,6 +362,8 @@ export class ServicesHubComponent implements OnInit {
 
   openService(service: ServiceCard): void {
     if (!service.enabled) {
+      this.accessDeniedMessage = `L'application ${service.title} est actuellement en cours de développement et n'est pas encore disponible.`;
+      this.showAccessDenied = true;
       return;
     }
 
@@ -427,10 +457,10 @@ export class ServicesHubComponent implements OnInit {
   }
 
   getServiceBadge(service: ServiceCard): string {
+    // App non activée - toujours afficher "En développement"
+    if (!service.enabled) return 'En développement';
     // Si un badge personnalisé est défini, l'utiliser
     if (service.badge) return service.badge;
-    // App non activée - afficher "Bientôt"
-    if (!service.enabled) return 'Bientôt';
     // App activée - afficher "Actif"
     return 'Actif';
   }

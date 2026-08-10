@@ -4,7 +4,17 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatDialog } from '@angular/material/dialog';
+import { lastValueFrom } from 'rxjs';
+import * as XLSX from 'xlsx';
 import { ToastrService } from '../../../shared/services/toastr.service';
+
+interface CatImportRow {
+  rowNumber: number;
+  name: string;
+  description?: string;
+  errors: string[];
+  isValid: boolean;
+}
 import { StockService } from '../../_services/stock.service';
 import { PublicServiceService } from '../../../shared/services/public/public-service.service';
 import {
@@ -65,6 +75,18 @@ export class ParametresComponent implements OnInit {
   ];
 
   loading = false;
+
+  // ===== Import catégories =====
+  showCatImportModal = false;
+  catImportRows: CatImportRow[] = [];
+  catImportLoading = false;
+  catImportProgress = 0;
+  catImportDone = false;
+  catImportSuccessCount = 0;
+  catImportErrorCount = 0;
+
+  get validCatImportRows(): number { return this.catImportRows.filter(r => r.isValid).length; }
+  get invalidCatImportRows(): number { return this.catImportRows.filter(r => !r.isValid).length; }
 
   // ===== KPIs computed getters (catégories) =====
   get catTotal(): number { return this.categories.length; }
@@ -516,6 +538,129 @@ export class ParametresComponent implements OnInit {
 
   getRoleLabel(role: StockServiceAffectationRole): string {
     return this.affectationRoles.find(r => r.value === role)?.label || role;
+  }
+
+  // ==================== IMPORT EXCEL — CATÉGORIES ====================
+
+  openCatImportModal(): void {
+    this.showCatImportModal = true;
+    this.catImportRows = [];
+    this.catImportLoading = false;
+    this.catImportProgress = 0;
+    this.catImportDone = false;
+    this.catImportSuccessCount = 0;
+    this.catImportErrorCount = 0;
+  }
+
+  closeCatImportModal(): void {
+    if (this.catImportLoading) return;
+    this.showCatImportModal = false;
+    this.catImportRows = [];
+    this.catImportDone = false;
+    this.catImportProgress = 0;
+  }
+
+  downloadCatTemplate(): void {
+    const wb = XLSX.utils.book_new();
+
+    const ws = XLSX.utils.aoa_to_sheet([
+      ['name', 'description'],
+      ['Informatique', 'Matériel et consommables informatiques'],
+      ['Bureau', 'Fournitures de bureau'],
+    ]);
+    ws['!cols'] = [{ wch: 30 }, { wch: 50 }];
+    XLSX.utils.book_append_sheet(wb, ws, 'Catégories');
+
+    XLSX.writeFile(wb, 'modele_import_categories.xlsx');
+  }
+
+  onCatImportFileSelect(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e: ProgressEvent<FileReader>) => {
+      const data = e.target?.result;
+      if (!data) return;
+
+      const wb = XLSX.read(data, { type: 'binary' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows: any[][] = XLSX.utils.sheet_to_json(ws, { header: 1 }) as any[][];
+      const dataRows = rows.slice(1).filter(r => r.some((c: any) => c !== undefined && c !== null && c !== ''));
+
+      if (dataRows.length === 0) {
+        this.toastr.error('Aucune donnée trouvée dans le fichier');
+        input.value = '';
+        return;
+      }
+
+      this.catImportRows = dataRows.map((row, i) => this.parseCatImportRow(row, i + 2));
+      this.catImportDone = false;
+      this.catImportProgress = 0;
+      this.catImportSuccessCount = 0;
+      this.catImportErrorCount = 0;
+    };
+
+    reader.readAsBinaryString(file);
+    input.value = '';
+  }
+
+  private parseCatImportRow(row: any[], rowNumber: number): CatImportRow {
+    const [rawName, rawDesc] = row;
+    const errors: string[] = [];
+
+    const name = String(rawName ?? '').trim();
+    const description = rawDesc != null && String(rawDesc).trim() !== '' ? String(rawDesc).trim() : undefined;
+
+    if (!name) errors.push('Nom obligatoire (colonne A)');
+    else if (name.length < 2) errors.push('Nom trop court — minimum 2 caractères');
+
+    return { rowNumber, name, description, errors, isValid: errors.length === 0 };
+  }
+
+  async processCatImport(): Promise<void> {
+    const valid = this.catImportRows.filter(r => r.isValid);
+    if (valid.length === 0) return;
+
+    this.catImportLoading  = true;
+    this.catImportProgress = 0;
+    this.catImportSuccessCount = 0;
+    this.catImportErrorCount   = 0;
+
+    for (let i = 0; i < valid.length; i++) {
+      const row = valid[i];
+
+      try {
+        const res = await lastValueFrom(
+          this.stockService.createCategory({ name: row.name, description: row.description })
+        );
+        if (isApiSuccess(res)) {
+          this.catImportSuccessCount++;
+        } else {
+          this.catImportErrorCount++;
+          row.errors.push(res.message || 'Erreur API');
+          row.isValid = false;
+        }
+      } catch (err: any) {
+        this.catImportErrorCount++;
+        row.errors.push(err?.error?.message || 'Erreur réseau');
+        row.isValid = false;
+      }
+
+      this.catImportProgress = Math.round(((i + 1) / valid.length) * 100);
+    }
+
+    this.catImportLoading = false;
+    this.catImportDone    = true;
+
+    if (this.catImportSuccessCount > 0) {
+      this.toastr.success(`${this.catImportSuccessCount} catégorie(s) importée(s) avec succès`);
+      this.loadCategories();
+    }
+    if (this.catImportErrorCount > 0) {
+      this.toastr.error(`${this.catImportErrorCount} ligne(s) ignorée(s) — voir le rapport`);
+    }
   }
 
   // ==================== NOTIFICATIONS ====================

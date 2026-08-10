@@ -15,6 +15,27 @@
   <!-- CONTENT -->
   <mat-dialog-content class="dialog-content">
 
+    <!-- BANDEAU MOTIF DE REJET (visible uniquement si rejetée) -->
+    <div class="rejection-banner" *ngIf="rejectionInfo as rej">
+      <div class="rejection-icon">
+        <mat-icon>report</mat-icon>
+      </div>
+      <div class="rejection-body">
+        <div class="rejection-header">
+          <span class="rejection-title">Demande rejetée</span>
+          <span class="rejection-meta" *ngIf="rej.service || rej.user || rej.date">
+            <ng-container *ngIf="rej.service">Par <b>{{ rej.service }}</b></ng-container>
+            <ng-container *ngIf="rej.user"> · {{ rej.user }}</ng-container>
+            <ng-container *ngIf="rej.date"> · {{ rej.date }}</ng-container>
+          </span>
+        </div>
+        <div class="rejection-motif">
+          <span class="motif-label">Motif :</span>
+          <span class="motif-text">{{ rej.motif }}</span>
+        </div>
+      </div>
+    </div>
+
     <!-- AFFICHAGE DE FACTURES SÉPARÉES (quand plusieurs demandes) -->
     <ng-container *ngIf="isMultipleDemandes && factures.length > 0">
       <div *ngFor="let facture of factures; let idx = index" class="facture-card" [id]="'facture-' + idx">

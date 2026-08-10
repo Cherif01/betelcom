@@ -1,414 +1,226 @@
 <div class="landing">
-  <!-- Decorative background -->
-  <div class="bg-mesh" aria-hidden="true">
-    <span class="mesh-blob blob-1"></span>
-    <span class="mesh-blob blob-2"></span>
-    <span class="mesh-blob blob-3"></span>
-    <span class="bg-grid"></span>
+  <!-- Décor arrière-plan -->
+  <div class="landing-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <div class="grid-pattern"></div>
+
+    <!-- Réseau animé -->
+    <svg class="network" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%"  stop-color="#f5f3ff" stop-opacity="1" />
+          <stop offset="40%" stop-color="#c4b5fd" stop-opacity="0.6" />
+          <stop offset="100%" stop-color="#7c3aed" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="#a78bfa" stop-opacity="0" />
+          <stop offset="50%"  stop-color="#c4b5fd" stop-opacity="0.6" />
+          <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <!-- Lignes de connexion -->
+      <g class="net-lines" stroke="url(#lineGrad)" stroke-width="1" fill="none">
+        <line class="line l1" x1="120" y1="140" x2="340" y2="80" />
+        <line class="line l2" x1="340" y1="80"  x2="580" y2="220" />
+        <line class="line l3" x1="580" y1="220" x2="820" y2="130" />
+        <line class="line l4" x1="820" y1="130" x2="1060" y2="260" />
+        <line class="line l5" x1="120" y1="140" x2="260" y2="380" />
+        <line class="line l6" x1="260" y1="380" x2="500" y2="480" />
+        <line class="line l7" x1="500" y1="480" x2="720" y2="360" />
+        <line class="line l8" x1="720" y1="360" x2="960" y2="480" />
+        <line class="line l9" x1="960" y1="480" x2="1080" y2="640" />
+        <line class="line l10" x1="180" y1="640" x2="440" y2="700" />
+        <line class="line l11" x1="440" y1="700" x2="700" y2="620" />
+        <line class="line l12" x1="700" y1="620" x2="900" y2="700" />
+        <line class="line l13" x1="580" y1="220" x2="500" y2="480" />
+        <line class="line l14" x1="260" y1="380" x2="440" y2="700" />
+        <line class="line l15" x1="820" y1="130" x2="720" y2="360" />
+        <line class="line l16" x1="1060" y1="260" x2="960" y2="480" />
+      </g>
+
+      <!-- Nœuds -->
+      <g class="net-nodes" fill="url(#nodeGlow)">
+        <circle class="node n1"  cx="120"  cy="140" r="14" />
+        <circle class="node n2"  cx="340"  cy="80"  r="10" />
+        <circle class="node n3"  cx="580"  cy="220" r="16" />
+        <circle class="node n4"  cx="820"  cy="130" r="12" />
+        <circle class="node n5"  cx="1060" cy="260" r="14" />
+        <circle class="node n6"  cx="260"  cy="380" r="11" />
+        <circle class="node n7"  cx="500"  cy="480" r="15" />
+        <circle class="node n8"  cx="720"  cy="360" r="12" />
+        <circle class="node n9"  cx="960"  cy="480" r="13" />
+        <circle class="node n10" cx="1080" cy="640" r="10" />
+        <circle class="node n11" cx="180"  cy="640" r="12" />
+        <circle class="node n12" cx="440"  cy="700" r="14" />
+        <circle class="node n13" cx="700"  cy="620" r="11" />
+        <circle class="node n14" cx="900"  cy="700" r="13" />
+      </g>
+
+      <!-- Cœurs lumineux des nœuds -->
+      <g class="net-cores" fill="#ffffff">
+        <circle cx="120"  cy="140" r="2.5" class="core" />
+        <circle cx="340"  cy="80"  r="2"   class="core" />
+        <circle cx="580"  cy="220" r="3"   class="core" />
+        <circle cx="820"  cy="130" r="2.2" class="core" />
+        <circle cx="1060" cy="260" r="2.5" class="core" />
+        <circle cx="260"  cy="380" r="2"   class="core" />
+        <circle cx="500"  cy="480" r="2.8" class="core" />
+        <circle cx="720"  cy="360" r="2.2" class="core" />
+        <circle cx="960"  cy="480" r="2.4" class="core" />
+        <circle cx="1080" cy="640" r="2"   class="core" />
+        <circle cx="180"  cy="640" r="2.2" class="core" />
+        <circle cx="440"  cy="700" r="2.6" class="core" />
+        <circle cx="700"  cy="620" r="2"   class="core" />
+        <circle cx="900"  cy="700" r="2.4" class="core" />
+      </g>
+
+      <!-- Impulsions qui circulent le long des lignes -->
+      <g class="net-pulses" fill="#ffffff">
+        <circle class="pulse p1" r="2.5">
+          <animateMotion dur="6s" repeatCount="indefinite"
+            path="M120 140 L340 80 L580 220 L820 130 L1060 260" />
+        </circle>
+        <circle class="pulse p2" r="2.5">
+          <animateMotion dur="8s" repeatCount="indefinite"
+            path="M260 380 L500 480 L720 360 L960 480 L1080 640" />
+        </circle>
+        <circle class="pulse p3" r="2.5">
+          <animateMotion dur="7s" repeatCount="indefinite"
+            path="M180 640 L440 700 L700 620 L900 700" />
+        </circle>
+        <circle class="pulse p4" r="2.5">
+          <animateMotion dur="9s" repeatCount="indefinite"
+            path="M120 140 L260 380 L440 700" />
+        </circle>
+        <circle class="pulse p5" r="2.5">
+          <animateMotion dur="7.5s" repeatCount="indefinite"
+            path="M820 130 L720 360 L500 480 L580 220" />
+        </circle>
+      </g>
+    </svg>
   </div>
 
-  <!-- Navbar -->
-  <header class="nav">
-    <div class="nav-inner">
-      <a routerLink="/home" class="nav-brand">
-        <span class="brand-mark">
-          <img src="logo.png" alt="SGRH" onerror="this.style.display='none'" />
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">SGRH</span>
-          <span class="brand-tag">Human Resources OS</span>
-        </span>
-      </a>
+  <!-- Contenu centré -->
+  <main class="landing-main">
+    <!-- Brand mark -->
+    <div class="landing-brand" [class.pulse]="!isLoggedIn">
+      <div class="brand-icon">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M24 4 L42 13 L42 34 L24 44 L6 34 L6 13 Z"
+            fill="rgba(255,255,255,0.12)"
+            stroke="url(#brandGrad)"
+            stroke-width="2"
+            stroke-linejoin="round" />
+          <circle cx="24" cy="24" r="7" fill="#ffffff" />
+          <circle cx="24" cy="24" r="3.5" fill="#7c3aed" />
+        </svg>
+      </div>
+      <div class="brand-name">
+        <span class="brand-main">AxisOne</span>
+        <span class="brand-sub">Plateforme ERP</span>
+      </div>
+    </div>
 
-      <nav class="nav-links">
-        <a href="#features">Fonctionnalités</a>
-        <a href="#portail">Portail</a>
-        <a href="#modules">Modules</a>
-        <a href="#contact">Contact</a>
-      </nav>
+    <!-- Loader -->
+    <div class="landing-loader" *ngIf="authLoading">
+      <span class="loader-ring"></span>
+      <p>Vérification de votre session…</p>
+    </div>
 
-      <div class="nav-actions">
-        <div *ngIf="authLoading" class="skeleton-btn"></div>
+    <!-- État invité -->
+    <div class="landing-content" *ngIf="!authLoading && !isLoggedIn">
+      <h1 class="landing-title">
+        <span>Pilotez toute votre entreprise</span>
+        <span class="highlight">depuis un espace unique.</span>
+      </h1>
 
-        <a *ngIf="showLoginButton" routerLink="/auth" class="btn btn-ghost">
-          <mat-icon>login</mat-icon>
-          <span>Connexion</span>
+      <p class="landing-subtitle">
+        RH, stock, projets et validations — cliquez sur <strong>Se connecter</strong> pour commencer.
+      </p>
+
+      <div class="landing-actions">
+        <button class="btn-primary" type="button" (click)="navigateTo('/auth')">
+          <mat-icon>lock_open</mat-icon>
+          <span>Se connecter</span>
+          <span class="btn-arrow"><mat-icon>arrow_forward</mat-icon></span>
+        </button>
+
+        <a class="btn-ghost" href="tel:+224626370138">
+          <mat-icon>headset_mic</mat-icon>
+          <span>Demander un accès</span>
         </a>
+      </div>
 
-        <a *ngIf="isLoggedIn && !authLoading" routerLink="/apps" class="btn btn-primary">
-          <mat-icon>grid_view</mat-icon>
-          <span>Mes apps</span>
-        </a>
+      <div class="landing-hint">
+        <mat-icon>touch_app</mat-icon>
+        <span>Un seul clic pour accéder à votre espace</span>
+      </div>
+    </div>
 
-        <button *ngIf="showLogoutButton" class="btn btn-soft" (click)="logout()" title="Se déconnecter">
+    <!-- État connecté -->
+    <div class="landing-content authed" *ngIf="!authLoading && isLoggedIn">
+      <span class="eyebrow eyebrow-success">
+        <span class="eyebrow-dot"></span>
+        Session active
+      </span>
+
+      <!-- Carte profil -->
+      <div class="profile-card">
+        <div class="profile-avatar-ring">
+          <div class="profile-avatar">{{ userInitials }}</div>
+          <span class="profile-status"></span>
+        </div>
+
+        <div class="profile-info">
+          <span class="profile-hello">Bon retour 👋</span>
+          <h2 class="profile-name">{{ _USER_AUTH_?.name || 'Utilisateur' }}</h2>
+          <span class="profile-role">
+            <mat-icon>verified_user</mat-icon>
+            {{ userRoleLabel }}
+          </span>
+        </div>
+
+        <div class="profile-meta" *ngIf="nbService.length">
+          <div class="pm-item">
+            <strong>{{ nbService.length }}</strong>
+            <small>{{ nbService.length > 1 ? 'services' : 'service' }}</small>
+          </div>
+        </div>
+      </div>
+
+      <p class="landing-subtitle authed-subtitle">
+        Votre espace de travail est prêt. Cliquez sur <strong>Mon Espace</strong> pour continuer.
+      </p>
+
+      <div class="landing-actions">
+        <button class="btn-primary" type="button" (click)="navigateTo('/apps')">
+          <mat-icon>rocket_launch</mat-icon>
+          <span>Mon Espace</span>
+          <span class="btn-arrow"><mat-icon>arrow_forward</mat-icon></span>
+        </button>
+
+        <button class="btn-ghost" type="button" (click)="logout()">
           <mat-icon>logout</mat-icon>
-        </button>
-
-        <button class="mobile-toggle" (click)="toggleMobileMenu()" [class.is-open]="mobileMenuOpen" aria-label="Menu">
-          <span></span><span></span><span></span>
+          <span>Se déconnecter</span>
         </button>
       </div>
     </div>
+  </main>
 
-    <!-- Mobile drawer -->
-    <div class="mobile-drawer" [class.is-open]="mobileMenuOpen">
-      <a href="#features" (click)="closeMobileMenu()">Fonctionnalités</a>
-      <a href="#portail" (click)="closeMobileMenu()">Portail</a>
-      <a href="#modules" (click)="closeMobileMenu()">Modules</a>
-      <a href="#contact" (click)="closeMobileMenu()">Contact</a>
-      <div class="drawer-divider"></div>
-      <a *ngIf="showLoginButton" routerLink="/auth" class="btn btn-primary block" (click)="closeMobileMenu()">
-        <mat-icon>login</mat-icon><span>Se connecter</span>
-      </a>
-      <a *ngIf="isLoggedIn && !authLoading" routerLink="/apps" class="btn btn-primary block" (click)="closeMobileMenu()">
-        <mat-icon>grid_view</mat-icon><span>Mes apps</span>
-      </a>
-      <button *ngIf="showLogoutButton" class="btn btn-ghost block" (click)="logout(); closeMobileMenu()">
-        <mat-icon>logout</mat-icon><span>Quitter</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Hero -->
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">
-          <span class="dot"></span>
-          Nouvelle expérience · v2026
-        </span>
-
-        <h1 class="hero-title">
-          La plateforme RH qui<br />
-          <span class="grad">unifie</span> toutes vos opérations.
-        </h1>
-
-        <p class="hero-lead">
-          Personnel, congés, paie, projets et stock — une seule plateforme,
-          un seul login, une expérience pensée pour vos équipes.
-        </p>
-
-        <div class="hero-cta">
-          <a *ngIf="showLoginButton" routerLink="/auth" class="btn btn-primary lg">
-            <mat-icon>arrow_forward</mat-icon>
-            <span>Commencer maintenant</span>
-          </a>
-          <a *ngIf="isLoggedIn && !authLoading" routerLink="/apps" class="btn btn-primary lg">
-            <mat-icon>grid_view</mat-icon>
-            <span>Accéder à mes apps</span>
-          </a>
-          <a href="#features" class="btn btn-outline lg">
-            <mat-icon>play_circle</mat-icon>
-            <span>Découvrir</span>
-          </a>
-        </div>
-
-        <div class="hero-meta">
-          <div class="meta-item">
-            <strong>+250</strong>
-            <span>Collaborateurs gérés</span>
-          </div>
-          <div class="meta-divider"></div>
-          <div class="meta-item">
-            <strong>99.9%</strong>
-            <span>Disponibilité</span>
-          </div>
-          <div class="meta-divider"></div>
-          <div class="meta-item">
-            <strong>5 modules</strong>
-            <span>Intégrés nativement</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Hero visual: bento mockup -->
-      <div class="hero-visual">
-        <div class="bento bento-main">
-          <div class="bento-head">
-            <span class="dots"><i></i><i></i><i></i></span>
-            <span class="bento-title">Tableau de bord · SGRH</span>
-            <span class="badge live"><span class="pulse"></span>Live</span>
-          </div>
-          <div class="bento-body">
-            <div class="kpi">
-              <div class="kpi-icon"><mat-icon>group</mat-icon></div>
-              <div>
-                <div class="kpi-val">247</div>
-                <div class="kpi-lbl">Employés actifs</div>
-              </div>
-              <div class="kpi-trend up">+12</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-icon alt"><mat-icon>beach_access</mat-icon></div>
-              <div>
-                <div class="kpi-val">12</div>
-                <div class="kpi-lbl">En congé</div>
-              </div>
-              <div class="kpi-trend">stable</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-icon warn"><mat-icon>pending_actions</mat-icon></div>
-              <div>
-                <div class="kpi-val">8</div>
-                <div class="kpi-lbl">Demandes</div>
-              </div>
-              <div class="kpi-trend up">+3</div>
-            </div>
-
-            <div class="chart">
-              <div class="chart-title">Présences cette semaine</div>
-              <div class="bars">
-                <span style="--h: 72%"></span>
-                <span style="--h: 88%"></span>
-                <span style="--h: 64%"></span>
-                <span style="--h: 92%"></span>
-                <span style="--h: 80%"></span>
-                <span style="--h: 40%"></span>
-                <span style="--h: 30%"></span>
-              </div>
-              <div class="bars-axis">
-                <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bento bento-card pop-1">
-          <mat-icon>payments</mat-icon>
-          <div>
-            <div class="label">Bulletins prêts</div>
-            <div class="value">214</div>
-          </div>
-        </div>
-
-        <div class="bento bento-card pop-2">
-          <div class="avatar-stack">
-            <span style="background:#FF6B35">A</span>
-            <span style="background:#3b82f6">M</span>
-            <span style="background:#10b981">K</span>
-            <span class="more">+9</span>
-          </div>
-          <div>
-            <div class="label">Demandes en cours</div>
-            <div class="value tiny">A. validera dans 2h</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- trust strip -->
-    <div class="container">
-      <div class="trust-strip">
-        <span>Modules intégrés</span>
-        <div class="trust-tags">
-          <span><mat-icon>badge</mat-icon>RH</span>
-          <span><mat-icon>verified_user</mat-icon>Portail</span>
-          <span><mat-icon>folder_open</mat-icon>Projets</span>
-          <span><mat-icon>inventory_2</mat-icon>Stock</span>
-          <span><mat-icon>schedule</mat-icon>Pointage</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features -->
-  <section id="features" class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="chip"><mat-icon>auto_awesome</mat-icon>Fonctionnalités</span>
-        <h2>Tout ce dont vos équipes ont besoin.</h2>
-        <p>Conçu pour réduire la friction administrative et donner le contrôle aux RH comme aux collaborateurs.</p>
-      </div>
-
-      <div class="bento-grid">
-        <article class="feat featured" *ngIf="features[0] as f">
-          <div class="feat-icon"><mat-icon>{{ f.icon }}</mat-icon></div>
-          <h3>{{ f.title }}</h3>
-          <p>{{ f.description }}</p>
-          <div class="feat-illu">
-            <div class="row">
-              <span class="bar w70"></span>
-              <span class="pill">Actif</span>
-            </div>
-            <div class="row">
-              <span class="bar w55"></span>
-              <span class="pill alt">Congé</span>
-            </div>
-            <div class="row">
-              <span class="bar w85"></span>
-              <span class="pill ok">Présent</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="feat" *ngFor="let f of features.slice(1)">
-          <div class="feat-icon"><mat-icon>{{ f.icon }}</mat-icon></div>
-          <h3>{{ f.title }}</h3>
-          <p>{{ f.description }}</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Portail -->
-  <section id="portail" class="section section-alt">
-    <div class="container portail-grid">
-      <div class="portail-copy">
-        <span class="chip alt"><mat-icon>verified_user</mat-icon>Portail Collaborateur</span>
-        <h2>Un espace personnel<br />pour chaque employé.</h2>
-        <p>
-          Vos collaborateurs accèdent à leurs informations, déposent leurs demandes
-          et consultent leurs bulletins — en autonomie, depuis le web ou leur mobile.
-        </p>
-
-        <ul class="checks">
-          <li *ngFor="let item of portailFeatures">
-            <span class="check"><mat-icon>check</mat-icon></span>
-            <div>
-              <h4>{{ item.title }}</h4>
-              <p>{{ item.description }}</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-
-      <div class="phone-wrap">
-        <div class="phone">
-          <div class="phone-notch"></div>
-          <div class="phone-screen">
-            <div class="phone-top">
-              <span>9:41</span>
-              <div class="status-icons">
-                <mat-icon>signal_cellular_4_bar</mat-icon>
-                <mat-icon>wifi</mat-icon>
-                <mat-icon>battery_full</mat-icon>
-              </div>
-            </div>
-            <div class="phone-hello">
-              <span>Bonjour 👋</span>
-              <h5>Mes demandes</h5>
-            </div>
-
-            <div class="req approved">
-              <span class="req-ico"><mat-icon>beach_access</mat-icon></span>
-              <div class="req-body">
-                <strong>Congé annuel</strong>
-                <small>15 – 22 Mars · 5 jours</small>
-              </div>
-              <mat-icon class="req-status">check_circle</mat-icon>
-            </div>
-
-            <div class="req pending">
-              <span class="req-ico"><mat-icon>schedule</mat-icon></span>
-              <div class="req-body">
-                <strong>Permission</strong>
-                <small>25 Mars · 2 heures</small>
-              </div>
-              <mat-icon class="req-status">hourglass_top</mat-icon>
-            </div>
-
-            <div class="req">
-              <span class="req-ico"><mat-icon>description</mat-icon></span>
-              <div class="req-body">
-                <strong>Attestation de travail</strong>
-                <small>Demande envoyée</small>
-              </div>
-              <mat-icon class="req-status">chevron_right</mat-icon>
-            </div>
-
-            <button class="phone-cta">
-              <mat-icon>add</mat-icon>
-              Nouvelle demande
-            </button>
-          </div>
-        </div>
-        <div class="phone-shadow"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Modules -->
-  <section id="modules" class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="chip"><mat-icon>widgets</mat-icon>Modules</span>
-        <h2>Une suite, plusieurs métiers.</h2>
-        <p>Accédez aux modules en fonction de vos droits — chaque équipe garde ses outils.</p>
-      </div>
-
-      <div class="modules-grid">
-        <a class="module" *ngFor="let m of modules; let i = index"
-           [attr.data-color]="m.color" routerLink="/apps">
-          <div class="module-icon"><mat-icon>{{ m.icon }}</mat-icon></div>
-          <div class="module-body">
-            <h3>{{ m.title }}</h3>
-            <p>{{ m.description }}</p>
-          </div>
-          <mat-icon class="module-arrow">arrow_outward</mat-icon>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section id="contact" class="cta">
-    <div class="container">
-      <div class="cta-card">
-        <div class="cta-glow"></div>
-        <div class="cta-copy">
-          <span class="chip dark"><mat-icon>bolt</mat-icon>Prêt à démarrer ?</span>
-          <h2>Concentrez-vous sur vos équipes,<br />nous nous occupons du reste.</h2>
-          <p>Connectez-vous et explorez tous les modules en quelques secondes.</p>
-        </div>
-        <div class="cta-actions">
-          <a *ngIf="showLoginButton" routerLink="/auth" class="btn btn-white lg">
-            <mat-icon>login</mat-icon><span>Se connecter</span>
-          </a>
-          <a *ngIf="isLoggedIn && !authLoading" routerLink="/apps" class="btn btn-white lg">
-            <mat-icon>grid_view</mat-icon><span>Mes apps</span>
-          </a>
-          <a href="#features" class="btn btn-ghost-light lg">
-            <span>En savoir plus</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <span class="brand-mark sm">
-          <img src="logo.png" alt="SGRH" onerror="this.style.display='none'" />
-        </span>
-        <div>
-          <strong>SGRH</strong>
-          <small>Système de Gestion des Ressources Humaines</small>
-        </div>
-      </div>
-      <div class="footer-cols">
-        <div>
-          <h6>Produit</h6>
-          <a href="#features">Fonctionnalités</a>
-          <a href="#portail">Portail</a>
-          <a href="#modules">Modules</a>
-        </div>
-        <div>
-          <h6>Accès</h6>
-          <a routerLink="/auth">Connexion</a>
-          <a routerLink="/apps">Mes apps</a>
-        </div>
-        <div>
-          <h6>Société</h6>
-          <a href="#contact">Contact</a>
-          <a href="#">Mentions légales</a>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom container">
-      <span>&copy; 2026 SGRH · Tous droits réservés</span>
-      <span class="muted">Conçu avec attention pour vos équipes.</span>
-    </div>
+  <!-- Footer discret -->
+  <footer class="landing-foot">
+    <span>&copy; {{ 2026 }} AxisOne</span>
+    <span class="foot-sep">·</span>
+    <span>Système sécurisé · Chiffrement TLS</span>
   </footer>
 </div>

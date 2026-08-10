@@ -1,0 +1,46 @@
+<nav class="ms-navbar">
+  <div class="navbar-container">
+    <div class="navbar-left">
+      <button class="hamburger-btn" (click)="onToggleSidebar()" [class.active]="isSidebarOpen">
+        <span></span><span></span><span></span>
+      </button>
+      <button type="button" class="brand" (click)="goToApps()" title="Retour aux applications">
+        <div class="brand-logo">
+          <mat-icon>build_circle</mat-icon>
+        </div>
+        <div class="brand-text">
+          <span class="brand-tag">Application</span>
+          <span class="brand-name">Maintenance des sites</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="navbar-right">
+      <button class="profile-btn" [matMenuTriggerFor]="userMenu">
+        <div class="avatar">{{ (userName || 'U')[0] }}</div>
+        <div class="profile-info">
+          <span class="profile-name">{{ userName }}</span>
+          <span class="profile-role">Utilisateur</span>
+        </div>
+        <mat-icon>expand_more</mat-icon>
+      </button>
+
+      <mat-menu #userMenu="matMenu">
+        <div class="user-menu-header">
+          <h4>{{ userName }}</h4>
+          <p *ngIf="userEmail">{{ userEmail }}</p>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="goToApps()">
+          <mat-icon>apps</mat-icon>
+          <span>Applications</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Déconnexion</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+</nav>

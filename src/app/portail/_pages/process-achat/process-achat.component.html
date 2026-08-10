@@ -17,49 +17,54 @@
         <!-- Desktop buttons -->
         <ng-container *ngIf="!isMobile">
           <button class="btn btn-warning" (click)="refreshCurrentTab()" [disabled]="isTabLoading(selectedTabIndex)"
-            matTooltip="Actualiser">
+            matTooltip="Actualiser la liste">
             <mat-icon [class.spinning]="isTabLoading(selectedTabIndex)">refresh</mat-icon>
             <span>Actualiser</span>
           </button>
-          <button class="btn btn-blue" (click)="addDemande('ACHAT')" matTooltip="Créer une demande d'achat">
-            <mat-icon>add</mat-icon>
-            <span>ACHAT</span>
+          <button class="btn btn-blue" (click)="addDemande('ACHAT')" matTooltip="Créer une nouvelle demande d'achat">
+            <mat-icon>add_shopping_cart</mat-icon>
+            <span>Nouveau Achat</span>
           </button>
-          <button class="btn btn-red" (click)="addDemande('REQUISITION')">
-            <mat-icon>add</mat-icon>
-            <span>REQUISITION</span>
+          <button class="btn btn-orange-dark" (click)="addDemande('REQUISITION')"
+            matTooltip="Créer une nouvelle réquisition">
+            <mat-icon>post_add</mat-icon>
+            <span>Nouvelle Requisition</span>
           </button>
         </ng-container>
 
         <!-- Mobile buttons -->
         <ng-container *ngIf="isMobile">
           <button class="btn btn-warning btn-icon" (click)="refreshCurrentTab()"
-            [disabled]="isTabLoading(selectedTabIndex)">
+            [disabled]="isTabLoading(selectedTabIndex)" matTooltip="Actualiser">
             <mat-icon [class.spinning]="isTabLoading(selectedTabIndex)">refresh</mat-icon>
           </button>
-          <button class="btn btn-icon" [matMenuTriggerFor]="addMenu">
+          <button class="btn btn-icon" [matMenuTriggerFor]="addMenu" matTooltip="Créer">
             <mat-icon>add</mat-icon>
           </button>
         </ng-container>
         <mat-menu #addMenu="matMenu">
           <button mat-menu-item (click)="addDemande('ACHAT')">
-            <mat-icon class="text-primary">shopping_cart</mat-icon>
-            <span>Demande Achat</span>
+            <mat-icon class="text-primary">add_shopping_cart</mat-icon>
+            <span>Nouvelle Achat</span>
           </button>
           <button mat-menu-item (click)="addDemande('REQUISITION')">
-            <mat-icon class="text-danger">receipt_long</mat-icon>
-            <span>Requisition</span>
+            <mat-icon class="text-danger">post_add</mat-icon>
+            <span>Nouvelle Requisition</span>
+          </button>
+        </mat-menu>
+        <mat-menu #exportMenu="matMenu">
+          <button mat-menu-item (click)="exportCurrentTab('pdf')" [disabled]="exporting">
+            <mat-icon class="text-danger">picture_as_pdf</mat-icon>
+            <span>Exporter en PDF</span>
+          </button>
+          <button mat-menu-item (click)="exportCurrentTab('excel')" [disabled]="exporting">
+            <mat-icon class="text-success">grid_on</mat-icon>
+            <span>Exporter en Excel</span>
           </button>
         </mat-menu>
       </div>
     </div>
 
-    <div class="search-container">
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-icon matPrefix>search</mat-icon>
-        <input matInput (keyup)="applyFilter($event)" placeholder="Rechercher..." />
-      </mat-form-field>
-    </div>
   </div>
 
   <!-- Tabs & Table -->
@@ -81,12 +86,8 @@
           <!-- Filtres de période pour Mes demandes -->
           <div class="historique-filters" *ngIf="selectedTabIndex === 0">
             <div class="periode-presets">
-              <button
-                *ngFor="let p of historiquePeriodes"
-                type="button"
-                class="periode-btn"
-                [class.active]="mesDemandesPeriode === p.key"
-                (click)="setMesDemandesPeriode(p.key)">
+              <button *ngFor="let p of historiquePeriodes" type="button" class="periode-btn"
+                [class.active]="mesDemandesPeriode === p.key" (click)="setMesDemandesPeriode(p.key)">
                 <mat-icon>{{ p.icon }}</mat-icon>
                 <span>{{ p.label }}</span>
               </button>
@@ -103,15 +104,56 @@
             </div>
           </div>
 
+          <!-- Barre d'outils propre à ce tab : recherche + filtres type + export -->
+          <div class="tab-toolbar">
+            <div class="toolbar-search">
+              <mat-icon>search</mat-icon>
+              <input type="text" placeholder="Rechercher (n°, référence, description, service...)"
+                [(ngModel)]="tabSearch[selectedTabIndex]" (ngModelChange)="onTabSearchChange()" />
+              <button *ngIf="tabSearch[selectedTabIndex]" type="button" class="clear-btn"
+                (click)="tabSearch[selectedTabIndex] = ''; onTabSearchChange()" matTooltip="Effacer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+
+            <div class="toolbar-type-filter">
+              <span class="type-filter-title">
+                <mat-icon>filter_list</mat-icon>
+                Filtrer par type :
+              </span>
+              <label class="type-check">
+                <input type="checkbox" [checked]="isTypeFilterActive('achat')" (change)="toggleTypeFilter('achat')" />
+                <span class="type-check-badge type-achat-badge" [class.disabled]="!isTypeFilterActive('achat')">
+                  <mat-icon>shopping_cart</mat-icon>
+                  ACHAT
+                </span>
+              </label>
+              <label class="type-check">
+                <input type="checkbox" [checked]="isTypeFilterActive('requisition')"
+                  (change)="toggleTypeFilter('requisition')" />
+                <span class="type-check-badge type-requisition-badge"
+                  [class.disabled]="!isTypeFilterActive('requisition')">
+                  <mat-icon>receipt_long</mat-icon>
+                  REQUISITION
+                </span>
+              </label>
+            </div>
+
+            <div class="toolbar-actions">
+              <span class="toolbar-count">{{ dataSource.data.length }} résultat(s)</span>
+              <button class="btn btn-export" [matMenuTriggerFor]="exportMenu"
+                [disabled]="exporting || dataSource.data.length === 0" matTooltip="Exporter la liste (PDF / Excel)">
+                <mat-icon [class.spinning]="exporting">{{ exporting ? 'sync' : 'file_download' }}</mat-icon>
+                <span>{{ exporting ? 'Export...' : 'Exporter' }}</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Filtres par statut (chips desktop) -->
           <div class="status-filters" *ngIf="!isTabletOrMobile">
-            <button
-              *ngFor="let filter of visibleStatusFilters"
-              class="filter-chip"
-              [class.active]="selectedStatusFilter === filter.key"
-              [style.--chip-color]="filter.color"
-              (click)="setStatusFilter(filter.key)"
-            >
+            <button *ngFor="let filter of visibleStatusFilters" class="filter-chip"
+              [class.active]="selectedStatusFilter === filter.key" [style.--chip-color]="filter.color"
+              (click)="setStatusFilter(filter.key)">
               <mat-icon>{{ filter.icon }}</mat-icon>
               <span class="filter-label">{{ filter.label }}</span>
               <span class="filter-count" *ngIf="filter.count > 0">{{ filter.count }}</span>
@@ -136,7 +178,8 @@
               <mat-icon>folder_open</mat-icon>
             </div>
             <h3>{{ selectedStatusFilter === 'all' ? 'Aucune demande' : 'Aucune demande avec ce statut' }}</h3>
-            <p>{{ selectedStatusFilter === 'all' ? 'Commencez par créer votre première demande' : 'Essayez un autre filtre' }}</p>
+            <p>{{ selectedStatusFilter === 'all' ? 'Commencez par créer votre première demande' : 'Essayez un autre
+              filtre' }}</p>
           </div>
 
           <!-- Mobile Card View -->
@@ -154,7 +197,7 @@
                 </button>
                 <mat-menu #cardMenu="matMenu">
                   <button mat-menu-item (click)="viewDetails(element)">
-                    <mat-icon>visibility</mat-icon>
+                    <mat-icon>menu</mat-icon>
                     <span>Voir détails</span>
                   </button>
                   <button mat-menu-item (click)="viewEvolution(element)">
@@ -203,7 +246,8 @@
           </div>
 
           <!-- Desktop Table View -->
-          <div class="table-container" [class.loading]="isTabLoading(0)" *ngIf="(dataSource.data.length > 0 || isTabLoading(0)) && !isMobile">
+          <div class="table-container" [class.loading]="isTabLoading(0)"
+            *ngIf="(dataSource.data.length > 0 || isTabLoading(0)) && !isMobile">
             <!-- Skeleton loader dans le tableau -->
             <div class="table-skeleton" *ngIf="isTabLoading(0) && dataSource.data.length === 0">
               <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
@@ -216,7 +260,8 @@
                 <div class="skeleton-cell skeleton-actions"></div>
               </div>
             </div>
-            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTable" *ngIf="dataSource.data.length > 0">
+            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTable"
+              *ngIf="dataSource.data.length > 0">
 
               <ng-container matColumnDef="no">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
@@ -329,36 +374,9 @@
                   </div>
                 </th>
                 <td mat-cell *matCellDef="let element">
-                  <div class="action-buttons-inline">
-                    <!-- Bouton Voir la facture -->
-                    <button class="btn-action-icon btn-view" (click)="viewDetails(element)"
-                      matTooltip="Voir la facture">
-                      <mat-icon>visibility</mat-icon>
-                    </button>
-                    <!-- Bouton Evolution -->
-                    <button class="btn-action-icon btn-evolution" (click)="viewEvolution(element)"
-                      matTooltip="Voir l'évolution">
-                      <mat-icon>timelapse</mat-icon>
-                    </button>
-                    <!-- Bouton Soumettre (si brouillon avec détails) -->
-                    <button class="btn-action-icon btn-submit" *ngIf="canSubmitFromTable(element)"
-                      (click)="submitFromTable(element)" matTooltip="Soumettre la demande">
-                      <mat-icon>send</mat-icon>
-                    </button>
-                    <!-- Bouton Reprendre (si rejeté) -->
-                    <button class="btn-action-icon btn-reprendre" *ngIf="canReprendre(element)"
-                      (click)="reprendreDemande(element)" matTooltip="Reprendre et modifier"
-                      [disabled]="isRowProcessing(element.id)">
-                      <mat-icon>replay</mat-icon>
-                    </button>
-                    <!-- Bouton Supprimer (si créateur et brouillon) -->
-                    <button class="btn-action-icon btn-delete" *ngIf="canDelete(element)"
-                      (click)="deleteFunction(element.id)" matTooltip="Supprimer">
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                    <!-- Bouton Menu avec toutes les actions -->
-                    <button mat-icon-button [matMenuTriggerFor]="menuActions1" class="btn-action-menu"
-                      matTooltip="Plus d'actions">
+                  <div class="actions-compact">
+                    <button type="button" [matMenuTriggerFor]="menuActions1" class="btn-action-menu"
+                      matTooltip="Actions" [disabled]="isRowProcessing(element.id)">
                       <mat-icon>more_vert</mat-icon>
                     </button>
                     <mat-menu #menuActions1="matMenu" class="action-menu">
@@ -376,7 +394,7 @@
                       </button>
                       <button mat-menu-item (click)="submitFromTable(element)" *ngIf="canSubmitFromTable(element)">
                         <mat-icon class="text-success">send</mat-icon>
-                        <span>Soumettre</span>
+                        <span class="text-success">Soumettre</span>
                       </button>
                       <button mat-menu-item (click)="reprendreDemande(element)" *ngIf="canReprendre(element)">
                         <mat-icon class="text-warning">replay</mat-icon>
@@ -418,15 +436,56 @@
         </ng-template>
 
         <div class="tab-panel">
+          <!-- Barre d'outils propre à ce tab : recherche + filtres type + export -->
+          <div class="tab-toolbar">
+            <div class="toolbar-search">
+              <mat-icon>search</mat-icon>
+              <input type="text" placeholder="Rechercher (n°, référence, description, service...)"
+                [(ngModel)]="tabSearch[selectedTabIndex]" (ngModelChange)="onTabSearchChange()" />
+              <button *ngIf="tabSearch[selectedTabIndex]" type="button" class="clear-btn"
+                (click)="tabSearch[selectedTabIndex] = ''; onTabSearchChange()" matTooltip="Effacer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+
+            <div class="toolbar-type-filter">
+              <span class="type-filter-title">
+                <mat-icon>filter_list</mat-icon>
+                Filtrer par type :
+              </span>
+              <label class="type-check">
+                <input type="checkbox" [checked]="isTypeFilterActive('achat')" (change)="toggleTypeFilter('achat')" />
+                <span class="type-check-badge type-achat-badge" [class.disabled]="!isTypeFilterActive('achat')">
+                  <mat-icon>shopping_cart</mat-icon>
+                  ACHAT
+                </span>
+              </label>
+              <label class="type-check">
+                <input type="checkbox" [checked]="isTypeFilterActive('requisition')"
+                  (change)="toggleTypeFilter('requisition')" />
+                <span class="type-check-badge type-requisition-badge"
+                  [class.disabled]="!isTypeFilterActive('requisition')">
+                  <mat-icon>receipt_long</mat-icon>
+                  REQUISITION
+                </span>
+              </label>
+            </div>
+
+            <div class="toolbar-actions">
+              <span class="toolbar-count">{{ dataSource.data.length }} résultat(s)</span>
+              <button class="btn btn-export" [matMenuTriggerFor]="exportMenu"
+                [disabled]="exporting || dataSource.data.length === 0" matTooltip="Exporter la liste (PDF / Excel)">
+                <mat-icon [class.spinning]="exporting">{{ exporting ? 'sync' : 'file_download' }}</mat-icon>
+                <span>{{ exporting ? 'Export...' : 'Exporter' }}</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Filtres par statut (chips desktop) -->
           <div class="status-filters" *ngIf="!isTabletOrMobile">
-            <button
-              *ngFor="let filter of visibleStatusFilters"
-              class="filter-chip"
-              [class.active]="selectedStatusFilter === filter.key"
-              [style.--chip-color]="filter.color"
-              (click)="setStatusFilter(filter.key)"
-            >
+            <button *ngFor="let filter of visibleStatusFilters" class="filter-chip"
+              [class.active]="selectedStatusFilter === filter.key" [style.--chip-color]="filter.color"
+              (click)="setStatusFilter(filter.key)">
               <mat-icon>{{ filter.icon }}</mat-icon>
               <span class="filter-label">{{ filter.label }}</span>
               <span class="filter-count" *ngIf="filter.count > 0">{{ filter.count }}</span>
@@ -516,7 +575,8 @@
           </div>
 
           <!-- Desktop Table View for Inbox -->
-          <div class="table-container" [class.loading]="isTabLoading(1)" *ngIf="(dataSource.data.length > 0 || isTabLoading(1)) && !isMobile">
+          <div class="table-container" [class.loading]="isTabLoading(1)"
+            *ngIf="(dataSource.data.length > 0 || isTabLoading(1)) && !isMobile">
             <!-- Skeleton loader dans le tableau -->
             <div class="table-skeleton" *ngIf="isTabLoading(1) && dataSource.data.length === 0">
               <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
@@ -529,7 +589,8 @@
                 <div class="skeleton-cell skeleton-actions"></div>
               </div>
             </div>
-            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTable" *ngIf="dataSource.data.length > 0">
+            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTable"
+              *ngIf="dataSource.data.length > 0">
 
               <ng-container matColumnDef="no">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
@@ -642,32 +703,9 @@
                   </div>
                 </th>
                 <td mat-cell *matCellDef="let element">
-                  <div class="action-buttons-inline">
-                    <!-- Bouton Voir la facture (principal) -->
-                    <button class="btn-action-icon btn-view-primary" (click)="viewDetails(element)"
-                      matTooltip="Voir la facture" [disabled]="isRowProcessing(element.id)">
-                      <mat-icon>visibility</mat-icon>
-                    </button>
-                    <!-- Bouton Accepter (visible si peut valider) -->
-                    <button class="btn-action-icon btn-accept" *ngIf="canValidate(element)"
-                      (click)="accepterDemande(element)" matTooltip="Accepter la demande"
-                      [disabled]="isRowProcessing(element.id)">
-                      <mat-icon>check_circle</mat-icon>
-                    </button>
-                    <!-- Bouton Rejeter (visible si peut valider) -->
-                    <button class="btn-action-icon btn-reject" *ngIf="canValidate(element)"
-                      (click)="rejeterDemande(element)" matTooltip="Rejeter la demande"
-                      [disabled]="isRowProcessing(element.id)">
-                      <mat-icon>cancel</mat-icon>
-                    </button>
-                    <!-- Bouton Evolution -->
-                    <button class="btn-action-icon btn-evolution" (click)="viewEvolution(element)"
-                      matTooltip="Voir l'évolution" [disabled]="isRowProcessing(element.id)">
-                      <mat-icon>timelapse</mat-icon>
-                    </button>
-                    <!-- Bouton Menu avec toutes les actions -->
-                    <button mat-icon-button [matMenuTriggerFor]="menuActions2" class="btn-action-menu"
-                      matTooltip="Plus d'actions" [disabled]="isRowProcessing(element.id)">
+                  <div class="actions-compact">
+                    <button type="button" [matMenuTriggerFor]="menuActions2" class="btn-action-menu"
+                      matTooltip="Actions" [disabled]="isRowProcessing(element.id)">
                       <mat-icon>more_vert</mat-icon>
                     </button>
                     <mat-menu #menuActions2="matMenu" class="action-menu">
@@ -739,12 +777,8 @@
           <!-- Filtres de période pour l'historique -->
           <div class="historique-filters">
             <div class="periode-presets">
-              <button
-                *ngFor="let p of historiquePeriodes"
-                type="button"
-                class="periode-btn"
-                [class.active]="historiquePeriode === p.key"
-                (click)="setHistoriquePeriode(p.key)">
+              <button *ngFor="let p of historiquePeriodes" type="button" class="periode-btn"
+                [class.active]="historiquePeriode === p.key" (click)="setHistoriquePeriode(p.key)">
                 <mat-icon>{{ p.icon }}</mat-icon>
                 <span>{{ p.label }}</span>
               </button>
@@ -761,15 +795,56 @@
             </div>
           </div>
 
+          <!-- Barre d'outils propre à ce tab : recherche + filtres type + export -->
+          <div class="tab-toolbar">
+            <div class="toolbar-search">
+              <mat-icon>search</mat-icon>
+              <input type="text" placeholder="Rechercher (n°, référence, description, service...)"
+                [(ngModel)]="tabSearch[selectedTabIndex]" (ngModelChange)="onTabSearchChange()" />
+              <button *ngIf="tabSearch[selectedTabIndex]" type="button" class="clear-btn"
+                (click)="tabSearch[selectedTabIndex] = ''; onTabSearchChange()" matTooltip="Effacer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+
+            <div class="toolbar-type-filter">
+              <span class="type-filter-title">
+                <mat-icon>filter_list</mat-icon>
+                Filtrer par type :
+              </span>
+              <label class="type-check">
+                <input type="checkbox" [checked]="isTypeFilterActive('achat')" (change)="toggleTypeFilter('achat')" />
+                <span class="type-check-badge type-achat-badge" [class.disabled]="!isTypeFilterActive('achat')">
+                  <mat-icon>shopping_cart</mat-icon>
+                  ACHAT
+                </span>
+              </label>
+              <label class="type-check">
+                <input type="checkbox" [checked]="isTypeFilterActive('requisition')"
+                  (change)="toggleTypeFilter('requisition')" />
+                <span class="type-check-badge type-requisition-badge"
+                  [class.disabled]="!isTypeFilterActive('requisition')">
+                  <mat-icon>receipt_long</mat-icon>
+                  REQUISITION
+                </span>
+              </label>
+            </div>
+
+            <div class="toolbar-actions">
+              <span class="toolbar-count">{{ dataSource.data.length }} résultat(s)</span>
+              <button class="btn btn-export" [matMenuTriggerFor]="exportMenu"
+                [disabled]="exporting || dataSource.data.length === 0" matTooltip="Exporter la liste (PDF / Excel)">
+                <mat-icon [class.spinning]="exporting">{{ exporting ? 'sync' : 'file_download' }}</mat-icon>
+                <span>{{ exporting ? 'Export...' : 'Exporter' }}</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Filtres par statut (chips desktop) -->
           <div class="status-filters" *ngIf="!isTabletOrMobile">
-            <button
-              *ngFor="let filter of visibleStatusFilters"
-              class="filter-chip"
-              [class.active]="selectedStatusFilter === filter.key"
-              [style.--chip-color]="filter.color"
-              (click)="setStatusFilter(filter.key)"
-            >
+            <button *ngFor="let filter of visibleStatusFilters" class="filter-chip"
+              [class.active]="selectedStatusFilter === filter.key" [style.--chip-color]="filter.color"
+              (click)="setStatusFilter(filter.key)">
               <mat-icon>{{ filter.icon }}</mat-icon>
               <span class="filter-label">{{ filter.label }}</span>
               <span class="filter-count" *ngIf="filter.count > 0">{{ filter.count }}</span>
@@ -844,7 +919,8 @@
           </div>
 
           <!-- Desktop Table View for Historique -->
-          <div class="table-container" [class.loading]="isTabLoading(2)" *ngIf="(dataSource.data.length > 0 || isTabLoading(2)) && !isMobile">
+          <div class="table-container" [class.loading]="isTabLoading(2)"
+            *ngIf="(dataSource.data.length > 0 || isTabLoading(2)) && !isMobile">
             <!-- Skeleton loader dans le tableau -->
             <div class="table-skeleton" *ngIf="isTabLoading(2) && dataSource.data.length === 0">
               <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
@@ -857,7 +933,8 @@
                 <div class="skeleton-cell skeleton-actions"></div>
               </div>
             </div>
-            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTableHistorique" *ngIf="dataSource.data.length > 0">
+            <table mat-table [dataSource]="dataSource" matSort class="elegant-table" id="maTableHistorique"
+              *ngIf="dataSource.data.length > 0">
 
               <ng-container matColumnDef="no">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
@@ -970,20 +1047,9 @@
                   </div>
                 </th>
                 <td mat-cell *matCellDef="let element">
-                  <div class="action-buttons-inline">
-                    <!-- Bouton Voir détails -->
-                    <button class="btn-action-icon btn-view" (click)="viewDetails(element)"
-                      matTooltip="Voir les détails">
-                      <mat-icon>visibility</mat-icon>
-                    </button>
-                    <!-- Bouton Evolution -->
-                    <button class="btn-action-icon btn-evolution" (click)="viewEvolution(element)"
-                      matTooltip="Voir l'évolution">
-                      <mat-icon>timelapse</mat-icon>
-                    </button>
-                    <!-- Bouton Menu avec toutes les actions -->
-                    <button mat-icon-button [matMenuTriggerFor]="menuActions3" class="btn-action-menu"
-                      matTooltip="Plus d'actions">
+                  <div class="actions-compact">
+                    <button type="button" [matMenuTriggerFor]="menuActions3" class="btn-action-menu"
+                      matTooltip="Actions">
                       <mat-icon>more_vert</mat-icon>
                     </button>
                     <mat-menu #menuActions3="matMenu" class="action-menu">
@@ -1029,5 +1095,112 @@
       </mat-tab>
 
     </mat-tab-group>
+
+    <!-- =================================================== -->
+    <!-- ANALYTICS IA : cards slim + graphiques (tab actif)   -->
+    <!-- =================================================== -->
+    <section class="analytics-section" *ngIf="analyticsTotal > 0">
+      <!-- En-tête + insight IA -->
+      <div class="analytics-header">
+        <div class="analytics-title">
+          <mat-icon class="ai-icon">auto_awesome</mat-icon>
+          <div>
+            <h3>Analyse IA du tab actif</h3>
+            <p class="ai-insight">{{ analyticsAiInsight }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards slim -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-primary">
+          <div class="kpi-icon"><mat-icon>list_alt</mat-icon></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Total demandes</span>
+            <span class="kpi-value">{{ analyticsTotal }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon"><mat-icon>shopping_cart</mat-icon></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Achats</span>
+            <span class="kpi-value">{{ analyticsByType.achat }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-warning">
+          <div class="kpi-icon"><mat-icon>receipt_long</mat-icon></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Réquisitions</span>
+            <span class="kpi-value">{{ analyticsByType.requisition }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-success">
+          <div class="kpi-icon"><mat-icon>check_circle</mat-icon></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Taux validation</span>
+            <span class="kpi-value">{{ analyticsValidationRate }}%</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-icon"><mat-icon>cancel</mat-icon></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Taux rejet</span>
+            <span class="kpi-value">{{ analyticsRejectionRate }}%</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-neutral" *ngIf="analyticsTopService as top">
+          <div class="kpi-icon"><mat-icon>domain</mat-icon></div>
+          <div class="kpi-body">
+            <span class="kpi-label">Service top</span>
+            <span class="kpi-value kpi-value-sm" [title]="top.name">{{ top.name }}</span>
+            <span class="kpi-hint">{{ top.count }} demande(s)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphiques -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <mat-icon>pie_chart</mat-icon>
+            <h4>Répartition par type</h4>
+          </div>
+          <div class="chart-body">
+            <google-chart [type]="pieChartType" [data]="chartTypeData" [options]="chartTypeOptions"
+              [dynamicResize]="true" [height]="260">
+            </google-chart>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <mat-icon>donut_large</mat-icon>
+            <h4>Répartition par statut</h4>
+          </div>
+          <div class="chart-body">
+            <google-chart [type]="pieChartType" [data]="chartStatusData" [options]="chartStatusOptions"
+              [dynamicResize]="true" [height]="260">
+            </google-chart>
+          </div>
+        </div>
+
+        <div class="chart-card chart-wide">
+          <div class="chart-header">
+            <mat-icon>bar_chart</mat-icon>
+            <h4>Volume 7 derniers jours</h4>
+          </div>
+          <div class="chart-body">
+            <google-chart [type]="columnChartType" [data]="chartHistoData" [options]="chartHistoOptions"
+              [dynamicResize]="true" [height]="260">
+            </google-chart>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </div>

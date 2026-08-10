@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatDividerModule } from '@angular/material/divider';
 import { ToastrService } from '../../../shared/services/toastr.service';
 import { DefaultDeleteComponent } from '../../../shared/default-delete/default-delete.component';
 import { MatDialog } from '@angular/material/dialog';
@@ -13,7 +15,7 @@ import { DepotStockDialogComponent } from '../../_dialogs/depot-stock/depot-stoc
 @Component({
   selector: 'app-depots',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, MatMenuModule, MatDividerModule],
   templateUrl: './depots.component.html',
   styleUrl: './depots.component.scss'
 })

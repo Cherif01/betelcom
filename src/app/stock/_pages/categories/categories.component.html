@@ -5,30 +5,42 @@
   </div>
 
   <header class="categories-header">
-    <button class="back-btn" (click)="goBack()" type="button">
-      <mat-icon>arrow_back</mat-icon>
-      <span>Applications</span>
-    </button>
+    <div class="header-inner">
+      <button class="back-btn" (click)="goBack()" type="button" title="Retour aux applications">
+        <mat-icon>arrow_back</mat-icon>
+        <span class="btn-label">Applications</span>
+      </button>
 
-    <div class="header-brand">
-      <div class="brand-logo">
-        <mat-icon>inventory_2</mat-icon>
+      <div class="header-brand">
+        <div class="brand-logo">
+          <mat-icon>inventory_2</mat-icon>
+        </div>
+        <div class="brand-text">
+          <span class="brand-eyebrow">Module</span>
+          <h1>Gestion de Stock</h1>
+          <p>Choisissez le service de stock à ouvrir</p>
+        </div>
       </div>
-      <div class="brand-text">
-        <h1>Gestion de Stock</h1>
-        <p>Choisissez le service de stock à ouvrir</p>
+
+      <div class="header-actions">
+        <span class="header-stat" *ngIf="!loading() && !loadError()" title="Nombre de services accessibles">
+          <mat-icon>dashboard_customize</mat-icon>
+          <span class="stat-value">{{ cards().length }}</span>
+          <span class="stat-label">{{ cards().length > 1 ? 'services' : 'service' }}</span>
+        </span>
+
+        <button
+          *ngIf="!loading()"
+          type="button"
+          class="refresh-btn"
+          (click)="load()"
+          title="Actualiser la liste"
+        >
+          <mat-icon>refresh</mat-icon>
+          <span class="btn-label">Actualiser</span>
+        </button>
       </div>
     </div>
-
-    <button
-      *ngIf="!loading()"
-      type="button"
-      class="refresh-btn"
-      (click)="load()"
-    >
-      <mat-icon>refresh</mat-icon>
-      <span>Actualiser</span>
-    </button>
   </header>
 
   <main class="categories-main">
@@ -116,17 +128,17 @@
                     <mat-icon>inventory_2</mat-icon>
                   </span>
                   <span class="meta-value">
-                    <strong>{{ card.service.products_count ?? 0 }}</strong>
-                    <small>produits</small>
+                    <strong>{{ card.productsCount }}</strong>
+                    <small>{{ card.productsCount > 1 ? 'produits' : 'produit' }}</small>
                   </span>
                 </span>
                 <span class="card-meta">
                   <span class="meta-icon">
-                    <mat-icon>tag</mat-icon>
+                    <mat-icon>group</mat-icon>
                   </span>
                   <span class="meta-value">
-                    <strong>#{{ card.service.id }}</strong>
-                    <small>identifiant</small>
+                    <strong>{{ card.affectationsCount }}</strong>
+                    <small>{{ card.affectationsCount > 1 ? 'affectations' : 'affectation' }}</small>
                   </span>
                 </span>
               </div>

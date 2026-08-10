@@ -1,50 +1,112 @@
-<div class="auth-page">
-  <!-- Background : bulles transparentes animées -->
-  <div class="auth-bg" aria-hidden="true">
-    <span class="bubble b1"></span>
-    <span class="bubble b2"></span>
-    <span class="bubble b3"></span>
-    <span class="bubble b4"></span>
-    <span class="bubble b5"></span>
-    <span class="bubble b6"></span>
-    <span class="bubble b7"></span>
-    <span class="bubble b8"></span>
-    <span class="bubble b9"></span>
-    <span class="bubble b10"></span>
-    <span class="bg-grid"></span>
-  </div>
+<div class="login-page">
+  <!-- Colonne gauche : illustration + titre -->
+  <aside class="login-hero" aria-hidden="true">
+    <div class="hero-orbs">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+    </div>
 
-  <main class="auth-center">
-    <!-- Card de connexion centrée -->
-    <section
-      class="auth-card"
-      (mousemove)="onCardMouseMove($event)"
-      (mouseleave)="onCardMouseLeave()"
-    >
-      <!-- Reflet dynamique suivant la souris -->
-      <span class="card-glow" aria-hidden="true"></span>
+    <div class="hero-content">
+      <!-- Illustration Folder -->
+      <div class="hero-illustration">
+        <svg
+          class="folder-svg"
+          viewBox="0 0 260 200"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="folderBack" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#c084fc" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+            <linearGradient id="folderFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#ede9fe" />
+            </linearGradient>
+            <linearGradient id="folderTab" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#6d28d9" />
+            </linearGradient>
+            <filter id="folderShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#4c1d95" flood-opacity="0.35"/>
+            </filter>
+          </defs>
 
-      <!-- Brand mark centré -->
-      <a routerLink="/home" class="brand-mark">
-        <span class="brand-logo">
-          <img src="logo.png" alt="SGRH" onerror="this.style.display='none'" />
+          <!-- Tab -->
+          <path
+            d="M40 52 Q40 40 52 40 L108 40 L124 56 L220 56 Q232 56 232 68 L232 82 L40 82 Z"
+            fill="url(#folderTab)"
+            filter="url(#folderShadow)"
+          />
+
+          <!-- Body back -->
+          <rect x="40" y="68" width="192" height="112" rx="14" fill="url(#folderBack)" />
+
+          <!-- Papiers -->
+          <rect x="60" y="82" width="152" height="86" rx="8" fill="#f5f3ff" opacity="0.9" transform="rotate(-4 136 125)" />
+          <rect x="68" y="88" width="152" height="86" rx="8" fill="#ffffff" opacity="0.95" transform="rotate(-2 144 131)" />
+
+          <!-- Front -->
+          <path
+            d="M40 88 L232 88 L242 178 Q242 190 230 190 L42 190 Q30 190 30 178 Z"
+            fill="url(#folderFront)"
+          />
+
+          <!-- Lignes texte simulées -->
+          <rect x="70" y="118" width="130" height="6" rx="3" fill="#c4b5fd" opacity="0.65" />
+          <rect x="70" y="132" width="90" height="6" rx="3" fill="#c4b5fd" opacity="0.45" />
+          <rect x="70" y="146" width="110" height="6" rx="3" fill="#c4b5fd" opacity="0.55" />
+
+          <!-- Check circle -->
+          <circle cx="196" cy="150" r="18" fill="#10b981" />
+          <path d="M187 150 l7 7 l12 -14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Titre 2 lignes -->
+      <h1 class="hero-title">
+        <span>Bienvenue sur</span>
+        <span class="highlight">votre espace AxisOne</span>
+      </h1>
+
+      <!-- Sous-titre discret en bas -->
+      <p class="hero-subtitle">
+        Gérez vos ressources humaines, suivez vos demandes et pilotez vos processus en toute simplicité.
+      </p>
+    </div>
+  </aside>
+
+  <!-- Colonne droite : formulaire -->
+  <main class="login-form-panel">
+    <a routerLink="/home" class="btn-back-home" title="Retour à l'accueil">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Accueil</span>
+    </a>
+
+    <div class="form-wrapper">
+      <a routerLink="/home" class="form-brand">
+        <span class="brand-mark">
+          <img src="logo.png" alt="AxisOne" onerror="this.style.display='none'" />
+          <span class="brand-fallback">S</span>
         </span>
-        <span class="brand-name">SGRH</span>
-        <span class="brand-tag">Human Resources OS</span>
+        <span class="brand-text">
+          <strong>AxisOne</strong>
+          <small>Plateforme ERP</small>
+        </span>
       </a>
 
-      <!-- Head -->
       <header class="form-head">
-        <h2>Connexion à votre espace</h2>
+        <span class="form-eyebrow">Connexion</span>
+        <h2>Content de vous revoir&nbsp;!</h2>
         <p>Entrez vos identifiants pour accéder à votre tableau de bord.</p>
       </header>
 
-      <!-- Form -->
-      <form [formGroup]="formLogin" (ngSubmit)="onSubmit()" class="form">
+      <form [formGroup]="formLogin" (ngSubmit)="onSubmit()" class="login-form" novalidate>
         <!-- Téléphone -->
         <mat-form-field appearance="outline" class="field">
           <mat-label>Téléphone</mat-label>
-          <mat-icon matPrefix class="input-icon">phone_iphone</mat-icon>
+          <mat-icon matPrefix class="field-icon">phone_iphone</mat-icon>
           <input
             #telephoneInput
             type="text"
@@ -70,7 +132,7 @@
         <!-- Mot de passe -->
         <mat-form-field appearance="outline" class="field">
           <mat-label>Mot de passe</mat-label>
-          <mat-icon matPrefix class="input-icon">lock</mat-icon>
+          <mat-icon matPrefix class="field-icon">lock</mat-icon>
           <input
             #passwordInput
             [type]="hidePassword ? 'password' : 'text'"
@@ -86,7 +148,7 @@
             matSuffix
             (click)="hidePassword = !hidePassword"
             tabindex="-1"
-            [attr.aria-label]="hidePassword ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+            [attr.aria-label]="hidePassword ? 'Afficher' : 'Masquer'"
           >
             <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
@@ -101,15 +163,15 @@
         <div class="form-helpers">
           <label class="remember">
             <input type="checkbox" />
+            <span class="check-box"></span>
             <span>Se souvenir de moi</span>
           </label>
-          <a href="tel:+224626370138" class="link link-muted">
+          <a href="tel:+224626370138" class="link-forgot">
             Mot de passe oublié&nbsp;?
           </a>
         </div>
 
-        <!-- CTA -->
-        <button type="submit" class="btn-cta" [disabled]="loading">
+        <button type="submit" class="btn-submit" [disabled]="loading">
           <mat-spinner *ngIf="loading" diameter="20" strokeWidth="3"></mat-spinner>
           <ng-container *ngIf="!loading">
             <span>Se connecter</span>
@@ -118,31 +180,17 @@
         </button>
       </form>
 
-      <!-- Foot -->
       <footer class="form-foot">
-        <p>
+        <p class="foot-text">
           Pas encore de compte ?
-          <a href="tel:+224626370138" class="link">Demander un accès</a>
+          <a href="tel:+224626370138" class="link-primary">Demander un accès</a>
         </p>
 
-        <!-- Badge Made in Guinea -->
-        <div class="made-in-guinea" title="Fièrement conçu en Guinée">
-          <span class="gn-flag" aria-hidden="true">
-            <span class="gn-stripe gn-red"></span>
-            <span class="gn-stripe gn-yellow"></span>
-            <span class="gn-stripe gn-green"></span>
-          </span>
-          <span class="mig-text">
-            <small>Fièrement</small>
-            <strong>Made in Guinea 🇬🇳</strong>
-          </span>
-        </div>
-
-        <div class="trust-line">
+        <div class="trust-badge">
           <mat-icon>verified_user</mat-icon>
-          <span>Session sécurisée · Chiffrement TLS</span>
+          <span>Chiffrement TLS · Session sécurisée</span>
         </div>
       </footer>
-    </section>
+    </div>
   </main>
 </div>

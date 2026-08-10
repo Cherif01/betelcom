@@ -1,14 +1,20 @@
 // Variables
-$sidebar-width: 280px;
+$sidebar-width: 300px;
 $navbar-height: 70px;
 $mobile-nav-height: 64px;
-$primary: #ff6b35;
+$blue-700: #1e3a8a;
+$blue-500: #3b82f6;
+$blue-100: #dbeafe;
+$blue-50:  #eff6ff;
 
 .portail-wrapper {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background:
+    radial-gradient(1200px 600px at -10% -10%, rgba(59, 130, 246, .10), transparent 60%),
+    radial-gradient(900px 500px at 110% 0%, rgba(30, 58, 138, .08), transparent 55%),
+    linear-gradient(180deg, #F5F8FF 0%, #EEF4FF 100%);
   position: relative;
 
   // Add padding for mobile bottom nav
@@ -117,7 +123,7 @@ $primary: #ff6b35;
   }
 }
 
-// Scrollbar styles
+// Scrollbar styles — bleu discret
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -128,10 +134,10 @@ $primary: #ff6b35;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #b6c8ea;
   border-radius: 4px;
 
   &:hover {
-    background: #94a3b8;
+    background: $blue-500;
   }
 }

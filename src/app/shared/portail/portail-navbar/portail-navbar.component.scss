@@ -1,29 +1,31 @@
 @use "sass:color";
 
-// Variables - Charte officielle
-$orange-50:  #FFF5EE;
-$orange-100: #FFE5D6;
-$orange-300: #FFAB7D;
-$orange-500: #FF6B35;
-$orange-700: #C9491A;
+// Variables — thème Bleu & Blanc
+$blue-50:   #EFF6FF;
+$blue-100:  #DBEAFE;
+$blue-300:  #93C5FD;
+$blue-500:  #3B82F6;
+$blue-600:  #2563EB;
+$blue-700:  #1E3A8A;
+$blue-900:  #0B1F4D;
 
-$primary:    $orange-500;
-$secondary:  $orange-700;
-$sky-blue:   $orange-500; // alias retro-compat
-$sky-blue-light: $orange-100;
-$sky-blue-50: $orange-50;
+$primary:    $blue-700;
+$secondary:  $blue-900;
+$sky-blue:   $blue-600;
+$sky-blue-light: $blue-100;
+$sky-blue-50: $blue-50;
 
 $white:      #FFFFFF;
-$cream:      #FAFAF7;
-$surface:    #F0EEEA;
-$dark:       #2A2A2A;
-$text-muted: #888780;
+$cream:      #F7FAFF;
+$surface:    #EEF4FF;
+$dark:       #0F172A;
+$text-muted: #64748B;
 
 $gray-100: $cream;
 $gray-200: $surface;
-$gray-300: #d4d0c8;
+$gray-300: #CBD5E1;
 $gray-500: $text-muted;
-$gray-600: #4a4944;
+$gray-600: #334155;
 
 $success: #10b981;
 $danger:  #ef4444;

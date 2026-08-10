@@ -1,5 +1,5 @@
 // Variables
-$sidebar-width: 280px;
+$sidebar-width: 260px;
 $navbar-height: 70px;
 $primary: var(--stock-primary, #11998e);
 
@@ -30,10 +30,10 @@ $primary: var(--stock-primary, #11998e);
   flex-direction: column;
   margin-left: $sidebar-width;
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  min-height: calc(100vh - $navbar-height);
+  min-height: calc(100vh - #{$navbar-height});
   overflow-x: hidden;
-  width: calc(100% - $sidebar-width);
-  max-width: calc(100vw - $sidebar-width);
+  width: calc(100% - #{$sidebar-width});
+  max-width: calc(100vw - #{$sidebar-width});
 
   &.sidebar-collapsed {
     margin-left: 0;

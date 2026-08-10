@@ -8,11 +8,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { StockService } from '../../_services/stock.service';
 import { MouvementStock, Depot, Product, ApiResponse, isApiSuccess } from '../../_services/stock.models';
 import { ScanProductComponent } from '../../_dialogs/scan-product/scan-product.component';
+import { FilterableSelectComponent, SelectItem } from '../../../shared/filterable-select/filterable-select.component';
 
 @Component({
   selector: 'app-mouvements',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, FilterableSelectComponent],
   templateUrl: './mouvements.component.html',
   styleUrl: './mouvements.component.scss'
 })
@@ -58,6 +59,19 @@ export class MouvementsComponent implements OnInit {
 
   get details(): FormArray {
     return this.mouvementForm.get('details') as FormArray;
+  }
+
+  get depotItems(): SelectItem[] {
+    return this.depots.map(d => ({ value: d.id, label: d.name, sublabel: d.localisation }));
+  }
+
+  get productItems(): SelectItem[] {
+    return this.products.map(p => ({
+      value: p.id,
+      label: p.name,
+      sublabel: p.reference,
+      badge: p.category?.name
+    }));
   }
 
   setupFormValidation(): void {

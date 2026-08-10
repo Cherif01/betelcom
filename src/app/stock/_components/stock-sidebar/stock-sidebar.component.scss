@@ -1,26 +1,22 @@
-// Variables (themed via host CSS vars)
-$sidebar-width: 280px;
-$primary: var(--stock-primary, #11998e);
-$secondary: var(--stock-secondary, #38ef7d);
-$gradient: var(--stock-gradient, linear-gradient(135deg, #11998e 0%, #38ef7d 100%));
-$dark: #1a202c;
-$gray-100: #f7fafc;
-$gray-200: #edf2f7;
-$gray-300: #e2e8f0;
-$gray-400: #cbd5e0;
-$gray-500: #718096;
-$gray-600: #4a5568;
-$white: #ffffff;
-$navbar-height: 70px;
+// ─── Variables ───────────────────────────────────────────────────────────────
+$sidebar-width: 260px;
+$nav-height: 70px;
+$bg: #0d1b3e;
+$text-normal: rgba(255, 255, 255, 0.78);
+$text-bright: #ffffff;
+$text-muted: rgba(255, 255, 255, 0.38);
+$hover-bg: rgba(255, 255, 255, 0.06);
+$border-color: rgba(255, 255, 255, 0.07);
 
+// ─── Sidebar Shell ───────────────────────────────────────────────────────────
 .stock-sidebar {
   position: fixed;
-  top: $navbar-height;
+  top: $nav-height;
   left: 0;
   width: $sidebar-width;
-  height: calc(100vh - $navbar-height);
-  background: $white;
-  border-right: 1px solid $gray-200;
+  height: calc(100vh - #{$nav-height});
+  background: $bg;
+  border-right: 1px solid $border-color;
   z-index: 1040;
   transform: translateX(-100%);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -31,19 +27,31 @@ $navbar-height: 70px;
   }
 
   @media (max-width: 1024px) {
-    width: 300px;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    width: 280px;
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
   }
 }
 
+// ─── Sidebar Content ─────────────────────────────────────────────────────────
 .sidebar-content {
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+  }
 }
 
-// Category banner (flat, professional)
+// ─── Category Banner ─────────────────────────────────────────────────────────
 .category-banner {
   margin: 14px;
   padding: 12px 14px;
@@ -51,22 +59,22 @@ $navbar-height: 70px;
   align-items: center;
   gap: 12px;
   border-radius: 10px;
-  background: $white;
-  border: 1px solid $gray-200;
-  border-left: 3px solid $primary;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid $border-color;
+  border-left: 3px solid var(--module-color, rgba(255, 255, 255, 0.38));
 
   .banner-icon {
     width: 36px;
     height: 36px;
     border-radius: 8px;
-    background: rgba(var(--stock-primary-rgb, 71, 85, 105), 0.1);
+    background: rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 
     mat-icon {
-      color: $primary;
+      color: $text-bright;
       font-size: 20px;
       width: 20px;
       height: 20px;
@@ -83,13 +91,13 @@ $navbar-height: 70px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: $gray-500;
+      color: $text-muted;
     }
 
     .banner-name {
       font-size: 13px;
       font-weight: 700;
-      color: $dark;
+      color: $text-bright;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -97,10 +105,10 @@ $navbar-height: 70px;
   }
 }
 
-// Profile Section
+// ─── Profile Section ─────────────────────────────────────────────────────────
 .sidebar-profile {
   padding: 20px;
-  border-bottom: 1px solid $gray-200;
+  border-bottom: 1px solid $border-color;
 }
 
 .profile-card {
@@ -128,7 +136,7 @@ $navbar-height: 70px;
       width: 14px;
       height: 14px;
       background: #48bb78;
-      border: 3px solid $white;
+      border: 3px solid $bg;
       border-radius: 50%;
     }
   }
@@ -141,7 +149,7 @@ $navbar-height: 70px;
       margin: 0;
       font-size: 15px;
       font-weight: 600;
-      color: $dark;
+      color: $text-bright;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -150,7 +158,7 @@ $navbar-height: 70px;
     p {
       margin: 2px 0 0;
       font-size: 13px;
-      color: $gray-500;
+      color: $text-muted;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -158,11 +166,22 @@ $navbar-height: 70px;
   }
 }
 
-// Navigation
+// ─── Navigation ──────────────────────────────────────────────────────────────
 .sidebar-nav {
   flex: 1;
   padding: 16px 0;
   overflow-y: auto;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 2px;
+  }
 }
 
 .nav-section {
@@ -173,7 +192,7 @@ $navbar-height: 70px;
     padding: 0 20px 8px;
     font-size: 11px;
     font-weight: 700;
-    color: $gray-400;
+    color: $text-muted;
     text-transform: uppercase;
     letter-spacing: 1px;
   }
@@ -189,32 +208,26 @@ $navbar-height: 70px;
   }
 }
 
+// ─── Nav Link ────────────────────────────────────────────────────────────────
 .nav-link {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  color: $gray-600;
+  color: $text-normal;
   text-decoration: none;
   border-radius: 10px;
   transition: all 0.2s ease;
   position: relative;
 
-  // Couleur dédiée par module (fournie via inline style)
-  // Fallback à la couleur du service si pas de couleur module définie
-  --module-color: #{$primary};
-  --module-color-rgb: var(--stock-primary-rgb, 17, 153, 142);
-
   mat-icon {
     font-size: 22px;
     width: 22px;
     height: 22px;
-    color: var(--module-color);
-    opacity: 0.75;
-    transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
-
-    // Pastille colorée derrière l'icône pour identifier le module
-    background: rgba(var(--module-color-rgb), 0.1);
+    color: rgba(255, 255, 255, 0.6);
+    opacity: 1;
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    background: rgba(255, 255, 255, 0.06);
     border-radius: 8px;
     padding: 4px;
     box-sizing: content-box;
@@ -228,38 +241,31 @@ $navbar-height: 70px;
   .badge {
     margin-left: auto;
     padding: 3px 10px;
-    background: var(--module-color);
-    color: $white;
+    background: var(--module-color, rgba(255, 255, 255, 0.2));
+    color: $text-bright;
     font-size: 11px;
     font-weight: 600;
     border-radius: 20px;
   }
 
   &:hover {
-    background: rgba(var(--module-color-rgb), 0.06);
-    color: $dark;
+    background: $hover-bg;
+    color: $text-bright;
 
     mat-icon {
-      opacity: 1;
+      background: rgba(255, 255, 255, 0.1);
       transform: scale(1.05);
-      background: rgba(var(--module-color-rgb), 0.18);
     }
   }
 
   &.active {
-    background: linear-gradient(
-      135deg,
-      rgba(var(--module-color-rgb), 0.16),
-      rgba(var(--module-color-rgb), 0.06)
-    );
-    color: var(--module-color);
+    background: rgba(var(--module-color-rgb, 255, 255, 255), 0.18);
+    color: $text-bright;
     font-weight: 600;
 
     mat-icon {
-      opacity: 1;
-      color: $white;
-      background: var(--module-color);
-      box-shadow: 0 4px 12px rgba(var(--module-color-rgb), 0.35);
+      color: $text-bright;
+      background: rgba(var(--module-color-rgb, 255, 255, 255), 0.22);
     }
 
     &::before {
@@ -268,19 +274,18 @@ $navbar-height: 70px;
       left: 0;
       top: 50%;
       transform: translateY(-50%);
-      width: 4px;
+      width: 3px;
       height: 26px;
-      background: var(--module-color);
+      background: var(--module-color, $text-bright);
       border-radius: 0 4px 4px 0;
-      box-shadow: 0 0 12px rgba(var(--module-color-rgb), 0.5);
     }
   }
 }
 
-// Footer
+// ─── Footer ──────────────────────────────────────────────────────────────────
 .sidebar-footer {
   padding: 16px 20px;
-  border-top: 1px solid $gray-200;
+  border-top: 1px solid $border-color;
   margin-top: auto;
   display: flex;
   flex-direction: column;
@@ -291,7 +296,7 @@ $navbar-height: 70px;
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    color: $gray-600;
+    color: $text-normal;
     text-decoration: none;
     border-radius: 10px;
     transition: all 0.2s ease;
@@ -300,6 +305,7 @@ $navbar-height: 70px;
       font-size: 20px;
       width: 20px;
       height: 20px;
+      color: $text-muted;
     }
 
     span {
@@ -308,46 +314,30 @@ $navbar-height: 70px;
     }
 
     &:hover {
-      background: $gray-100;
-      color: $primary;
+      background: $hover-bg;
+      color: $text-bright;
 
       mat-icon {
-        color: $primary;
+        color: $text-bright;
       }
     }
   }
 
   .change-category-link {
-    color: $primary;
-    background: rgba(var(--stock-primary-rgb, 17, 153, 142), 0.08);
+    color: $text-normal;
+    background: rgba(255, 255, 255, 0.04);
 
     mat-icon {
-      color: $primary;
+      color: $text-muted;
     }
 
     &:hover {
-      background: rgba(var(--stock-primary-rgb, 17, 153, 142), 0.15);
+      background: $hover-bg;
+      color: $text-bright;
+
+      mat-icon {
+        color: $text-bright;
+      }
     }
-  }
-}
-
-// Scrollbar
-.sidebar-content::-webkit-scrollbar,
-.sidebar-nav::-webkit-scrollbar {
-  width: 6px;
-}
-
-.sidebar-content::-webkit-scrollbar-track,
-.sidebar-nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar-content::-webkit-scrollbar-thumb,
-.sidebar-nav::-webkit-scrollbar-thumb {
-  background: $gray-300;
-  border-radius: 3px;
-
-  &:hover {
-    background: $gray-400;
   }
 }

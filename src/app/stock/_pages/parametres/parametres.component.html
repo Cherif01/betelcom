@@ -72,10 +72,16 @@
               (input)="onSearchCategory()"
             />
           </div>
-          <button class="btn-primary" (click)="openCategoryForm()">
-            <mat-icon>add</mat-icon>
-            <span>Nouvelle catégorie</span>
-          </button>
+          <div class="toolbar-actions">
+            <button class="btn-excel" (click)="openCatImportModal()" title="Importer une liste de catégories depuis Excel">
+              <mat-icon>upload_file</mat-icon>
+              <span>Importer une liste</span>
+            </button>
+            <button class="btn-primary" (click)="openCategoryForm()">
+              <mat-icon>add</mat-icon>
+              <span>Nouvelle</span>
+            </button>
+          </div>
         </div>
 
         <!-- Categories Table -->
@@ -387,6 +393,176 @@
       </div>
     </mat-tab>
   </mat-tab-group>
+
+  <!-- ==================== IMPORT CATÉGORIES MODAL ==================== -->
+  <div class="modal-overlay" *ngIf="showCatImportModal" (click)="closeCatImportModal()">
+    <div class="modal-content modal-import" (click)="$event.stopPropagation()">
+
+      <div class="modal-header import-mh">
+        <div class="import-mh-title">
+          <span class="import-eyebrow">Import en masse</span>
+          <h2>Importer des catégories via Excel</h2>
+        </div>
+        <button class="btn-close" (click)="closeCatImportModal()" [disabled]="catImportLoading">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body import-body">
+
+        <!-- Étape 1 : Modèle -->
+        <div class="import-step">
+          <div class="import-step-head">
+            <span class="step-badge">1</span>
+            <div class="step-text">
+              <strong>Télécharger le modèle Excel</strong>
+              <p>Remplissez une catégorie par ligne. Deux colonnes seulement.</p>
+            </div>
+            <button class="btn-dl-template" (click)="downloadCatTemplate()" type="button">
+              <mat-icon>download</mat-icon>
+              <span>Modèle .xlsx</span>
+            </button>
+          </div>
+
+          <div class="payload-legend">
+            <span class="pl-col req">name <em>*</em></span>
+            <span class="pl-col">description <em>(opt.)</em></span>
+          </div>
+        </div>
+
+        <!-- Étape 2 : Fichier -->
+        <div class="import-step">
+          <div class="import-step-head">
+            <span class="step-badge">2</span>
+            <div class="step-text">
+              <strong>Sélectionner votre fichier Excel</strong>
+              <p>Formats acceptés : .xlsx, .xls — première feuille utilisée</p>
+            </div>
+          </div>
+
+          <div
+            class="import-dropzone"
+            [class.has-data]="catImportRows.length > 0"
+            [class.disabled]="catImportLoading || catImportDone"
+            (click)="!catImportLoading && !catImportDone && catImportFileInput.click()"
+          >
+            <input type="file" #catImportFileInput accept=".xlsx,.xls"
+                   (change)="onCatImportFileSelect($event)" hidden />
+            <div class="dz-icon">
+              <mat-icon>{{ catImportRows.length > 0 ? 'check_circle' : 'upload_file' }}</mat-icon>
+            </div>
+            <div class="dz-text">
+              <strong *ngIf="catImportRows.length === 0">Cliquer pour choisir un fichier</strong>
+              <strong *ngIf="catImportRows.length > 0">{{ catImportRows.length }} ligne(s) chargée(s)</strong>
+              <small *ngIf="catImportRows.length === 0">Glisser-déposer ou parcourir (.xlsx / .xls)</small>
+              <small *ngIf="catImportRows.length > 0 && !catImportDone">Cliquer pour changer de fichier</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Étape 3 : Aperçu -->
+        <div class="import-step" *ngIf="catImportRows.length > 0">
+          <div class="import-step-head">
+            <span class="step-badge">3</span>
+            <div class="step-text">
+              <strong>Vérifier les données avant import</strong>
+              <p>Les lignes en erreur seront ignorées — les autres seront importées.</p>
+            </div>
+          </div>
+
+          <div class="import-summary">
+            <span class="is-valid">
+              <mat-icon>check_circle</mat-icon>
+              <strong>{{ validCatImportRows }}</strong> ligne(s) valide(s)
+            </span>
+            <span class="is-error" *ngIf="invalidCatImportRows > 0">
+              <mat-icon>cancel</mat-icon>
+              <strong>{{ invalidCatImportRows }}</strong> ligne(s) avec erreurs
+            </span>
+            <span class="is-total">
+              <mat-icon>table_rows</mat-icon>
+              {{ catImportRows.length }} au total
+            </span>
+          </div>
+
+          <div class="import-progress-wrap" *ngIf="catImportLoading || catImportDone">
+            <div class="import-progress-track">
+              <div class="import-progress-fill" [style.width.%]="catImportProgress"
+                   [class.done]="catImportProgress === 100"></div>
+            </div>
+            <span class="import-progress-pct">{{ catImportProgress }}%</span>
+          </div>
+
+          <div class="import-result-banner" *ngIf="catImportDone">
+            <span class="irb-success" *ngIf="catImportSuccessCount > 0">
+              <mat-icon>check_circle</mat-icon>
+              {{ catImportSuccessCount }} catégorie(s) importée(s) avec succès
+            </span>
+            <span class="irb-error" *ngIf="catImportErrorCount > 0">
+              <mat-icon>error_outline</mat-icon>
+              {{ catImportErrorCount }} ligne(s) ignorée(s) — voir les erreurs ci-dessous
+            </span>
+          </div>
+
+          <div class="import-preview-scroll">
+            <table class="import-preview-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nom</th>
+                  <th>Description</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of catImportRows"
+                    [class.ipr-valid]="row.isValid"
+                    [class.ipr-error]="!row.isValid">
+                  <td><span class="row-num">{{ row.rowNumber }}</span></td>
+                  <td><strong class="cell-name">{{ row.name || '—' }}</strong></td>
+                  <td>
+                    <span *ngIf="row.description" class="cell-desc">{{ row.description }}</span>
+                    <span *ngIf="!row.description" class="cell-dash">—</span>
+                  </td>
+                  <td class="status-cell">
+                    <span class="ipr-ok" *ngIf="row.isValid">
+                      <mat-icon>check_circle</mat-icon> OK
+                    </span>
+                    <div class="ipr-errors" *ngIf="!row.isValid">
+                      <span class="ipr-err-title"><mat-icon>error</mat-icon> Erreur(s)</span>
+                      <ul>
+                        <li *ngFor="let e of row.errors">{{ e }}</li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeCatImportModal()" [disabled]="catImportLoading">
+          {{ catImportDone ? 'Fermer' : 'Annuler' }}
+        </button>
+        <button
+          class="btn-primary btn-import-go"
+          (click)="processCatImport()"
+          [disabled]="validCatImportRows === 0 || catImportLoading || catImportDone"
+        >
+          <mat-icon *ngIf="!catImportLoading">cloud_upload</mat-icon>
+          <div class="btn-spinner" *ngIf="catImportLoading"></div>
+          <span *ngIf="!catImportLoading && !catImportDone">Importer {{ validCatImportRows }} catégorie(s)</span>
+          <span *ngIf="catImportLoading">Import en cours… {{ catImportProgress }}%</span>
+          <span *ngIf="catImportDone">Terminé</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+  <!-- ==================== /IMPORT CATÉGORIES MODAL ==================== -->
 
   <!-- Modal — Catégorie -->
   <div class="modal-overlay" *ngIf="showCategoryForm" (click)="closeCategoryForm()">

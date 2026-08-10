@@ -1,0 +1,24 @@
+<div class="ms-wrapper" [class.sidebar-open]="sidebarOpen">
+  <app-maintenance-sites-navbar
+    [isSidebarOpen]="sidebarOpen"
+    (toggleSidebar)="toggleSidebar()">
+  </app-maintenance-sites-navbar>
+
+  <div class="ms-container">
+    <app-maintenance-sites-sidebar
+      [isOpen]="sidebarOpen"
+      (closeSidebarEvent)="closeSidebar()">
+    </app-maintenance-sites-sidebar>
+
+    <main class="ms-main" [class.sidebar-collapsed]="!sidebarOpen">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+      <footer class="ms-footer">
+        <p>&copy; 2025 Maintenance des sites - Tous droits réservés</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="mobile-overlay" [class.visible]="sidebarOpen && isMobile" (click)="closeSidebar()"></div>
+</div>

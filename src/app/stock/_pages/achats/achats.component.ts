@@ -8,11 +8,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { StockService } from '../../_services/stock.service';
 import { Achat, Fournisseur, Product, AchatDetail, ApiResponse, isApiSuccess } from '../../_services/stock.models';
 import { FormatNumberDirective } from '../../../admin/directives/format-number.directive';
+import { FilterableSelectComponent, SelectItem } from '../../../shared/filterable-select/filterable-select.component';
 
 @Component({
   selector: 'app-achats',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, FormatNumberDirective],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule, FormatNumberDirective, FilterableSelectComponent],
   templateUrl: './achats.component.html',
   styleUrl: './achats.component.scss'
 })
@@ -53,6 +54,19 @@ export class AchatsComponent implements OnInit {
 
   get details(): FormArray {
     return this.achatForm.get('details') as FormArray;
+  }
+
+  get fournisseurItems(): SelectItem[] {
+    return this.fournisseurs.map(f => ({ value: f.id, label: f.name }));
+  }
+
+  get productItems(): SelectItem[] {
+    return this.products.map(p => ({
+      value: p.id,
+      label: p.name,
+      sublabel: p.reference,
+      badge: p.category?.name
+    }));
   }
 
   loadFournisseurs(): void {

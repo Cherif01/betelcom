@@ -1,0 +1,24 @@
+<div class="pst-wrapper" [class.sidebar-open]="sidebarOpen">
+  <app-prestataire-sous-traitance-navbar
+    [isSidebarOpen]="sidebarOpen"
+    (toggleSidebar)="toggleSidebar()">
+  </app-prestataire-sous-traitance-navbar>
+
+  <div class="pst-container">
+    <app-prestataire-sous-traitance-sidebar
+      [isOpen]="sidebarOpen"
+      (closeSidebarEvent)="closeSidebar()">
+    </app-prestataire-sous-traitance-sidebar>
+
+    <main class="pst-main" [class.sidebar-collapsed]="!sidebarOpen">
+      <div class="content-wrapper">
+        <router-outlet></router-outlet>
+      </div>
+      <footer class="pst-footer">
+        <p>&copy; 2025 Prestataire et sous-traitance - Tous droits réservés</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="mobile-overlay" [class.visible]="sidebarOpen && isMobile" (click)="closeSidebar()"></div>
+</div>

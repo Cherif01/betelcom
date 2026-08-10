@@ -5,10 +5,16 @@
       <h1 class="page-title">Produits</h1>
       <p class="page-subtitle">Gérer les produits</p>
     </div>
-    <button class="btn-primary" (click)="openForm()" [disabled]="loading">
-      <mat-icon>add</mat-icon>
-      <span>Nouveau produit</span>
-    </button>
+    <div class="header-actions">
+      <button class="btn-excel" (click)="openImportModal()" [disabled]="loading" title="Importer une liste de produits depuis Excel">
+        <mat-icon>upload_file</mat-icon>
+        <span>Importer une liste</span>
+      </button>
+      <button class="btn-primary" (click)="openForm()" [disabled]="loading">
+        <mat-icon>add</mat-icon>
+        <span>Nouveau</span>
+      </button>
+    </div>
   </div>
 
   <!-- KPI strip — statistiques stock -->
@@ -104,20 +110,40 @@
     <table class="data-table" *ngIf="filteredProducts.length > 0">
       <thead>
         <tr>
-          <th>Image</th>
-          <th>Référence</th>
-          <th>Nom</th>
-          <th>Catégorie</th>
-          <th>Service</th>
-          <th>Description</th>
-          <th>Unité</th>
-          <th>Stock min.</th>
-          <th>Statut</th>
-          <th class="actions-col">Actions</th>
+          <th class="th-img">
+            <span class="th-inner"><mat-icon>image</mat-icon></span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>tag</mat-icon> Référence</span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>label_outline</mat-icon> Nom du produit</span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>category</mat-icon> Catégorie</span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>business</mat-icon> Service</span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>notes</mat-icon> Description</span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>straighten</mat-icon> Unité</span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>inventory</mat-icon> Min.</span>
+          </th>
+          <th>
+            <span class="th-inner"><mat-icon>toggle_on</mat-icon> Statut</span>
+          </th>
+          <th class="actions-col">
+            <span class="th-inner"><mat-icon>settings</mat-icon></span>
+          </th>
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let product of filteredProducts">
+        <tr *ngFor="let product of paginatedProducts; let i = index" [class.row-even]="i % 2 === 0">
           <td>
             <div class="product-image-cell">
               <img *ngIf="product.image" [src]="product.image" [alt]="product.name" />
@@ -154,20 +180,28 @@
             </span>
           </td>
           <td class="actions-col">
-            <div class="table-actions">
-              <button class="action-btn view" (click)="viewProductDetails(product)" title="Voir détails">
+            <button class="action-btn-menu" [matMenuTriggerFor]="rowMenu" title="Actions">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #rowMenu="matMenu" xPosition="before" class="actions-dropdown">
+              <button mat-menu-item (click)="viewProductDetails(product)">
                 <mat-icon>visibility</mat-icon>
+                <span>Voir les détails</span>
               </button>
-              <button class="action-btn edit" (click)="editProduct(product)" title="Modifier">
+              <button mat-menu-item (click)="editProduct(product)">
                 <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
               </button>
-              <button class="action-btn toggle" (click)="toggleStatus(product)" title="Changer le statut">
-                <mat-icon>{{ product.status ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+              <button mat-menu-item (click)="toggleStatus(product)">
+                <mat-icon>{{ product.status ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+                <span>{{ product.status ? 'Désactiver' : 'Activer' }}</span>
               </button>
-              <button class="action-btn delete" (click)="deleteProduct(product)" title="Supprimer">
-                <mat-icon>delete</mat-icon>
+              <mat-divider></mat-divider>
+              <button mat-menu-item class="menu-danger" (click)="deleteProduct(product)">
+                <mat-icon>delete_outline</mat-icon>
+                <span>Supprimer</span>
               </button>
-            </div>
+            </mat-menu>
           </td>
         </tr>
       </tbody>
@@ -176,6 +210,34 @@
     <div *ngIf="filteredProducts.length === 0" class="no-data">
       <mat-icon>inbox</mat-icon>
       <p>Aucun produit trouvé</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="table-pagination" *ngIf="filteredProducts.length > pageSize">
+      <span class="pg-info">
+        <strong>{{ paginationStart }}–{{ paginationEnd }}</strong> sur <strong>{{ filteredProducts.length }}</strong> produits
+      </span>
+      <div class="pg-controls">
+        <button class="pg-btn pg-arrow" (click)="goToPage(1)" [disabled]="currentPage === 1" title="Première page">
+          <mat-icon>first_page</mat-icon>
+        </button>
+        <button class="pg-btn pg-arrow" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" title="Précédent">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button
+          *ngFor="let n of pageNumbers"
+          class="pg-btn pg-num"
+          [class.active]="n === currentPage"
+          (click)="goToPage(n)">
+          {{ n }}
+        </button>
+        <button class="pg-btn pg-arrow" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" title="Suivant">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+        <button class="pg-btn pg-arrow" (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages" title="Dernière page">
+          <mat-icon>last_page</mat-icon>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -355,6 +417,209 @@
       </form>
     </div>
   </div>
+
+  <!-- ==================== IMPORT EXCEL MODAL ==================== -->
+  <div class="modal-overlay" *ngIf="showImportModal" (click)="closeImportModal()">
+    <div class="modal-content modal-import" (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="modal-header import-mh">
+        <div class="import-mh-title">
+          <span class="import-eyebrow">Import en masse</span>
+          <h2>Importer des produits via Excel</h2>
+        </div>
+        <button class="btn-close" (click)="closeImportModal()" [disabled]="importLoading">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body import-body">
+
+        <!-- ÉTAPE 1 : Télécharger le modèle -->
+        <div class="import-step">
+          <div class="import-step-head">
+            <span class="step-badge">1</span>
+            <div class="step-text">
+              <strong>Télécharger le modèle Excel</strong>
+              <p>Remplissez le fichier avec vos données. Les feuilles <em>Catégories</em> et <em>Services</em> vous donnent les IDs à utiliser.</p>
+            </div>
+            <button class="btn-dl-template" (click)="downloadTemplate()" type="button">
+              <mat-icon>download</mat-icon>
+              <span>Modèle .xlsx</span>
+            </button>
+          </div>
+
+          <div class="payload-legend">
+            <span class="pl-col">reference <em>(opt.)</em></span>
+            <span class="pl-col req">name <em>*</em></span>
+            <span class="pl-col">description <em>(opt.)</em></span>
+            <span class="pl-col req">category_id <em>*</em></span>
+            <span class="pl-col req">service_id <em>*</em></span>
+            <span class="pl-col req">unite_mesure <em>*</em></span>
+            <span class="pl-col req">stock_minimum <em>*</em></span>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 2 : Sélectionner le fichier -->
+        <div class="import-step">
+          <div class="import-step-head">
+            <span class="step-badge">2</span>
+            <div class="step-text">
+              <strong>Sélectionner votre fichier Excel</strong>
+              <p>Formats acceptés : .xlsx, .xls — première feuille utilisée</p>
+            </div>
+          </div>
+
+          <div
+            class="import-dropzone"
+            [class.has-data]="importRows.length > 0"
+            [class.disabled]="importLoading || importDone"
+            (click)="!importLoading && !importDone && importFileInput.click()"
+          >
+            <input
+              type="file"
+              #importFileInput
+              accept=".xlsx,.xls"
+              (change)="onImportFileSelect($event)"
+              hidden
+            />
+            <div class="dz-icon">
+              <mat-icon>{{ importRows.length > 0 ? 'check_circle' : 'upload_file' }}</mat-icon>
+            </div>
+            <div class="dz-text">
+              <strong *ngIf="importRows.length === 0">Cliquer pour choisir un fichier</strong>
+              <strong *ngIf="importRows.length > 0">{{ importRows.length }} ligne(s) chargée(s)</strong>
+              <small *ngIf="importRows.length === 0">Glisser-déposer ou parcourir (.xlsx / .xls)</small>
+              <small *ngIf="importRows.length > 0 && !importDone">Cliquer pour changer de fichier</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- ÉTAPE 3 : Aperçu & validation -->
+        <div class="import-step" *ngIf="importRows.length > 0">
+          <div class="import-step-head">
+            <span class="step-badge">3</span>
+            <div class="step-text">
+              <strong>Vérifier les données avant import</strong>
+              <p>Les lignes en erreur seront ignorées — les autres seront importées.</p>
+            </div>
+          </div>
+
+          <!-- Résumé rapide -->
+          <div class="import-summary">
+            <span class="is-valid">
+              <mat-icon>check_circle</mat-icon>
+              <strong>{{ validImportRows }}</strong> ligne(s) valide(s)
+            </span>
+            <span class="is-error" *ngIf="invalidImportRows > 0">
+              <mat-icon>cancel</mat-icon>
+              <strong>{{ invalidImportRows }}</strong> ligne(s) avec erreurs
+            </span>
+            <span class="is-total">
+              <mat-icon>table_rows</mat-icon>
+              {{ importRows.length }} au total
+            </span>
+          </div>
+
+          <!-- Barre de progression -->
+          <div class="import-progress-wrap" *ngIf="importLoading || importDone">
+            <div class="import-progress-track">
+              <div class="import-progress-fill" [style.width.%]="importProgress"
+                   [class.done]="importProgress === 100"></div>
+            </div>
+            <span class="import-progress-pct">{{ importProgress }}%</span>
+          </div>
+
+          <!-- Résultats finaux -->
+          <div class="import-result-banner" *ngIf="importDone">
+            <span class="irb-success" *ngIf="importSuccessCount > 0">
+              <mat-icon>check_circle</mat-icon>
+              {{ importSuccessCount }} produit(s) importé(s) avec succès
+            </span>
+            <span class="irb-error" *ngIf="importErrorCount > 0">
+              <mat-icon>error_outline</mat-icon>
+              {{ importErrorCount }} ligne(s) ignorée(s) — voir les erreurs ci-dessous
+            </span>
+          </div>
+
+          <!-- Tableau d'aperçu -->
+          <div class="import-preview-scroll">
+            <table class="import-preview-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Référence</th>
+                  <th>Nom</th>
+                  <th>Catégorie</th>
+                  <th>Service</th>
+                  <th>Unité</th>
+                  <th>Stock min.</th>
+                  <th>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of importRows"
+                    [class.ipr-valid]="row.isValid"
+                    [class.ipr-error]="!row.isValid">
+                  <td><span class="row-num">{{ row.rowNumber }}</span></td>
+                  <td><span class="cell-mono">{{ row.reference || '—' }}</span></td>
+                  <td><strong class="cell-name">{{ row.name || '—' }}</strong></td>
+                  <td>
+                    <span *ngIf="row.categoryName" class="cell-badge cat">{{ row.categoryName }}</span>
+                    <span *ngIf="!row.categoryName && row.category_id" class="cell-err-id">ID {{ row.category_id }}</span>
+                    <span *ngIf="!row.categoryName && !row.category_id" class="cell-dash">—</span>
+                  </td>
+                  <td>
+                    <span *ngIf="row.serviceName" class="cell-badge svc">{{ row.serviceName }}</span>
+                    <span *ngIf="!row.serviceName && row.service_id" class="cell-err-id">ID {{ row.service_id }}</span>
+                    <span *ngIf="!row.serviceName && !row.service_id" class="cell-dash">—</span>
+                  </td>
+                  <td>{{ row.unite_mesure || '—' }}</td>
+                  <td><strong>{{ row.stock_minimum }}</strong></td>
+                  <td class="status-cell">
+                    <span class="ipr-ok" *ngIf="row.isValid">
+                      <mat-icon>check_circle</mat-icon> OK
+                    </span>
+                    <div class="ipr-errors" *ngIf="!row.isValid">
+                      <span class="ipr-err-title"><mat-icon>error</mat-icon> Erreur(s)</span>
+                      <ul>
+                        <li *ngFor="let e of row.errors">{{ e }}</li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /import-body -->
+
+      <!-- Footer -->
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeImportModal()" [disabled]="importLoading">
+          {{ importDone ? 'Fermer' : 'Annuler' }}
+        </button>
+        <button
+          class="btn-primary btn-import-go"
+          (click)="processImport()"
+          [disabled]="validImportRows === 0 || importLoading || importDone"
+        >
+          <mat-icon *ngIf="!importLoading">cloud_upload</mat-icon>
+          <div class="btn-spinner" *ngIf="importLoading"></div>
+          <span *ngIf="!importLoading && !importDone">
+            Importer {{ validImportRows }} produit(s)
+          </span>
+          <span *ngIf="importLoading">
+            Import en cours… {{ importProgress }}%
+          </span>
+          <span *ngIf="importDone">Terminé</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+  <!-- ==================== /IMPORT EXCEL MODAL ==================== -->
 
   <!-- Product Details Modal -->
   <div class="modal-overlay" *ngIf="showDetails" (click)="closeDetails()">

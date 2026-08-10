@@ -1,0 +1,17 @@
+<aside class="ms-sidebar" [class.open]="isOpen" [class.mobile]="isMobile">
+  <div class="sidebar-section">
+    <span class="section-title">Principal</span>
+    <ul class="menu-list">
+      <li *ngFor="let item of mainMenu">
+        <a
+          [routerLink]="item.route"
+          [routerLinkActive]="'active'"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          (click)="onItemClick()">
+          <mat-icon [style.color]="item.color">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</aside>

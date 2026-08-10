@@ -5,56 +5,32 @@
       <div class="profile-card">
         <div class="profile-avatar">
           <img src="public/logo.png" alt="Avatar"
-            onerror="this.src='https://ui-avatars.com/api/?name=User&background=000&color=fff'" />
+            onerror="this.src='https://ui-avatars.com/api/?name=User&background=1e3a8a&color=fff'" />
           <div class="status-indicator"></div>
         </div>
         <div class="profile-details">
+          <span class="profile-eyebrow">Connecté</span>
           <h4>{{ _USER_AUTH_?.name || 'Utilisateur' }}</h4>
           <p>{{ userServiceName || 'Service' }}</p>
         </div>
       </div>
     </div>
 
-    <!-- Navigation Accordéon -->
+    <!-- Navigation par catégories (sans accordéon) -->
     <nav class="sidebar-nav">
+      <div class="nav-category" *ngFor="let category of menuCategories">
+        <div class="category-header">
+          <div class="category-text">
+            <span class="category-title">{{ category.title }}</span>
+            <span class="category-subtitle">{{ category.subtitle }}</span>
+          </div>
+        </div>
 
-      <!-- Section Principal -->
-      <div class="nav-section" [class.expanded]="isSectionExpanded('principal')">
-        <button type="button" class="section-header" (click)="toggleSection('principal')">
-          <mat-icon class="section-icon">space_dashboard</mat-icon>
-          <span class="section-title">Principal</span>
-          <span class="section-count">{{ mainMenuItems.length }}</span>
-          <mat-icon class="chevron">expand_more</mat-icon>
-        </button>
-        <ul class="nav-list" *ngIf="isSectionExpanded('principal')">
-          <li *ngFor="let item of mainMenuItems">
+        <ul class="nav-list">
+          <li *ngFor="let item of category.items">
             <a [routerLink]="item.route"
                routerLinkActive="active"
                [routerLinkActiveOptions]="{ exact: item.exact || false }"
-               class="nav-link"
-               (click)="onMobileItemClick()">
-              <mat-icon>{{ item.icon }}</mat-icon>
-              <span>{{ item.label }}</span>
-              <span *ngIf="getBadgeValue(item.badge)" class="badge">
-                {{ getBadgeValue(item.badge) }}
-              </span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Section Opération -->
-      <div class="nav-section" [class.expanded]="isSectionExpanded('operation')">
-        <button type="button" class="section-header" (click)="toggleSection('operation')">
-          <mat-icon class="section-icon">work</mat-icon>
-          <span class="section-title">Opération</span>
-          <span class="section-count">{{ rhMenuItems.length }}</span>
-          <mat-icon class="chevron">expand_more</mat-icon>
-        </button>
-        <ul class="nav-list" *ngIf="isSectionExpanded('operation')">
-          <li *ngFor="let item of rhMenuItems">
-            <a [routerLink]="item.route"
-               routerLinkActive="active"
                class="nav-link"
                (click)="onMobileItemClick()">
               <div class="icon-wrapper">
@@ -64,60 +40,15 @@
                   {{ (getBadgeValue(item.badge) || 0) > 99 ? '99+' : getBadgeValue(item.badge) }}
                 </span>
               </div>
-              <span>{{ item.label }}</span>
+              <div class="link-text">
+                <span class="link-label">{{ item.label }}</span>
+                <span class="link-subtitle" *ngIf="item.subtitle">{{ item.subtitle }}</span>
+              </div>
               <span *ngIf="getBadgeValue(item.badge) && item.label !== 'Demandes'"
                     class="badge notification-badge">
                 {{ getBadgeValue(item.badge) }}
               </span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Section Communication -->
-      <div class="nav-section" *ngIf="messagerieMenuItems.length > 0"
-           [class.expanded]="isSectionExpanded('communication')">
-        <button type="button" class="section-header" (click)="toggleSection('communication')">
-          <mat-icon class="section-icon">forum</mat-icon>
-          <span class="section-title">Communication</span>
-          <span class="section-count">{{ messagerieMenuItems.length }}</span>
-          <mat-icon class="chevron">expand_more</mat-icon>
-        </button>
-        <ul class="nav-list" *ngIf="isSectionExpanded('communication')">
-          <li *ngFor="let item of messagerieMenuItems">
-            <a [routerLink]="item.route"
-               routerLinkActive="active"
-               class="nav-link"
-               (click)="onMobileItemClick()">
-              <div class="icon-wrapper">
-                <mat-icon>{{ item.icon }}</mat-icon>
-                <span *ngIf="getBadgeValue(item.badge)" class="circular-badge">
-                  {{ (getBadgeValue(item.badge) || 0) > 99 ? '99+' : getBadgeValue(item.badge) }}
-                </span>
-              </div>
-              <span>{{ item.label }}</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Section Autres -->
-      <div class="nav-section" *ngIf="_USER_AUTH_?.role !== 'utilisateur'"
-           [class.expanded]="isSectionExpanded('autres')">
-        <button type="button" class="section-header" (click)="toggleSection('autres')">
-          <mat-icon class="section-icon">more_horiz</mat-icon>
-          <span class="section-title">Autres</span>
-          <span class="section-count">{{ otherMenuItems.length }}</span>
-          <mat-icon class="chevron">expand_more</mat-icon>
-        </button>
-        <ul class="nav-list" *ngIf="isSectionExpanded('autres')">
-          <li *ngFor="let item of otherMenuItems">
-            <a [routerLink]="item.route"
-               routerLinkActive="active"
-               class="nav-link"
-               (click)="onMobileItemClick()">
-              <mat-icon>{{ item.icon }}</mat-icon>
-              <span>{{ item.label }}</span>
+              <mat-icon class="link-arrow">chevron_right</mat-icon>
             </a>
           </li>
         </ul>

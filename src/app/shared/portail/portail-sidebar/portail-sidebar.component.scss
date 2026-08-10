@@ -1,32 +1,42 @@
 @use "sass:color";
 
-// Sidebar moderne : bleu nuit + touche d'orange
-$sidebar-width: 288px;
+// ============================================
+// Sidebar Portail — Thème Bleu & Blanc
+// ============================================
+
+$sidebar-width: 300px;
 $navbar-height: 70px;
 
-$navy: #1e3a8a;
-$navy-dark: #0f172a;
-$orange: #FF6B35;
+// Palette bleue
+$blue-900: #0b1f4d;
+$blue-800: #12327a;
+$blue-700: #1e3a8a;
+$blue-600: #2563eb;
+$blue-500: #3b82f6;
+$blue-400: #60a5fa;
+$blue-300: #93c5fd;
+$blue-100: #dbeafe;
+$blue-50:  #eff6ff;
 
-$white: #FFFFFF;
-$bg: #F8FAFC;
-$bg-soft: #F1F5F9;
-$border: #E2E8F0;
-$border-soft: #EEF2F7;
-$text: #1E293B;
-$text-muted: #64748B;
-$text-soft: #94A3B8;
+$white:      #FFFFFF;
+$bg:         #F5F8FF;
+$bg-soft:    #EEF4FF;
+$border:     #D8E3F7;
+$border-soft:#E7EEFB;
+$text:       #0F172A;
+$text-muted: #475569;
+$text-soft:  #64748B;
 
-$radius: 12px;
-$radius-sm: 10px;
-$shadow-sm: 0 1px 3px rgba(15, 23, 42, .06);
-$shadow: 0 4px 20px rgba(15, 23, 42, .08);
-$shadow-hover: 0 8px 24px rgba(15, 23, 42, .12);
+$radius:     14px;
+$radius-sm:  10px;
+$shadow-sm:  0 1px 3px rgba(30, 58, 138, .06);
+$shadow:     0 6px 24px rgba(30, 58, 138, .08);
+$shadow-lg:  0 12px 40px rgba(30, 58, 138, .14);
 
 .portail-sidebar {
   width: $sidebar-width;
   height: calc(100vh - #{$navbar-height});
-  background: $white;
+  background: linear-gradient(180deg, $white 0%, $bg 100%);
   border-right: 1px solid $border;
   box-shadow: $shadow;
   position: fixed;
@@ -41,15 +51,15 @@ $shadow-hover: 0 8px 24px rgba(15, 23, 42, .12);
   &.open { transform: translateX(0); }
 
   @media (max-width: 1024px) {
-    &.open { box-shadow: 8px 0 32px rgba(15, 23, 42, .2); }
+    &.open { box-shadow: 12px 0 40px rgba(15, 23, 42, .22); }
   }
 
-  &::-webkit-scrollbar { width: 5px; }
+  &::-webkit-scrollbar { width: 6px; }
   &::-webkit-scrollbar-track { background: transparent; }
   &::-webkit-scrollbar-thumb {
     background: $border;
     border-radius: 3px;
-    &:hover { background: $text-soft; }
+    &:hover { background: $blue-400; }
   }
 }
 
@@ -59,23 +69,24 @@ $shadow-hover: 0 8px 24px rgba(15, 23, 42, .12);
   min-height: 100%;
 }
 
-// PROFILE — carte moderne avec accent
+// ============================================
+// PROFILE
+// ============================================
 .sidebar-profile {
-  padding: 20px 18px;
-  background: linear-gradient(135deg, $navy 0%, $navy-dark 100%);
+  padding: 22px 20px;
+  background: linear-gradient(135deg, $blue-700 0%, $blue-900 100%);
   color: $white;
   position: relative;
   overflow: hidden;
 
-  &::after {
+  &::before {
     content: '';
     position: absolute;
-    right: -30px;
-    top: -30px;
-    width: 100px;
-    height: 100px;
-    background: rgba($orange, .1);
-    border-radius: 50%;
+    inset: 0;
+    background:
+      radial-gradient(circle at 100% 0%, rgba($blue-400, .35), transparent 55%),
+      radial-gradient(circle at 0% 100%, rgba($white, .08), transparent 60%);
+    pointer-events: none;
   }
 
   .profile-card {
@@ -85,53 +96,68 @@ $shadow-hover: 0 8px 24px rgba(15, 23, 42, .12);
     position: relative;
     z-index: 1;
   }
+
   .profile-avatar {
     position: relative;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
     background: $white;
-    padding: 2px;
+    padding: 3px;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .25);
 
     img {
       width: 100%;
       height: 100%;
-      border-radius: 50%;
+      border-radius: 11px;
       object-fit: cover;
       background: $bg;
     }
+
     .status-indicator {
       position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 12px;
-      height: 12px;
-      background: $orange;
-      border: 2px solid $navy;
+      bottom: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      background: #22c55e;
+      border: 3px solid $blue-800;
       border-radius: 50%;
     }
   }
+
   .profile-details {
     flex: 1;
     min-width: 0;
 
+    .profile-eyebrow {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba($white, .7);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 3px;
+    }
+
     h4 {
-      margin: 0 0 3px;
-      font-size: 15px;
+      margin: 0 0 4px;
+      font-size: 15.5px;
       font-weight: 700;
       color: $white;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      letter-spacing: -0.2px;
     }
+
     p {
       margin: 0;
-      font-size: 11px;
-      color: rgba($white, .75);
+      font-size: 11.5px;
+      color: rgba($white, .82);
       text-transform: uppercase;
-      letter-spacing: .6px;
+      letter-spacing: .5px;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
@@ -140,132 +166,69 @@ $shadow-hover: 0 8px 24px rgba(15, 23, 42, .12);
   }
 }
 
-// NAV
+// ============================================
+// NAVIGATION
+// ============================================
 .sidebar-nav {
   flex: 1;
-  padding: 14px 12px;
+  padding: 16px 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+// ── Catégorie (toujours visible, avec sous-titre) ──
+.nav-category {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-// SECTION accordéon moderne
-.nav-section {
-  border-radius: $radius;
-  overflow: hidden;
-  transition: all .25s ease;
-  position: relative;
-
-  // Barre latérale colorée (catégorie)
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 12px;
-    bottom: 12px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: transparent;
-    transition: background .25s ease;
-  }
-
-  &.expanded {
-    background: $bg;
-
-    &::before { background: $orange; }
-  }
-
-  // Couleurs de catégorie (accent subtil)
-  &:nth-child(1).expanded::before { background: $navy; }        // Principal
-  &:nth-child(2).expanded::before { background: $orange; }      // Opération
-  &:nth-child(3).expanded::before { background: #0d6efd; }      // Communication
-  &:nth-child(4).expanded::before { background: #10b981; }      // Autres
-}
-
-.section-header {
+.category-header {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px 14px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  color: $text;
-  font-family: inherit;
-  border-radius: $radius;
-  transition: background .18s ease;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 8px 6px;
+  margin-bottom: 2px;
 
-  &:hover { background: $bg-soft; }
+  .category-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 
-  .section-icon {
-    font-size: 20px;
-    width: 32px;
-    height: 32px;
-    color: $text-muted;
-    flex-shrink: 0;
-    background: $bg-soft;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px;
-    transition: all .2s ease;
-  }
-  .section-title {
-    flex: 1;
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .6px;
-    color: $text;
-  }
-  .section-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 20px;
-    padding: 0 7px;
-    background: $border;
-    color: $text-muted;
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 10px;
-  }
-  .chevron {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-    color: $text-soft;
-    transition: transform .25s ease;
+    .category-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      line-height: 1.2;
+      opacity: 0.7;
+    }
+
+    .category-subtitle {
+      font-size: 10px;
+      color: #cbd5e1;
+      font-weight: 400;
+      font-style: italic;
+      margin-top: 1px;
+      letter-spacing: 0.02em;
+      opacity: 0.85;
+    }
   }
 }
 
-.nav-section.expanded .section-header {
-  .chevron { transform: rotate(180deg); color: $navy; }
-  .section-icon {
-    background: $navy;
-    color: $orange;
-  }
-  .section-title { color: $navy; }
-  .section-count { background: rgba($navy, .12); color: $navy; }
-}
-
-// NAV LIST
+// ── Liste des liens ──
 .nav-list {
   list-style: none;
-  padding: 2px 8px 10px;
+  padding: 0;
   margin: 0;
-  animation: slideDown .22s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 
   li { margin: 0; }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 .nav-link {
@@ -273,130 +236,178 @@ $shadow-hover: 0 8px 24px rgba(15, 23, 42, .12);
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  margin: 3px 0;
   border-radius: $radius-sm;
   color: $text;
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 500;
-  transition: all .18s ease;
+  transition: all .2s cubic-bezier(.4, 0, .2, 1);
   position: relative;
+  background: transparent;
+  border: 1px solid transparent;
 
-  mat-icon {
-    font-size: 19px;
-    width: 19px;
-    height: 19px;
-    color: $text-muted;
-    flex-shrink: 0;
-    transition: color .18s ease;
+  .link-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+
+    .link-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: $text;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color .2s ease;
+    }
+
+    .link-subtitle {
+      font-size: 11px;
+      color: $text-soft;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color .2s ease;
+    }
   }
 
-  span:not(.badge):not(.circular-badge) {
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .link-arrow {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: $text-soft;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: all .22s ease;
+    flex-shrink: 0;
   }
 
   &:hover {
-    background: $white;
-    color: $navy;
-    box-shadow: $shadow-sm;
+    background: $blue-50;
+    border-color: $blue-100;
 
-    mat-icon { color: $navy; }
+    .link-label { color: $blue-800; }
+    .link-subtitle { color: $text-muted; }
+    .link-arrow {
+      opacity: 1;
+      transform: translateX(0);
+      color: $blue-600;
+    }
+    .icon-wrapper mat-icon { color: $blue-700; }
   }
 
   &.active {
-    background: $navy;
-    color: $white;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba($navy, .28);
+    background: linear-gradient(135deg, $blue-100 0%, $blue-50 100%);
+    border-color: $blue-300;
+    box-shadow: 0 4px 14px rgba($blue-600, .18);
 
-    mat-icon { color: $orange; }
-
-    &:hover {
-      background: $navy-dark;
-      color: $white;
-      mat-icon { color: $orange; }
-    }
+    .link-label { color: $text; font-weight: 700; }
+    .link-subtitle { color: $text-muted; }
+    .icon-wrapper mat-icon { color: $blue-700; }
+    .link-arrow { color: $blue-700; opacity: 1; transform: translateX(0); }
 
     &::before {
       content: '';
       position: absolute;
-      left: -8px;
+      left: -12px;
       top: 50%;
       transform: translateY(-50%);
-      width: 3px;
-      height: 22px;
-      background: $orange;
-      border-radius: 2px;
+      width: 4px;
+      height: 26px;
+      background: $blue-600;
+      border-radius: 0 4px 4px 0;
+      box-shadow: 0 0 12px rgba($blue-500, .5);
+    }
+
+    &:hover {
+      background: linear-gradient(135deg, $blue-100 0%, $blue-100 100%);
+      border-color: $blue-500;
     }
   }
 }
 
-// ICON WRAPPER (badges sur icônes)
+// ── Icon + badge ──
 .icon-wrapper {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: $blue-50;
+  border: 1px solid $border-soft;
   flex-shrink: 0;
+  transition: all .2s ease;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: $blue-700;
+    transition: color .2s ease;
+  }
 
   .circular-badge {
     position: absolute;
-    top: -6px;
-    right: -8px;
-    min-width: 17px;
-    height: 17px;
+    top: -5px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
     padding: 0 5px;
-    background: $orange;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
     color: $white;
-    font-size: 9px;
-    font-weight: 700;
+    font-size: 10px;
+    font-weight: 800;
     border-radius: 9px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border: 2px solid $white;
     line-height: 1;
-    box-shadow: 0 2px 4px rgba($orange, .35);
+    box-shadow: 0 3px 6px rgba(239, 68, 68, .4);
   }
 }
 
-.nav-link.active .icon-wrapper .circular-badge {
-  background: $orange;
-  color: $white;
-  border-color: $navy;
+.nav-link.active .icon-wrapper {
+  background: $white;
+  border-color: $blue-300;
+  box-shadow: 0 3px 8px rgba($blue-600, .18);
 }
 
-// INLINE BADGE
+// ── Inline badge ──
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 20px;
-  padding: 0 8px;
-  background: $border;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 9px;
+  background: $bg-soft;
   color: $text-muted;
   font-size: 11px;
   font-weight: 700;
-  border-radius: 10px;
+  border-radius: 11px;
 
   &.notification-badge {
-    background: $orange;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
     color: $white;
-    box-shadow: 0 2px 4px rgba($orange, .3);
+    box-shadow: 0 3px 8px rgba(239, 68, 68, .35);
   }
 }
 
 .nav-link.active .badge {
-  background: $orange;
+  background: $blue-600;
   color: $white;
 }
 
+// ============================================
 // FOOTER
+// ============================================
 .sidebar-footer {
-  margin: 8px 14px 20px;
+  margin: 12px 14px 20px;
   padding-top: 14px;
   border-top: 1px solid $border;
 
@@ -406,46 +417,50 @@ $shadow-hover: 0 8px 24px rgba(15, 23, 42, .12);
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 12px;
-    background: $navy;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, $blue-700 0%, $blue-800 100%);
     color: $white;
     border: none;
     border-radius: $radius-sm;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: all .2s ease;
-    box-shadow: 0 2px 8px rgba($navy, .25);
+    transition: all .22s ease;
+    box-shadow: 0 4px 14px rgba($blue-700, .3);
+    letter-spacing: 0.02em;
 
     mat-icon {
       font-size: 18px;
       width: 18px;
       height: 18px;
-      color: $orange;
+      color: $blue-100;
     }
 
     &:hover {
-      background: $navy-dark;
+      background: linear-gradient(135deg, $blue-800 0%, $blue-900 100%);
       transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba($navy, .35);
+      box-shadow: 0 8px 22px rgba($blue-700, .42);
+      mat-icon { color: $white; }
     }
     &:active { transform: translateY(0); }
   }
 }
 
+// ============================================
 // RESPONSIVE
+// ============================================
 @media (max-width: 1024px) {
   .portail-sidebar {
-    width: 84%;
+    width: 86%;
     max-width: 320px;
   }
 }
 
 @media (max-width: 480px) {
-  .portail-sidebar { width: 88%; max-width: 300px; }
-  .sidebar-profile { padding: 16px 14px; }
-  .sidebar-nav { padding: 12px 10px; }
-  .section-header { padding: 11px 12px;
-    .section-icon { width: 30px; height: 30px; font-size: 18px; } }
-  .nav-link { padding: 10px 12px; font-size: 13px; }
+  .portail-sidebar { width: 90%; max-width: 300px; }
+  .sidebar-profile { padding: 18px 14px; }
+  .sidebar-nav { padding: 14px 10px 16px; gap: 14px; }
+  .category-header { padding: 4px 10px 8px; }
+  .nav-link { padding: 10px; }
+  .icon-wrapper { width: 34px; height: 34px; }
 }
